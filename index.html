@@ -412,7 +412,6 @@
       gap: 8px;
     }
 
-    /* 3D Shiny Balls without white borders */
     .idx-ball-pill {
       position: relative;
       display: inline-flex;
@@ -2100,6 +2099,7 @@
 
     let freeBallPanelOpen = false;
     let selectedFreeBallPoints = 1;
+    let prevSubModeBeforeBreakShow = "none";
 
     let channelLinkTokens = {
       overlay: "ov_" + Math.random().toString(36).slice(2, 7),
@@ -2136,12 +2136,26 @@
 
     function toggleBreakOverlayShow() {
       saveHistory();
-      state.showBreakOverlay = !Boolean(state.showBreakOverlay);
+      const nextShow = !Boolean(state.showBreakOverlay);
+      state.showBreakOverlay = nextShow;
+      state.showBreak = nextShow;
+      state.breakVisible = nextShow;
+
+      if (nextShow) {
+        if (state.subBarMode && state.subBarMode !== "break_balls") {
+          prevSubModeBeforeBreakShow = state.subBarMode;
+        }
+        state.subBarMode = "break_balls";
+      } else {
+        state.subBarMode = (prevSubModeBeforeBreakShow && prevSubModeBeforeBreakShow !== "break_balls")
+          ? prevSubModeBeforeBreakShow
+          : "none";
+      }
       commitState();
     }
 
     function renderBreakShowToggleUI() {
-      const shown = Boolean(state.showBreakOverlay);
+      const shown = Boolean(state.showBreakOverlay) || String(state.subBarMode || "").toLowerCase() === "break_balls";
       const btn = document.getElementById("btnToggleBreakShow");
       const lbl = document.getElementById("btnToggleBreakShowLabel");
       const disp = document.getElementById("dispBreakShowStateText");
@@ -3026,6 +3040,8 @@
         boardMaxBreak: 147,
         subBarMode: "none",
         showBreakOverlay: false,
+        showBreak: false,
+        breakVisible: false,
         overlayRotation: 0,
         showPictures: false,
         showP1Photo: false,
@@ -4208,6 +4224,8 @@
       const totalR = Number(d.totalReds) || 15;
       const maxPts = calcMaxPointsForReds(totalR);
       const pMax = Number(d.possibleBreakMax ?? d.possibleBreak ?? d.boardMaxBreak) || maxPts;
+      const subMode = String(d.subBarMode || "none");
+      const breakOverlayFlag = Boolean(d.showBreakOverlay || d.showBreak || d.breakVisible || subMode.toLowerCase() === "break_balls");
 
       const merged = {
         ...base,
@@ -4239,7 +4257,10 @@
         possibleBreakMax: pMax,
         possibleBreak: pMax,
         boardMaxBreak: pMax,
-        showBreakOverlay: Boolean(d.showBreakOverlay),
+        subBarMode: breakOverlayFlag ? "break_balls" : subMode,
+        showBreakOverlay: breakOverlayFlag,
+        showBreak: breakOverlayFlag,
+        breakVisible: breakOverlayFlag,
         overlayRotation: Number(d.overlayRotation ?? d.rotation) || 0,
         showPictures: bothVisible,
         showP1Photo: bothVisible,
@@ -4702,8 +4723,14 @@
 
     function toggleSubMode(modeName) {
       saveHistory();
+      if (state.showBreakOverlay) {
+        state.showBreakOverlay = false;
+        state.showBreak = false;
+        state.breakVisible = false;
+      }
       const nextMode = state.subBarMode === modeName ? "none" : modeName;
       state.subBarMode = nextMode;
+      prevSubModeBeforeBreakShow = nextMode;
       if (nextMode === "frame_time") ensureFrameClockRunningIfNeeded();
       commitState();
     }
@@ -5174,58 +5201,61 @@
     }
 
     function syncUI(rebuildLists = true) {
-      applySectionVisibility();
       updateChannelBadge();
+      applySectionVisibility();
       applyTournamentCollapseUI();
+      renderBroadcastCardControls();
+      renderBreakShowToggleUI();
+      renderFreeBallPanelUI();
 
-      const typingNow = isUserActivelyTyping();
-      const tNameInput = document.getElementById("tournamentNameInput");
-      const p1NameInput = document.getElementById("p1Name");
-      const p2NameInput = document.getElementById("p2Name");
-      const simpleP1Input = document.getElementById("simpleP1Input");
-      const simpleP2Input = document.getElementById("simpleP2Input");
-      const simpleTitleInput = document.getElementById("simpleMatchTitle");
-      const venueInput = document.getElementById("reportVenueInput");
-      const dateInput = document.getElementById("reportDateTextInput");
-      const timeInput = document.getElementById("reportTimeTextInput");
-      const bestOfInput = document.getElementById("bestOf");
-      const schedBestOfInput = document.getElementById("schedBestOf");
-      const customLblInput = document.getElementById("customTimerLabelInput");
-      const remoteLblInput = document.getElementById("remoteTimerLabelInput");
+      if (document.activeElement !== document.getElementById("p1Name")) {
+        document.getElementById("p1Name").value = state.p1.name;
+      }
+      if (document.activeElement !== document.getElementById("p2Name")) {
+        document.getElementById("p2Name").value = state.p2.name;
+      }
+      if (document.activeElement !== document.getElementById("bestOf")) {
+        document.getElementById("bestOf").value = state.bestOf;
+      }
+      if (document.activeElement !== document.getElementById("schedBestOf")) {
+        document.getElementById("schedBestOf").value = state.bestOf;
+      }
+      if (document.activeElement !== document.getElementById("schedRedsSelect")) {
+        document.getElementById("schedRedsSelect").value = String(state.totalReds || 15);
+      }
+      if (document.activeElement !== document.getElementById("simpleRedsSelect")) {
+        document.getElementById("simpleRedsSelect").value = String(state.totalReds || 15);
+      }
+      if (document.activeElement !== document.getElementById("simpleP1Input")) {
+        document.getElementById("simpleP1Input").value = state.p1.name;
+      }
+      if (document.activeElement !== document.getElementById("simpleP2Input")) {
+        document.getElementById("simpleP2Input").value = state.p2.name;
+      }
+      if (document.activeElement !== document.getElementById("simpleMatchTitle")) {
+        document.getElementById("simpleMatchTitle").value = state.activeMatchMeta.label || "Friendly Match";
+      }
+      if (document.activeElement !== document.getElementById("tournamentNameInput")) {
+        document.getElementById("tournamentNameInput").value = state.tournament.name || state.tournamentName || "";
+      }
+      if (document.activeElement !== document.getElementById("tourneyPlayerCountInput")) {
+        document.getElementById("tourneyPlayerCountInput").value = sanitizePlayerCount(state.tournament.size);
+      }
+      if (document.activeElement !== document.getElementById("reportVenueInput")) {
+        document.getElementById("reportVenueInput").value = state.venue || "";
+      }
+      if (document.activeElement !== document.getElementById("reportDateTextInput")) {
+        document.getElementById("reportDateTextInput").value = state.matchDate || "";
+      }
+      if (document.activeElement !== document.getElementById("reportTimeTextInput")) {
+        document.getElementById("reportTimeTextInput").value = state.matchTime || "";
+      }
 
-      if (tNameInput && document.activeElement !== tNameInput) {
-        tNameInput.value = state.tournament.name || state.tournamentName || "";
-      }
-      if (p1NameInput && document.activeElement !== p1NameInput) p1NameInput.value = state.p1.name;
-      if (p2NameInput && document.activeElement !== p2NameInput) p2NameInput.value = state.p2.name;
-      if (simpleP1Input && document.activeElement !== simpleP1Input) simpleP1Input.value = state.p1.name;
-      if (simpleP2Input && document.activeElement !== simpleP2Input) simpleP2Input.value = state.p2.name;
-      if (simpleTitleInput && document.activeElement !== simpleTitleInput) {
-        simpleTitleInput.value = state.activeMatchMeta.label || "Friendly Match";
-      }
-      if (venueInput && document.activeElement !== venueInput) venueInput.value = state.venue || "";
-      if (dateInput && document.activeElement !== dateInput) dateInput.value = state.matchDate || "";
-      if (timeInput && document.activeElement !== timeInput) timeInput.value = state.matchTime || "";
-      if (bestOfInput && document.activeElement !== bestOfInput) bestOfInput.value = state.bestOf;
-      if (schedBestOfInput && document.activeElement !== schedBestOfInput) schedBestOfInput.value = state.bestOf;
-      if (customLblInput && document.activeElement !== customLblInput) {
-        customLblInput.value = state.customTimerLabel || "BREAK TIME";
-      }
-      if (remoteLblInput && document.activeElement !== remoteLblInput) {
-        remoteLblInput.value = state.customTimerLabel || "BREAK TIME";
-      }
-
-      const fmtVal = String(Number(state.totalReds) || 15);
-      const schedRedsSel = document.getElementById("schedRedsSelect");
-      const simpleRedsSel = document.getElementById("simpleRedsSelect");
-      if (schedRedsSel) schedRedsSel.value = fmtVal;
-      if (simpleRedsSel) simpleRedsSel.value = fmtVal;
-
-      const sizeVal = sanitizePlayerCount(state.tournament.size);
-      const tCountInp = document.getElementById("tourneyPlayerCountInput");
-      const pCountInp = document.getElementById("playerCountInput");
-      if (tCountInp && document.activeElement !== tCountInp) tCountInp.value = sizeVal;
-      if (pCountInp && document.activeElement !== pCountInp) pCountInp.value = state.tournament.players.length;
+      const tLblVal = state.customTimerLabel || (state.nextMatchTimer && state.nextMatchTimer.label) || "BREAK TIME";
+      const sTimerInp = document.getElementById("customTimerLabelInput");
+      const rTimerInp = document.getElementById("remoteTimerLabelInput");
+      if (sTimerInp && document.activeElement !== sTimerInp) sTimerInp.value = tLblVal;
+      if (rTimerInp && document.activeElement !== rTimerInp) rTimerInp.value = tLblVal;
 
       document.getElementById("avatarShape").value = state.theme.avatarShape;
       document.getElementById("barBgColor").value = state.theme.barBg;
@@ -5233,19 +5263,12 @@
       document.getElementById("centerBoxColor").value = state.theme.centerBox;
       document.getElementById("subBarColor").value = state.theme.subBar;
 
-      const rot = Number(state.overlayRotation) || 0;
-      const rotNames = { 0: "0° (Bottom)", 90: "90° (Left)", 180: "180° (Top)", 270: "270° (Right)" };
-      const dispRot = document.getElementById("dispOverlayRot");
-      if (dispRot) dispRot.textContent = rotNames[rot] || "0° (Bottom)";
-      [0, 90, 180, 270].forEach((ang) => {
-        const rb = document.getElementById("rotBtn" + ang);
-        if (rb) rb.classList.toggle("is-active", rot === ang);
-      });
-
-      const ctxLabel = state.activeMatchMeta.stage
-        ? `${state.activeMatchMeta.label} — ${state.activeMatchMeta.stage}`
-        : (state.activeMatchMeta.label || "Friendly Match");
-      document.getElementById("activeContextLabel").textContent = ctxLabel;
+      document.getElementById("prevP1").src = state.p1.photo || DEFAULT_AVATAR;
+      document.getElementById("prevP2").src = state.p2.photo || DEFAULT_AVATAR;
+      document.getElementById("flagPrevP1").src = state.p1.flag || DEFAULT_FLAG;
+      document.getElementById("flagPrevP2").src = state.p2.flag || DEFAULT_FLAG;
+      document.getElementById("simplePrevP1").src = state.p1.photo || DEFAULT_AVATAR;
+      document.getElementById("simplePrevP2").src = state.p2.photo || DEFAULT_AVATAR;
 
       document.getElementById("dispP1Score").textContent = state.p1.score;
       document.getElementById("dispP2Score").textContent = state.p2.score;
@@ -5256,53 +5279,24 @@
       document.getElementById("dispP1BestBreak").textContent = state.p1.bestBreak || 0;
       document.getElementById("dispP2BestBreak").textContent = state.p2.bestBreak || 0;
 
-      document.getElementById("prevP1").src = state.p1.photo || DEFAULT_AVATAR;
-      document.getElementById("prevP2").src = state.p2.photo || DEFAULT_AVATAR;
-      document.getElementById("simplePrevP1").src = state.p1.photo || DEFAULT_AVATAR;
-      document.getElementById("simplePrevP2").src = state.p2.photo || DEFAULT_AVATAR;
-
-      const f1 = document.getElementById("flagPrevP1");
-      const f2 = document.getElementById("flagPrevP2");
-      if (f1) f1.src = state.p1.flag || DEFAULT_FLAG;
-      if (f2) f2.src = state.p2.flag || DEFAULT_FLAG;
-
       document.getElementById("panelP1").classList.toggle("active", state.activePlayer === 1);
       document.getElementById("panelP2").classList.toggle("active", state.activePlayer === 2);
 
+      const ctxLabel = state.activeMatchMeta.stage
+        ? `${state.activeMatchMeta.label} (${state.activeMatchMeta.stage})`
+        : (state.activeMatchMeta.label || "Friendly Match");
+      document.getElementById("activeContextLabel").textContent = ctxLabel;
+
       const bothShown = Boolean(state.showPictures);
-      const bothBtn = document.getElementById("btnToggleBothPopups");
-      const bothLbl = document.getElementById("btnToggleBothPopupsLabel");
-      const pStateTxt = document.getElementById("dispPopupStateText");
-      if (bothBtn) bothBtn.classList.toggle("is-showing", bothShown);
-      if (bothLbl) bothLbl.textContent = bothShown ? "Picture Hide" : "Picture Show";
-      if (pStateTxt) {
-        pStateTxt.textContent = bothShown ? "Showing" : "Hidden";
-        pStateTxt.style.color = bothShown ? "#4ade80" : "var(--text-muted)";
+      const btnBoth = document.getElementById("btnToggleBothPopups");
+      const lblBoth = document.getElementById("btnToggleBothPopupsLabel");
+      const dispPop = document.getElementById("dispPopupStateText");
+      if (btnBoth) btnBoth.classList.toggle("is-showing", bothShown);
+      if (lblBoth) lblBoth.textContent = bothShown ? "Picture Hide" : "Picture Show";
+      if (dispPop) {
+        dispPop.textContent = bothShown ? "Showing" : "Hidden";
+        dispPop.style.color = bothShown ? "#4ade80" : "var(--text-muted)";
       }
-
-      renderBreakShowToggleUI();
-      renderFreeBallPanelUI();
-
-      const rem = Number(state.remaining) || 0;
-      const p1Score = Number(state.p1.score) || 0;
-      const p2Score = Number(state.p2.score) || 0;
-      const activeBreakVal = state.activePlayer === 1 ? (Number(state.p1.currentBreak) || 0) : (Number(state.p2.currentBreak) || 0);
-      const aheadVal = Math.max(0, p1Score - p2Score);
-      const behindVal = Math.max(0, p2Score - p1Score);
-      const maxFormatPts = Number(state.possibleBreakMax) || calcMaxPointsForReds(state.totalReds || 15);
-      const potBallsCount = (state.p1Pots || []).concat(state.p2Pots || []).filter((x) => x && x.type === "pot").length;
-
-      document.getElementById("dispAhead").textContent = `Ahead ${aheadVal} | Remaining ${rem}`;
-      document.getElementById("dispBehind").textContent = `Behind ${behindVal} | Remaining ${rem}`;
-      document.getElementById("dispBreakRemVal").textContent = `Break ${activeBreakVal} | Remaining ${rem}`;
-      document.getElementById("dispRemaining").textContent = String(rem);
-      document.getElementById("dispActiveBreak").textContent = String(activeBreakVal);
-      document.getElementById("dispFrameTime").textContent = formatHMS(state.frameElapsedSec || 0);
-      document.getElementById("dispPossibleBreak").textContent = `Possible ${maxFormatPts} | Break ${activeBreakVal} (${potBallsCount}b)`;
-      document.getElementById("dispRedsLeft").textContent = state.redsLeft;
-      document.getElementById("dispTotalReds").textContent = Number(state.totalReds) || 15;
-      const resetFrameBtn = document.getElementById("btnResetFrameMax");
-      if (resetFrameBtn) resetFrameBtn.textContent = `Reset Frame (${maxFormatPts})`;
 
       document.getElementById("btnModeAheadRem").classList.toggle("is-on", state.subBarMode === "ahead_rem");
       document.getElementById("btnModeBehindRem").classList.toggle("is-on", state.subBarMode === "behind_rem");
@@ -5310,78 +5304,124 @@
       document.getElementById("btnModeFrameTime").classList.toggle("is-on", state.subBarMode === "frame_time");
       document.getElementById("btnModePossibleBreak").classList.toggle("is-on", state.subBarMode === "pot_success");
 
-      syncMobileMirrorUI();
-      renderBroadcastCardControls();
-      renderNextMatchControlStatus();
-      renderDashboardUI();
+      const rot = Number(state.overlayRotation) || 0;
+      const rotLabels = { 0: "0° (Bottom)", 90: "90° (Left)", 180: "180° (Top)", 270: "270° (Right)" };
+      const dispRot = document.getElementById("dispOverlayRot");
+      if (dispRot) dispRot.textContent = rotLabels[rot] || `${rot}°`;
+      [0, 90, 180, 270].forEach((ang) => {
+        const rb = document.getElementById(`rotBtn${ang}`);
+        if (rb) rb.classList.toggle("is-active", rot === ang);
+      });
+
+      const remPts = Number(state.remaining) || 0;
+      const diffPts = Math.abs((Number(state.p1.score) || 0) - (Number(state.p2.score) || 0));
+      const curActBreak = state.activePlayer === 1 ? (Number(state.p1.currentBreak) || 0) : (Number(state.p2.currentBreak) || 0);
+      const totalR = Number(state.totalReds) || 15;
+      const maxFormatPts = calcMaxPointsForReds(totalR);
+      const lockedPoss = Number(state.possibleBreakMax ?? state.possibleBreak ?? state.boardMaxBreak) || maxFormatPts;
+
+      const curPots = state.activePlayer === 1 ? state.p1Pots : state.p2Pots;
+      const ballCount = (curPots || []).filter((it) => it && it.type === "pot").length;
+
+      document.getElementById("dispAhead").textContent = `Ahead ${diffPts} | Remaining ${remPts}`;
+      document.getElementById("dispBehind").textContent = `Behind ${diffPts} | Remaining ${remPts}`;
+      document.getElementById("dispBreakRemVal").textContent = `Break ${curActBreak} | Remaining ${remPts}`;
+      document.getElementById("dispRemaining").textContent = remPts;
+      document.getElementById("dispActiveBreak").textContent = curActBreak;
+      document.getElementById("dispFrameTime").textContent = formatHMS(state.frameElapsedSec || 0);
+      document.getElementById("dispPossibleBreak").textContent = `Possible ${lockedPoss} | Break ${curActBreak} (${ballCount}b)`;
+      document.getElementById("dispRedsLeft").textContent = state.redsLeft;
+      document.getElementById("dispTotalReds").textContent = totalR;
+
+      const btnResetMax = document.getElementById("btnResetFrameMax");
+      if (btnResetMax) btnResetMax.textContent = `Reset Frame (${maxFormatPts})`;
+
       document.getElementById("playerStatsBody").innerHTML = renderStatsRowsHtml();
+      renderDashboardUI();
+      renderNextMatchControlStatus();
+      syncMobileMirrorUI();
+      renderLiveTablesDrawer();
 
-      const rosterGrid = document.getElementById("tournamentRosterGrid");
-      if (rosterGrid && !typingNow) {
-        rosterGrid.innerHTML = (state.tournament.players || []).map((pl, idx) => `
-          <div class="roster-card">
-            <img class="roster-img" src="${pl.photo || DEFAULT_AVATAR}" alt="" />
-            <div style="flex:1; min-width:0;">
-              <div style="font-size:11px; color:var(--text-muted); font-weight:700;">Player #${idx + 1}</div>
-              <input type="text" value="${escapeHtml(pl.name)}" oninput="updateRosterPlayerName(${idx}, this.value)" />
-              <label class="file-btn">
-                📷 Change Photo
-                <input type="file" accept="image/*" style="display:none;" onchange="handleRosterPhotoUpload(event, ${idx})" />
-              </label>
-            </div>
-          </div>
-        `).join("");
-      }
-
-      if (rebuildLists && !typingNow) {
+      if (rebuildLists && !isUserActivelyTyping()) {
         renderAutoMatchCalculator();
         renderTournamentPlayerSlots();
         renderKnockoutBracketUI();
+        renderRoster();
       }
-      renderLiveTablesDrawer();
     }
 
     function escapeHtml(str) {
-      return String(str || "").replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
+
+    function renderRoster() {
+      const players = state.tournament.players || [];
+      document.getElementById("playerCountInput").value = players.length;
+      const grid = document.getElementById("tournamentRosterGrid");
+      if (!players.length) {
+        grid.innerHTML = `<div style="color:var(--text-muted); font-size:13px;">No players in pool.</div>`;
+        return;
+      }
+      grid.innerHTML = players.map((p, idx) => `
+        <div class="roster-card">
+          <img class="roster-img" src="${p.photo || DEFAULT_AVATAR}" alt="" />
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:11px; color:var(--text-muted); margin-bottom:4px;">Player #${idx + 1}</div>
+            <input type="text" value="${escapeHtml(p.name)}" oninput="updateRosterPlayerName(${idx}, this.value)" />
+            <label class="file-btn">
+              📷 Change Photo
+              <input type="file" accept="image/*" style="display:none;" onchange="handleRosterPhotoUpload(event, ${idx})" />
+            </label>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    setInterval(() => {
+      if (state.nextMatchTimer && state.nextMatchTimer.active) {
+        renderNextMatchControlStatus();
+      }
+    }, 1000);
 
     if (channel) {
       channel.onmessage = (ev) => {
         const msg = ev.data || {};
-        if (msg.userKey && msg.userKey !== activeUserKey) return;
         const msgCh = cleanKey(msg.channelKey || "main_live");
-        if (msg.data && msgCh === (currentChannelKey || "main_live")) {
+        const curCh = cleanKey(currentChannelKey || "main_live");
+        if (msg.data && msgCh === curCh && (!msg.userKey || msg.userKey === activeUserKey)) {
           handleIncomingRemotePayload(msg.data);
         }
       };
     }
 
     window.addEventListener("storage", (e) => {
-      if (isUserActivelyTyping()) return;
-      const targetCh = currentChannelKey || "main_live";
-      if (e.key === getLocalStorageKey(activeUserKey, targetCh) && e.newValue) {
-        handleIncomingRemotePayload(JSON.parse(e.newValue));
-      } else if (!isRemoteScorerMode && e.key === getLocalStorageKey(activeUserKey) && e.newValue && targetCh === "main_live") {
-        handleIncomingRemotePayload(JSON.parse(e.newValue));
+      if (!e.newValue) return;
+      const curCh = cleanKey(currentChannelKey || "main_live");
+      const expectedKeys = [
+        getLocalStorageKey(activeUserKey, curCh),
+        getLocalStorageKey(activeUserKey),
+        "snooker_live_state_latest"
+      ];
+      if (expectedKeys.includes(e.key)) {
+        try {
+          handleIncomingRemotePayload(JSON.parse(e.newValue));
+        } catch (err) {}
       }
     });
-
-    setInterval(renderNextMatchControlStatus, 1000);
 
     if (rawScorerFlag) {
       enterRemoteScorerView();
     } else if (auth) {
       auth.onAuthStateChanged((user) => {
-        if (user) {
-          enterStudio(user.email, user.uid);
-        } else {
-          handleLogout();
-        }
+        if (user) enterStudio(user.email, user.uid);
+        else handleLogout();
       });
     } else {
-      enterStudio("Operator", activeUserKey);
+      enterStudio("Operator", "guest_local");
     }
   </script>
 </body>
