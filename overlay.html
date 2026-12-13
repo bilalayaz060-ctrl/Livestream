@@ -784,7 +784,9 @@
       return null;
     }
 
-    // Possible mein hamesha total possible break (default 147 / totalReds max, nahi to remaining), aur Break mein current break
+    // Jab naya player turn leta hai (breakVal === 0), tab board ke total points (jaise 147) mein se
+    // ab tak pot hue points (p1.score + p2.score, jaise 1) minus karke 146 aayega;
+    // aur jab active player break bana raha hai (breakVal > 0), tab maxBoardPossible (147) aayega.
     function getPossibleAndBreakValues(s, rawData) {
       const src = rawData || s || {};
       const activePlayer = Number(src.activePlayer) === 2 ? 2 : 1;
@@ -794,12 +796,23 @@
         0
       ));
       const fallbackMax = calcMaxPointsForReds(src.totalReds || 15);
-      const possibleVal = Math.max(0, Number(
-        src.possibleBreakMax ?? src.possibleBreak ?? src.boardMaxBreak ?? src.maxBreak ?? src.remaining ?? fallbackMax
+      const maxBoardPossible = Math.max(0, Number(
+        src.possibleBreakMax ?? src.possibleBreak ?? src.boardMaxBreak ?? src.maxBreak ?? fallbackMax
       ));
-      const remainingVal = Math.max(0, Number(
-        src.remaining ?? fallbackMax
-      ));
+      const p1Pts = Math.max(0, Number(src.p1?.score) || 0);
+      const p2Pts = Math.max(0, Number(src.p2?.score) || 0);
+      const totalPottedPts = p1Pts + p2Pts;
+
+      const rawRemaining = Number(src.remaining);
+      let remainingVal = Number.isFinite(rawRemaining) && rawRemaining >= 0
+        ? rawRemaining
+        : Math.max(0, maxBoardPossible - totalPottedPts);
+
+      if (totalPottedPts > 0 && remainingVal >= maxBoardPossible) {
+        remainingVal = Math.max(0, maxBoardPossible - totalPottedPts);
+      }
+
+      const possibleVal = breakVal === 0 ? remainingVal : maxBoardPossible;
       return { possibleVal, breakVal, remainingVal };
     }
 
