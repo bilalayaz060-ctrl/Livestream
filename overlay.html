@@ -427,6 +427,11 @@
     .ball-5 { background: #2563eb; color: #ffffff; }
     .ball-6 { background: #ec4899; color: #ffffff; }
     .ball-7 { background: #111827; color: #ffffff; border-color: rgba(255, 255, 255, 0.65); }
+    .ball-freeball {
+      background: radial-gradient(circle at 32% 28%, #4ade80, #15803d 75%, #052e16);
+      color: #ffffff;
+      border-color: #bbf7d0;
+    }
 
     .sep { color: rgba(255, 255, 255, 0.45); font-weight: 600; }
 
@@ -612,7 +617,7 @@
     );
 
     function calcMaxPointsForReds(redsCount) {
-      const r = Math.max(1, Math.min(15, Number(redsCount) || 15));
+      const r = Math.max(0, Math.min(15, Number(redsCount) || 0));
       return (r * 8) + 27;
     }
 
@@ -769,8 +774,15 @@
       else if (angle === 270) rotator.classList.add("rot-270");
     }
 
+    function isFreeBallPotItem(potItem) {
+      if (!potItem) return false;
+      if (potItem.isFreeBall === true || potItem.theme === "free-ball-pot") return true;
+      const lbl = String(potItem.label || "").toLowerCase();
+      return lbl.includes("free ball");
+    }
+
     function resolveBallNumber(potItem) {
-      if (!potItem) return null;
+      if (!potItem || isFreeBallPotItem(potItem)) return null;
       const pts = Number(potItem.points) || 0;
       if (pts >= 1 && pts <= 7) return pts;
       const lbl = String(potItem.label || "").toLowerCase();
@@ -784,8 +796,7 @@
       return null;
     }
 
-    // Board ke total points (jaise 147) mein se ab tak pot hue points (p1.score + p2.score)
-    // minus karke possible points nikalta hai (jaise 147 -> 140 -> 134...), jo har turn/shot ke saath ghatta rahega.
+    // Free ball points do NOT reduce Possible Break or remaining table points.
     function getPossibleAndBreakValues(s, rawData) {
       const src = rawData || s || {};
       const activePlayer = Number(src.activePlayer) === 2 ? 2 : 1;
@@ -794,46 +805,74 @@
         (activePlayer === 2 ? src.p2?.currentBreak : src.p1?.currentBreak) ??
         0
       ));
-      const fallbackMax = calcMaxPointsForReds(src.totalReds || 15);
-      const totalBoardPts = Math.max(0, Number(
-        src.possibleBreakMax ?? src.possibleBreak ?? src.boardMaxBreak ?? src.maxBreak ?? fallbackMax
-      ));
-      const p1Pts = Math.max(0, Number(src.p1?.score) || 0);
-      const p2Pts = Math.max(0, Number(src.p2?.score) || 0);
-      const totalPottedPts = p1Pts + p2Pts;
 
-      const computedFromBoard = Math.max(0, totalBoardPts - totalPottedPts);
+      const allPots = [
+        ...(Array.isArray(src.p1Pots) ? src.p1Pots : []),
+        ...(Array.isArray(src.p2Pots) ? src.p2Pots : [])
+      ];
+
+      let freeBallPointsTotal = 0;
+      for (const item of allPots) {
+        if (item && item.type === "pot" && isFreeBallPotItem(item)) {
+          freeBallPointsTotal += Math.max(0, Number(item.points ?? item.freeBallPoints) || 0);
+        }
+      }
+
+      const redsLeftVal = (src.redsLeft != null && src.redsLeft !== "")
+        ? Math.max(0, Math.min(15, Number(src.redsLeft) || 0))
+        : Math.max(0, Math.min(15, Number(src.totalReds) || 15));
+
+      const explicitPossible = Number(src.possibleBreakMax ?? src.possibleBreak ?? src.boardMaxBreak ?? src.maxBreak);
+      const calcFromReds = calcMaxPointsForReds(redsLeftVal);
+
+      let possibleVal;
+      if (Number.isFinite(explicitPossible) && explicitPossible > 0) {
+        possibleVal = Math.max(explicitPossible, calcFromReds);
+      } else {
+        possibleVal = calcFromReds;
+      }
+
       const rawRem = Number(src.remaining);
-      const remainingVal = (totalPottedPts === 0 && Number.isFinite(rawRem) && rawRem >= 0)
-        ? rawRem
-        : computedFromBoard;
+      const remainingVal = Number.isFinite(rawRem) && rawRem >= 0
+        ? Math.max(rawRem + freeBallPointsTotal, possibleVal)
+        : possibleVal;
 
-      const possibleVal = computedFromBoard;
       return { possibleVal, breakVal, remainingVal };
     }
 
     function buildPottedBallsHtml(potList, possibleVal, breakVal) {
-      const pots = (Array.isArray(potList) ? potList : [])
-        .filter((x) => x && x.type === "pot")
-        .map((x) => resolveBallNumber(x))
-        .filter((n) => n !== null);
+      const rawPots = (Array.isArray(potList) ? potList : []).filter((x) => x && x.type === "pot");
 
       const ballCounts = new Map();
       const order = [];
-      for (const num of pots) {
-        if (!ballCounts.has(num)) {
-          ballCounts.set(num, 0);
-          order.push(num);
+      let freeBallCount = 0;
+
+      for (const item of rawPots) {
+        if (isFreeBallPotItem(item)) {
+          freeBallCount += 1;
+          continue;
         }
-        ballCounts.set(num, ballCounts.get(num) + 1);
+        const num = resolveBallNumber(item);
+        if (num !== null) {
+          if (!ballCounts.has(num)) {
+            ballCounts.set(num, 0);
+            order.push(num);
+          }
+          ballCounts.set(num, ballCounts.get(num) + 1);
+        }
       }
 
-      const ballsHtml = order
-        .map((num) => {
-          const count = ballCounts.get(num) || 1;
-          return `<span class="snooker-ball-badge ball-${num}">${count}</span>`;
-        })
-        .join("");
+      const regularBallsHtml = order.map((num) => {
+        const count = ballCounts.get(num) || 1;
+        return `<span class="snooker-ball-badge ball-${num}">${count}</span>`;
+      });
+
+      const freeBallsHtml = [];
+      for (let i = 0; i < freeBallCount; i++) {
+        freeBallsHtml.push(`<span class="snooker-ball-badge ball-freeball" title="Free Ball">F</span>`);
+      }
+
+      const allBadges = [...regularBallsHtml, ...freeBallsHtml].join("");
 
       return `
         <span class="pot-balls-wrap">
@@ -842,7 +881,7 @@
             <span class="sep">|</span>
             <span>Break ${Number(breakVal) || 0}</span>
           </span>
-          ${ballsHtml ? `<span class="sep">|</span><span class="pot-balls-row">${ballsHtml}</span>` : ""}
+          ${allBadges ? `<span class="sep">|</span><span class="pot-balls-row">${allBadges}</span>` : ""}
         </span>
       `;
     }
@@ -1181,6 +1220,5 @@
   </script>
 </body>
 </html>
-
 
 
