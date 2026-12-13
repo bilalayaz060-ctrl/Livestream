@@ -657,6 +657,7 @@
       possibleBreak: 147,
       boardMaxBreak: 147,
       subBarMode: "none",
+      showBreakOverlay: false,
       showBreak: false,
       breakVisible: false,
       overlayRotation: 0,
@@ -872,9 +873,8 @@
       return { possibleVal, breakVal, remainingVal };
     }
 
-    function buildPottedBallsHtml(potList, possibleVal, breakVal) {
+    function buildBallsBadgesOnlyHtml(potList) {
       const rawPots = (Array.isArray(potList) ? potList : []).filter((x) => x && x.type === "pot");
-
       const seqGroups = [];
       for (const item of rawPots) {
         const num = resolveBallNumber(item);
@@ -889,11 +889,27 @@
         }
       }
 
-      const allBadges = seqGroups.map((g) => {
+      return seqGroups.map((g) => {
         const label = g.isFree ? "F" : String(g.count);
         const freeCls = g.isFree ? " freeball-badge" : "";
         return `<span class="snooker-ball-badge ball-${g.num}${freeCls}" title="${g.isFree ? "Free Ball" : `Ball ${g.num} (x${g.count})`}">${label}</span>`;
       }).join("");
+    }
+
+    function buildBreakWithBallsHtml(potList, breakVal) {
+      const badges = buildBallsBadgesOnlyHtml(potList);
+      return `
+        <span class="pot-balls-wrap">
+          <span class="pot-balls-meta">
+            <span class="pot-break-highlight">Break ${Number(breakVal) || 0}</span>
+          </span>
+          ${badges ? `<span class="pot-balls-row">${badges}</span>` : ""}
+        </span>
+      `;
+    }
+
+    function buildPottedBallsHtml(potList, possibleVal, breakVal) {
+      const allBadges = buildBallsBadgesOnlyHtml(potList);
 
       return `
         <span class="pot-balls-wrap">
@@ -973,8 +989,14 @@
 
       const src = rawData || s;
       const rawMode = String(s.subBarMode || "none").toLowerCase();
-      const breakFlagActive = Boolean(src.showBreak || src.breakVisible || src.breakShown || src.showCurrentBreak);
-      const mode = (rawMode === "none" && breakFlagActive) ? "break_only" : rawMode;
+      const breakFlagActive = Boolean(
+        src.showBreakOverlay ||
+        src.showBreak ||
+        src.breakVisible ||
+        src.breakShown ||
+        src.showCurrentBreak
+      );
+      const mode = (rawMode === "none" && breakFlagActive) ? "break_balls" : rawMode;
 
       const p1Score = Number(s.p1.score) || 0;
       const p2Score = Number(s.p2.score) || 0;
@@ -983,6 +1005,7 @@
       const activeBreak = activePlayer === 1 ? (Number(s.p1.currentBreak) || 0) : (Number(s.p2.currentBreak) || 0);
       const liveFrameSec = getCurrentRealtimeFrameSec(src);
       const { possibleVal, breakVal, remainingVal } = getPossibleAndBreakValues({ ...s, activeBreak }, src);
+      const activePots = activePlayer === 1 ? src.p1Pots : src.p2Pots;
 
       let leftHtml = "";
       let centerHtml = "";
@@ -1000,12 +1023,12 @@
         const text = `<span class="sub-metric-line"><span class="pot-break-highlight">Break ${breakVal}</span><span class="sep">|</span><span>Remaining ${remainingVal}</span></span>`;
         if (activePlayer === 1) leftHtml = text;
         else rightHtml = text;
-      } else if (mode === "break" || mode === "current_break" || mode === "show_break" || mode === "break_only" || mode === "break_mode") {
-        const text = `<span class="sub-metric-line"><span class="pot-break-highlight">Break ${breakVal}</span></span>`;
-        if (activePlayer === 1) leftHtml = text;
-        else rightHtml = text;
+      } else if (mode === "break_balls" || mode === "break_with_balls" || mode === "break" || mode === "current_break" || mode === "show_break" || mode === "break_only" || mode === "break_mode") {
+        const html = buildBreakWithBallsHtml(activePots, breakVal);
+        if (activePlayer === 1) leftHtml = html;
+        else rightHtml = html;
       } else if (mode === "possible_break" || mode === "possiblebreak" || mode === "pot_success") {
-        const html = buildPottedBallsHtml(activePlayer === 1 ? src.p1Pots : src.p2Pots, possibleVal, breakVal);
+        const html = buildPottedBallsHtml(activePots, possibleVal, breakVal);
         if (activePlayer === 1) leftHtml = html;
         else rightHtml = html;
       } else if (mode === "frame_time") {
@@ -1076,6 +1099,7 @@
         possibleBreak: d.possibleBreak,
         boardMaxBreak: d.boardMaxBreak,
         subBarMode: d.subBarMode,
+        showBreakOverlay: d.showBreakOverlay,
         showBreak: d.showBreak,
         breakVisible: d.breakVisible,
         overlayRotation: d.overlayRotation ?? d.rotation,
