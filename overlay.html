@@ -1,0 +1,1079 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Live Score Overlay</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: geometricPrecision;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      background: transparent;
+      overflow: hidden;
+    }
+
+    .overlay-rotator {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 100vw;
+      height: 100vh;
+      transform: translate3d(-50%, -50%, 0) rotate(0deg);
+      transform-origin: center center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 12px 14px;
+      pointer-events: none;
+      transition: width 0.25s ease, height 0.25s ease, transform 0.25s ease;
+    }
+
+    .overlay-rotator.rot-90 {
+      width: 100vh;
+      height: 100vw;
+      transform: translate3d(-50%, -50%, 0) rotate(90deg);
+      padding: 0 10px 10px;
+    }
+
+    .overlay-rotator.rot-180 {
+      width: 100vw;
+      height: 100vh;
+      transform: translate3d(-50%, -50%, 0) rotate(180deg);
+    }
+
+    .overlay-rotator.rot-270 {
+      width: 100vh;
+      height: 100vw;
+      transform: translate3d(-50%, -50%, 0) rotate(270deg);
+      padding: 0 10px 10px;
+    }
+
+    .broadcast-wrap {
+      position: relative;
+      width: min(880px, 95vw);
+      max-width: 100%;
+      transform: translate3d(0, 0, 0);
+      backface-visibility: hidden;
+    }
+
+    .overlay-rotator.rot-90 .broadcast-wrap,
+    .overlay-rotator.rot-270 .broadcast-wrap {
+      width: min(820px, 92vw);
+    }
+
+    .overlay-timer-pill {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 50%;
+      transform: translate3d(-50%, 0, 0);
+      background: #090d16;
+      border: 1.5px solid #f5c518;
+      color: #ffffff;
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-size: 13.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      gap: 12px;
+      align-items: center;
+      z-index: 16;
+    }
+    .overlay-timer-pill.show { display: inline-flex; }
+    .overlay-timer-title { color: #facc15; text-transform: uppercase; letter-spacing: 0.4px; }
+    .overlay-timer-rem { color: #ffffff; font-weight: 900; }
+    .overlay-timer-next { color: #e2e8f0; font-size: 12px; }
+
+    .ov-bcast-card {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 12px);
+      left: 50%;
+      transform: translate3d(-50%, 0, 0);
+      width: min(600px, 94vw);
+      background: #07080a;
+      border: 1.5px solid #f5c518;
+      border-radius: 8px;
+      padding: 12px 14px;
+      color: #ffffff;
+      z-index: 13;
+    }
+    .ov-bcast-card.show { display: block; }
+    .ov-bcast-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #e5e7eb;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .ov-bcast-head strong { color: #f5c518; font-weight: 800; font-size: 13px; }
+    .ov-bcast-pics {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+    .ov-bcast-p {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      min-width: 0;
+    }
+    .ov-bcast-pic {
+      width: 92px;
+      height: 82px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #141820;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+    }
+    .ov-bcast-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ov-bcast-name {
+      margin-top: 6px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffffff;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ov-bcast-mid {
+      background: #141820;
+      border: 1.5px solid #f5c518;
+      border-radius: 6px;
+      padding: 7px 12px;
+      text-align: center;
+      line-height: 1.2;
+      min-width: 76px;
+    }
+    .ov-bcast-mid span {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #d1d5db;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .ov-bcast-mid strong { display: block; font-size: 17px; font-weight: 900; color: #f5c518; margin-top: 2px; }
+    .ov-bcast-stats-table { margin-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.2); }
+    .ov-bcast-srow {
+      display: grid;
+      grid-template-columns: 76px 1fr 76px;
+      align-items: center;
+      padding: 5px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 13px;
+    }
+    .ov-bcast-srow:last-child { border-bottom: none; }
+    .ov-sl { text-align: left; font-weight: 800; color: #ffffff; }
+    .ov-sm { text-align: center; font-size: 12.5px; color: #e5e7eb; font-weight: 700; }
+    .ov-sr { text-align: right; font-weight: 800; color: #ffffff; }
+
+    .name-picture-popup {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      width: 90px;
+      height: 98px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #090d16;
+      border: 1.5px solid #f5c518;
+      opacity: 0;
+      transform: translate3d(0, 8px, 0) scale(0.94);
+      transform-origin: bottom center;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.24s ease;
+      z-index: 10;
+    }
+    .name-picture-popup.show { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    .name-picture-popup.left-side { left: 14px; }
+    .name-picture-popup.right-side { right: 14px; }
+    .name-picture-popup img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .main-strip {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: stretch;
+      height: 30px;
+      width: 100%;
+      border-radius: 5px;
+      overflow: hidden;
+      background: var(--bar-bg, #f5c518);
+      color: var(--bar-text, #111827);
+      border: 1.25px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.48);
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    .player-side {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      gap: 8px;
+      min-width: 0;
+    }
+    .player-side.right { justify-content: flex-end; }
+
+    .player-flag {
+      width: 28px;
+      height: 17px;
+      object-fit: cover;
+      border: 1px solid rgba(0, 0, 0, 0.45);
+      background: #1e293b;
+      flex-shrink: 0;
+      border-radius: 3px;
+      transition: border-radius 0.2s ease;
+    }
+    .player-flag.circle { width: 20px; height: 20px; border-radius: 50%; }
+
+    .player-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: 0.1px;
+      line-height: 1.1;
+    }
+
+    .center-cluster { display: flex; align-items: stretch; flex-shrink: 0; }
+    .turn-cell {
+      width: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 900;
+      color: var(--bar-text, #111827);
+    }
+    .points-cell {
+      background: #ffffff;
+      color: #090d16;
+      min-width: 46px;
+      padding: 0 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15.5px;
+      font-weight: 900;
+      line-height: 1;
+      border-left: 1px solid rgba(0, 0, 0, 0.2);
+      border-right: 1px solid rgba(0, 0, 0, 0.2);
+    }
+    .frames-cell {
+      background: var(--center-box, #0d9488);
+      color: #ffffff;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 15.5px;
+      font-weight: 900;
+      min-width: 104px;
+      line-height: 1;
+      border-left: 1px solid rgba(255, 255, 255, 0.3);
+      border-right: 1px solid rgba(255, 255, 255, 0.3);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+      transition: background-color 0.22s ease;
+    }
+    .best-of-text { font-size: 12px; font-weight: 800; opacity: 0.96; }
+
+    /* Slim Sub-Bar */
+    .sub-drawer {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      padding: 0 2px;
+      overflow: hidden;
+      max-height: 44px;
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .sub-bar {
+      width: 100%;
+      min-height: 24px;
+      background: var(--sub-bar, #090d16);
+      color: #ffffff;
+      border-bottom-left-radius: 5px;
+      border-bottom-right-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-top: none;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      line-height: 1.1;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+      transition: background-color 0.22s ease;
+    }
+
+    .sub-slot-left {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 14px;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .sub-slot-center {
+      width: 104px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .sub-slot-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding-left: 14px;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .pot-stat-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pot-stat-pct {
+      color: #facc15;
+      font-weight: 900;
+    }
+
+    .sep { color: rgba(255, 255, 255, 0.45); font-weight: 600; }
+
+    /* Keep rotated overlay slim & accurate */
+    .overlay-rotator.rot-90 .main-strip,
+    .overlay-rotator.rot-270 .main-strip {
+      height: 27px;
+      border-width: 1px;
+    }
+    .overlay-rotator.rot-90 .player-name,
+    .overlay-rotator.rot-270 .player-name {
+      font-size: 13px;
+    }
+    .overlay-rotator.rot-90 .player-flag,
+    .overlay-rotator.rot-270 .player-flag {
+      width: 24px;
+      height: 15px;
+    }
+    .overlay-rotator.rot-90 .points-cell,
+    .overlay-rotator.rot-270 .points-cell {
+      min-width: 40px;
+      font-size: 14px;
+      padding: 0 5px;
+    }
+    .overlay-rotator.rot-90 .frames-cell,
+    .overlay-rotator.rot-270 .frames-cell {
+      min-width: 90px;
+      font-size: 14px;
+      padding: 0 8px;
+    }
+    .overlay-rotator.rot-90 .sub-bar,
+    .overlay-rotator.rot-270 .sub-bar {
+      min-height: 21px;
+      padding: 2px 8px;
+      font-size: 10.5px;
+    }
+    .overlay-rotator.rot-90 .sub-slot-center,
+    .overlay-rotator.rot-270 .sub-slot-center {
+      width: 90px;
+    }
+
+    @media (max-width: 720px) {
+      .broadcast-wrap { width: 97vw; }
+      .main-strip { height: 27px; }
+      .player-name { font-size: 12.5px; }
+      .player-flag { width: 24px; height: 15px; }
+      .points-cell { min-width: 38px; font-size: 13.5px; padding: 0 5px; }
+      .frames-cell { min-width: 86px; font-size: 13.5px; padding: 0 6px; }
+      .best-of-text { font-size: 10.5px; }
+      .sub-bar { font-size: 10.5px; gap: 4px; padding: 2px 7px; min-height: 21px; }
+      .sub-slot-left { padding-right: 8px; gap: 6px; }
+      .sub-slot-center { width: 86px; }
+      .sub-slot-right { padding-left: 8px; gap: 6px; }
+      .pot-stat-pair { gap: 6px; }
+      .name-picture-popup { width: 74px; height: 82px; }
+      .overlay-timer-pill { font-size: 11.5px; padding: 5px 10px; gap: 7px; }
+      .ov-bcast-pic { width: 68px; height: 62px; }
+      .ov-bcast-name { font-size: 11.5px; }
+      .ov-bcast-mid { padding: 5px 8px; min-width: 60px; }
+      .ov-bcast-mid strong { font-size: 14px; }
+      .ov-bcast-srow { font-size: 11.5px; grid-template-columns: 52px 1fr 52px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay-rotator" id="overlayRotator">
+    <div class="broadcast-wrap" id="broadcastWrap">
+      <div class="overlay-timer-pill" id="ovTimerBanner">
+        <span class="overlay-timer-title" id="ovTimerLabel">BREAK TIME</span>
+        <span>Remaining: <strong class="overlay-timer-rem" id="ovTimerRem">00:00</strong></span>
+        <span class="overlay-timer-next">Next Match: <strong id="ovTimerNext">--:--</strong></span>
+      </div>
+
+      <div class="ov-bcast-card" id="ovMatchCardShowcase">
+        <div class="ov-bcast-head">
+          <span id="ovMatchCardStage">Round 1</span>
+          <strong id="ovMatchCardTimeDate">18:00 • 10th Dec 2026</strong>
+        </div>
+        <div class="ov-bcast-pics">
+          <div class="ov-bcast-p">
+            <div class="ov-bcast-pic"><img id="ovMatchCardPhotoP1" src="" alt="P1" /></div>
+            <div class="ov-bcast-name" id="ovMatchCardNameP1">Player 1</div>
+          </div>
+          <div class="ov-bcast-mid">
+            <span>Best Of</span>
+            <strong id="ovMatchCardBo">5</strong>
+          </div>
+          <div class="ov-bcast-p">
+            <div class="ov-bcast-pic"><img id="ovMatchCardPhotoP2" src="" alt="P2" /></div>
+            <div class="ov-bcast-name" id="ovMatchCardNameP2">Player 2</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ov-bcast-card" id="ovStatsCardShowcase">
+        <div class="ov-bcast-head">
+          <span>CURRENT MATCH &amp; STATS</span>
+          <strong id="ovStatsCardBreakLabel">Active Break</strong>
+        </div>
+        <div class="ov-bcast-pics">
+          <div class="ov-bcast-p">
+            <div class="ov-bcast-pic"><img id="ovStatsCardPhotoP1" src="" alt="P1" /></div>
+            <div class="ov-bcast-name" id="ovStatsCardNameP1">Player 1</div>
+          </div>
+          <div class="ov-bcast-mid">
+            <span>Break</span>
+            <strong id="ovStatsCardBreakVal">0</strong>
+          </div>
+          <div class="ov-bcast-p">
+            <div class="ov-bcast-pic"><img id="ovStatsCardPhotoP2" src="" alt="P2" /></div>
+            <div class="ov-bcast-name" id="ovStatsCardNameP2">Player 2</div>
+          </div>
+        </div>
+        <div class="ov-bcast-stats-table">
+          <div class="ov-bcast-srow">
+            <span class="ov-sl" id="ovStatPointsP1">0</span>
+            <span class="ov-sm">Points</span>
+            <span class="ov-sr" id="ovStatPointsP2">0</span>
+          </div>
+          <div class="ov-bcast-srow">
+            <span class="ov-sl" id="ovStatFramesP1">0</span>
+            <span class="ov-sm">Frames</span>
+            <span class="ov-sr" id="ovStatFramesP2">0</span>
+          </div>
+          <div class="ov-bcast-srow">
+            <span class="ov-sl" id="ovStatBreakP1">0</span>
+            <span class="ov-sm">Current Break</span>
+            <span class="ov-sr" id="ovStatBreakP2">0</span>
+          </div>
+          <div class="ov-bcast-srow">
+            <span class="ov-sl" id="ovStatBestBreakP1">0</span>
+            <span class="ov-sm">Highest Break</span>
+            <span class="ov-sr" id="ovStatBestBreakP2">0</span>
+          </div>
+          <div class="ov-bcast-srow">
+            <span class="ov-sl" id="ovStatMatchesP1">0</span>
+            <span class="ov-sm">Matches</span>
+            <span class="ov-sr" id="ovStatMatchesP2">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="name-picture-popup left-side" id="popupP1">
+        <img id="popImgP1" src="" alt="Player 1" />
+      </div>
+      <div class="name-picture-popup right-side" id="popupP2">
+        <img id="popImgP2" src="" alt="Player 2" />
+      </div>
+
+      <div class="main-strip" id="mainStrip">
+        <div class="player-side left">
+          <img id="flagP1" class="player-flag" src="" alt="" />
+          <span id="nameP1" class="player-name">Player 1</span>
+        </div>
+
+        <div class="center-cluster">
+          <div class="turn-cell" id="turnLeft">▶</div>
+          <div class="points-cell" id="scoreP1">0</div>
+          <div class="frames-cell">
+            <span id="framesP1">0</span>
+            <span class="best-of-text" id="bestOfText">(5)</span>
+            <span id="framesP2">0</span>
+          </div>
+          <div class="points-cell" id="scoreP2">0</div>
+          <div class="turn-cell" id="turnRight"></div>
+        </div>
+
+        <div class="player-side right">
+          <span id="nameP2" class="player-name">Player 2</span>
+          <img id="flagP2" class="player-flag" src="" alt="" />
+        </div>
+      </div>
+
+      <div class="sub-drawer open" id="subDrawer">
+        <div class="sub-bar" id="subBar">
+          <div class="sub-slot-left" id="subSlotLeft"></div>
+          <div class="sub-slot-center" id="subSlotCenter"></div>
+          <div class="sub-slot-right" id="subSlotRight"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCewKz2kVLgJi_q497jTNVVcgVpUqR4DJQ",
+      authDomain: "live-stream-scores-board.firebaseapp.com",
+      databaseURL: "https://live-stream-scores-board-default-rtdb.firebaseio.com",
+      projectId: "live-stream-scores-board",
+      storageBucket: "live-stream-scores-board.firebasestorage.app",
+      messagingSenderId: "161674702217",
+      appId: "1:161674702217:web:53023ef721fc5363488558",
+      measurementId: "G-B2VM971CJQ"
+    };
+
+    let db = null;
+    if (window.firebase && FIREBASE_CONFIG.apiKey) {
+      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      db = firebase.database();
+    }
+
+    const DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="140" viewBox="0 0 120 140">
+        <rect width="120" height="140" fill="#18181b"/>
+        <circle cx="60" cy="48" r="22" fill="#71717a"/>
+        <path d="M24 122c0-22 16-36 36-36s36 14 36 36" fill="#71717a"/>
+      </svg>`
+    );
+
+    const DEFAULT_FLAG = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="90" height="60" viewBox="0 0 90 60">
+        <rect width="90" height="60" fill="#1e293b"/>
+        <rect x="6" y="6" width="78" height="48" rx="4" fill="#334155"/>
+        <circle cx="45" cy="30" r="11" fill="#f5c518"/>
+      </svg>`
+    );
+
+    const defaultState = {
+      rev: 0,
+      bestOf: 5,
+      activePlayer: 1,
+      redsLeft: 15,
+      remaining: 147,
+      subBarMode: "none",
+      overlayRotation: 0,
+      frameTimerRunning: false,
+      frameElapsedSec: 0,
+      customTimerLabel: "BREAK TIME",
+      nextMatchTimer: null,
+      broadcastCards: {
+        statsVisible: false,
+        statsTarget: "both",
+        matchVisible: false,
+        matchTarget: "both",
+        selectedMatchId: "current",
+        selectedMatchData: null
+      },
+      p1Pots: [],
+      p2Pots: [],
+      showPictures: false,
+      showP1Photo: false,
+      showP2Photo: false,
+      p1: { name: "Player 1", score: 0, frames: 0, currentBreak: 0, bestBreak: 0, photo: DEFAULT_AVATAR, flag: DEFAULT_FLAG },
+      p2: { name: "Player 2", score: 0, frames: 0, currentBreak: 0, bestBreak: 0, photo: DEFAULT_AVATAR, flag: DEFAULT_FLAG },
+      playerStats: {},
+      theme: { avatarShape: "square", barBg: "#f5c518", barText: "#111827", centerBox: "#0d9488", subBar: "#090d16" }
+    };
+
+    function cleanKey(str) {
+      return String(str || "").replace(/[.#$[\]@]/g, "_").trim();
+    }
+
+    function esc(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    let activeOverlayTimer = null;
+    let defaultOverlayTimerTitle = "BREAK TIME";
+    let lastSig = "";
+    let lastAcceptedRev = 0;
+    let latestStateRef = { ...defaultState };
+    let liveFrameClockAnchorMs = null;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const rawUidParam = cleanKey(urlParams.get("u") || urlParams.get("uid") || "");
+    const rawMatchParam = cleanKey(urlParams.get("match") || "");
+    const rawSlotParam = cleanKey(urlParams.get("slot") || urlParams.get("table") || "");
+    const rawChParam = cleanKey(urlParams.get("ch") || "");
+    const channelKey = rawChParam || (rawMatchParam ? (rawMatchParam.startsWith("match_") ? rawMatchParam : `match_${rawMatchParam}`) : (rawSlotParam ? `slot_${rawSlotParam}` : "main_live"));
+
+    const savedUid = cleanKey(localStorage.getItem("snooker_active_user_key") || "");
+    let currentUidKey = rawUidParam || savedUid || "guest_local";
+    let attachedFirebaseUid = "";
+
+    function getStorageKeyForUid(uKey, chKey = channelKey) {
+      const targetCh = cleanKey(chKey || "main_live");
+      const uClean = cleanKey(uKey || "");
+      return uClean ? `snooker_live_state_${uClean}_${targetCh}` : `snooker_live_state_latest_${targetCh}`;
+    }
+
+    function formatCountdownSec(totalSec) {
+      const s = Math.max(0, Math.floor(Number(totalSec) || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      if (h > 0) return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+      return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+    }
+
+    // Show hours only when >= 1 hour; otherwise MM:SS
+    function formatFrameClock(totalSec) {
+      const s = Math.max(0, Math.floor(Number(totalSec) || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      if (h > 0) {
+        return `${h}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+      }
+      return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+    }
+
+    function getCurrentRealtimeFrameSec(d) {
+      const baseSec = Math.max(0, Number(d && d.frameElapsedSec) || 0);
+      const isRunning = Boolean(d && d.frameTimerRunning);
+      if (!isRunning) {
+        liveFrameClockAnchorMs = null;
+        return baseSec;
+      }
+      if (!liveFrameClockAnchorMs) {
+        liveFrameClockAnchorMs = Date.now() - (baseSec * 1000);
+      }
+      return Math.max(baseSec, Math.floor((Date.now() - liveFrameClockAnchorMs) / 1000));
+    }
+
+    function extractOverlayTimer(d, defaultTitle) {
+      const candidates = [d && d.nextMatchTimer, d && d.breakTimer, d && d.customTimer, d && d.timer].filter((x) => x && typeof x === "object");
+      const raw = candidates[0] || {};
+      const now = Date.now();
+
+      let endMs = Number(raw.targetEndMs ?? raw.endTimeMs ?? raw.endAtMs ?? raw.endTime ?? raw.endsAt ?? raw.finishAt ?? d?.timerEndMs ?? 0);
+      if (endMs > 0 && endMs < 1e12) endMs = endMs * 1000;
+
+      const durSec = Number(raw.remainingSeconds ?? raw.remSeconds ?? raw.remSec ?? raw.secondsLeft ?? raw.durationSec ?? raw.durationSeconds ?? raw.seconds ?? d?.timerSeconds ?? 0);
+      const startedAtRaw = Number(raw.startedAt ?? raw.startTime ?? raw.startMs ?? 0);
+      const startedAtMs = startedAtRaw > 0 && startedAtRaw < 1e12 ? startedAtRaw * 1000 : startedAtRaw;
+
+      if (!endMs && durSec > 0) endMs = (startedAtMs > 0 ? startedAtMs : now) + durSec * 1000;
+
+      const explicitFlag = raw.active === true || raw.running === true || raw.isRunning === true || raw.enabled === true || raw.visible === true || raw.show === true || d?.timerActive === true || d?.breakTimerActive === true;
+      const explicitOff = raw.active === false || raw.running === false || raw.isRunning === false || raw.enabled === false || raw.visible === false || raw.show === false || raw.stopped === true;
+
+      const isActive = !explicitOff && (explicitFlag || (endMs > now));
+      const label = raw.label || raw.title || raw.timerLabel || d?.customTimerLabel || defaultTitle || "BREAK TIME";
+      const nextMatchTimeText = raw.nextMatchTimeText || raw.nextMatchTime || raw.nextTime || d?.nextMatchTimeText || "--:--";
+
+      return { active: Boolean(isActive && endMs > 0), targetEndMs: endMs, label, nextMatchTimeText };
+    }
+
+    function tickOverlayTimer() {
+      const banner = document.getElementById("ovTimerBanner");
+      const lblEl = document.getElementById("ovTimerLabel");
+      const remEl = document.getElementById("ovTimerRem");
+      const nextEl = document.getElementById("ovTimerNext");
+      if (!banner || !remEl || !nextEl) return;
+
+      const t = activeOverlayTimer;
+      if (!t || !t.active || !t.targetEndMs) {
+        banner.classList.remove("show");
+        return;
+      }
+
+      const remSec = Math.max(0, Math.ceil((Number(t.targetEndMs) - Date.now()) / 1000));
+      banner.classList.add("show");
+      if (lblEl) lblEl.textContent = (t.label || defaultOverlayTimerTitle || "BREAK TIME");
+      remEl.textContent = formatCountdownSec(remSec);
+      nextEl.textContent = t.nextMatchTimeText || "--:--";
+    }
+
+    function applyRotation(deg) {
+      const valid = [0, 90, 180, 270];
+      const angle = valid.includes(Number(deg)) ? Number(deg) : 0;
+      const rotator = document.getElementById("overlayRotator");
+      if (!rotator) return;
+      rotator.classList.remove("rot-90", "rot-180", "rot-270");
+      if (angle === 90) rotator.classList.add("rot-90");
+      else if (angle === 180) rotator.classList.add("rot-180");
+      else if (angle === 270) rotator.classList.add("rot-270");
+    }
+
+    function calcOverlayPotRates(d) {
+      const p1List = Array.isArray(d.p1Pots) ? d.p1Pots : [];
+      const p2List = Array.isArray(d.p2Pots) ? d.p2Pots : [];
+      const p1Pots = p1List.filter((x) => x && x.type === "pot").length;
+      const p1Miss = p1List.filter((x) => x && x.type === "miss").length;
+      const p1Att = p1Pots + p1Miss;
+      const p1Pct = p1Att > 0 ? Math.round((p1Pots / p1Att) * 100) : 0;
+
+      const p2Pots = p2List.filter((x) => x && x.type === "pot").length;
+      const p2Miss = p2List.filter((x) => x && x.type === "miss").length;
+      const p2Att = p2Pots + p2Miss;
+      const p2Pct = p2Att > 0 ? Math.round((p2Pots / p2Att) * 100) : 0;
+      return { p1Pct, p2Pct };
+    }
+
+    function renderOverlayBroadcastCards(s, rawData) {
+      const bc = (rawData && rawData.broadcastCards) || defaultState.broadcastCards;
+      const matchEl = document.getElementById("ovMatchCardShowcase");
+      const statsEl = document.getElementById("ovStatsCardShowcase");
+
+      const matchAllowed = Boolean(bc.matchVisible) && (bc.matchTarget === "both" || bc.matchTarget === "overlay" || !bc.matchTarget);
+      const statsAllowed = Boolean(bc.statsVisible) && (bc.statsTarget === "both" || bc.statsTarget === "overlay" || !bc.statsTarget);
+
+      if (matchEl) {
+        matchEl.classList.toggle("show", matchAllowed);
+        if (matchAllowed) {
+          const mData = bc.selectedMatchData || {};
+          document.getElementById("ovMatchCardStage").textContent = mData.stage || s.stage || "Match";
+          document.getElementById("ovMatchCardTimeDate").textContent = [mData.matchTime || s.matchTime || "", mData.matchDate || s.matchDate || ""].filter(Boolean).join(" • ");
+          document.getElementById("ovMatchCardPhotoP1").src = (mData.p1 && mData.p1.photo) || s.p1.photo || DEFAULT_AVATAR;
+          document.getElementById("ovMatchCardPhotoP2").src = (mData.p2 && mData.p2.photo) || s.p2.photo || DEFAULT_AVATAR;
+          document.getElementById("ovMatchCardNameP1").textContent = (mData.p1 && mData.p1.name) || s.p1.name || "Player 1";
+          document.getElementById("ovMatchCardNameP2").textContent = (mData.p2 && mData.p2.name) || s.p2.name || "Player 2";
+          document.getElementById("ovMatchCardBo").textContent = String(Number(mData.bestOf || s.bestOf) || 5);
+        }
+      }
+
+      if (statsEl) {
+        statsEl.classList.toggle("show", statsAllowed);
+        if (statsAllowed) {
+          const p1Name = s.p1.name || "Player 1";
+          const p2Name = s.p2.name || "Player 2";
+          const p1Break = Number(s.p1.currentBreak) || 0;
+          const p2Break = Number(s.p2.currentBreak) || 0;
+          const activeBreak = (s.activePlayer === 1 ? p1Break : p2Break);
+          const statsMap = (rawData && rawData.playerStats) || {};
+          const st1 = statsMap[p1Name.trim().toLowerCase()] || {};
+          const st2 = statsMap[p2Name.trim().toLowerCase()] || {};
+          const best1 = Math.max(Number(s.p1.bestBreak) || 0, Number(st1.highestBreak) || 0, p1Break);
+          const best2 = Math.max(Number(s.p2.bestBreak) || 0, Number(st2.highestBreak) || 0, p2Break);
+
+          document.getElementById("ovStatsCardPhotoP1").src = s.p1.photo || DEFAULT_AVATAR;
+          document.getElementById("ovStatsCardPhotoP2").src = s.p2.photo || DEFAULT_AVATAR;
+          document.getElementById("ovStatsCardNameP1").textContent = p1Name;
+          document.getElementById("ovStatsCardNameP2").textContent = p2Name;
+          document.getElementById("ovStatsCardBreakVal").textContent = String(activeBreak);
+          document.getElementById("ovStatPointsP1").textContent = String(Number(s.p1.score) || 0);
+          document.getElementById("ovStatPointsP2").textContent = String(Number(s.p2.score) || 0);
+          document.getElementById("ovStatFramesP1").textContent = String(Number(s.p1.frames) || 0);
+          document.getElementById("ovStatFramesP2").textContent = String(Number(s.p2.frames) || 0);
+          document.getElementById("ovStatBreakP1").textContent = String(p1Break);
+          document.getElementById("ovStatBreakP2").textContent = String(p2Break);
+          document.getElementById("ovStatBestBreakP1").textContent = String(best1);
+          document.getElementById("ovStatBestBreakP2").textContent = String(best2);
+          document.getElementById("ovStatMatchesP1").textContent = String(Number(st1.matches) || 0);
+          document.getElementById("ovStatMatchesP2").textContent = String(Number(st2.matches) || 0);
+        }
+      }
+    }
+
+    function renderSubBar(s, rawData) {
+      const drawer = document.getElementById("subDrawer");
+      const leftSlot = document.getElementById("subSlotLeft");
+      const centerSlot = document.getElementById("subSlotCenter");
+      const rightSlot = document.getElementById("subSlotRight");
+      if (!leftSlot || !centerSlot || !rightSlot) return;
+
+      drawer.classList.add("open");
+
+      const mode = s.subBarMode || "none";
+      const rem = Number(s.remaining) || 0;
+      const p1Score = Number(s.p1.score) || 0;
+      const p2Score = Number(s.p2.score) || 0;
+      const diff = Math.abs(p1Score - p2Score);
+      const activePlayer = Number(s.activePlayer) === 2 ? 2 : 1;
+      const activeBreak = activePlayer === 1 ? (Number(s.p1.currentBreak) || 0) : (Number(s.p2.currentBreak) || 0);
+      const liveFrameSec = getCurrentRealtimeFrameSec(rawData || s);
+
+      let leftHtml = "";
+      let centerHtml = "";
+      let rightHtml = "";
+
+      if (mode === "ahead_rem") {
+        const text = `<span>Ahead ${diff}</span><span class="sep">|</span><span>Remaining ${rem}</span>`;
+        if (activePlayer === 1) leftHtml = text;
+        else rightHtml = text;
+      } else if (mode === "behind_rem") {
+        const text = `<span>Behind ${diff}</span><span class="sep">|</span><span>Remaining ${rem}</span>`;
+        if (activePlayer === 1) leftHtml = text;
+        else rightHtml = text;
+      } else if (mode === "break_rem") {
+        const text = `<span>Break ${activeBreak}</span><span class="sep">|</span><span>Remaining ${rem}</span>`;
+        if (activePlayer === 1) leftHtml = text;
+        else rightHtml = text;
+      } else if (mode === "frame_time") {
+        centerHtml = `<span>${formatFrameClock(liveFrameSec)}</span>`;
+      } else if (mode === "pot_success") {
+        const rates = calcOverlayPotRates(rawData || s);
+        leftHtml = `<span class="pot-stat-pair"><span>Pot Success</span><span class="pot-stat-pct">${rates.p1Pct}%</span></span>`;
+        rightHtml = `<span class="pot-stat-pair"><span>Pot Success</span><span class="pot-stat-pct">${rates.p2Pct}%</span></span>`;
+      }
+
+      leftSlot.innerHTML = leftHtml;
+      centerSlot.innerHTML = centerHtml;
+      rightSlot.innerHTML = rightHtml;
+    }
+
+    function render(data, forceUpdate = false) {
+      const d = data || {};
+      const incomingRev = Number(d.rev) || 0;
+      if (!forceUpdate && incomingRev > 0 && lastAcceptedRev > 0 && incomingRev < lastAcceptedRev) {
+        tickOverlayTimer();
+        return;
+      }
+      if (incomingRev > lastAcceptedRev) {
+        lastAcceptedRev = incomingRev;
+      }
+
+      const prevSec = Number(latestStateRef.frameElapsedSec) || 0;
+      const nextSec = Number(d.frameElapsedSec) || 0;
+      const prevRunning = Boolean(latestStateRef.frameTimerRunning);
+      const nextRunning = Boolean(d.frameTimerRunning);
+
+      if (!nextRunning) {
+        liveFrameClockAnchorMs = null;
+      } else if (!prevRunning || Math.abs(nextSec - prevSec) > 2 || !liveFrameClockAnchorMs) {
+        liveFrameClockAnchorMs = Date.now() - (nextSec * 1000);
+      }
+
+      latestStateRef = {
+        ...defaultState,
+        ...d,
+        p1: { ...defaultState.p1, ...(d.p1 || {}) },
+        p2: { ...defaultState.p2, ...(d.p2 || {}) },
+        theme: { ...defaultState.theme, ...(d.theme || {}) }
+      };
+
+      const p1Len = Array.isArray(d.p1Pots) ? d.p1Pots.length : 0;
+      const p2Len = Array.isArray(d.p2Pots) ? d.p2Pots.length : 0;
+      const liveFrameSec = getCurrentRealtimeFrameSec(latestStateRef);
+
+      const sig = JSON.stringify({
+        rev: incomingRev,
+        p1: d.p1,
+        p2: d.p2,
+        p1Len,
+        p2Len,
+        bestOf: d.bestOf,
+        activePlayer: d.activePlayer,
+        redsLeft: d.redsLeft,
+        remaining: d.remaining,
+        subBarMode: d.subBarMode,
+        overlayRotation: d.overlayRotation ?? d.rotation,
+        frameTimerRunning: nextRunning,
+        liveFrameSec,
+        customTimerLabel: d.customTimerLabel,
+        nextMatchTimer: d.nextMatchTimer,
+        broadcastCards: d.broadcastCards,
+        showPictures: d.showPictures,
+        showP1Photo: d.showP1Photo,
+        showP2Photo: d.showP2Photo,
+        theme: d.theme
+      });
+      if (!forceUpdate && sig === lastSig) {
+        tickOverlayTimer();
+        return;
+      }
+      lastSig = sig;
+
+      const s = latestStateRef;
+
+      defaultOverlayTimerTitle = d.customTimerLabel || "BREAK TIME";
+      activeOverlayTimer = extractOverlayTimer(d, defaultOverlayTimerTitle);
+      tickOverlayTimer();
+      applyRotation(s.overlayRotation ?? s.rotation ?? 0);
+
+      const strip = document.getElementById("mainStrip");
+      strip.style.setProperty("--bar-bg", s.theme.barBg);
+      strip.style.setProperty("--bar-text", s.theme.barText);
+      strip.style.setProperty("--center-box", s.theme.centerBox);
+      document.getElementById("subBar").style.setProperty("--sub-bar", s.theme.subBar);
+
+      document.getElementById("nameP1").textContent = s.p1.name;
+      document.getElementById("nameP2").textContent = s.p2.name;
+      document.getElementById("scoreP1").textContent = s.p1.score;
+      document.getElementById("scoreP2").textContent = s.p2.score;
+      document.getElementById("framesP1").textContent = s.p1.frames;
+      document.getElementById("framesP2").textContent = s.p2.frames;
+      document.getElementById("bestOfText").textContent = `(${s.bestOf})`;
+
+      const flag1 = document.getElementById("flagP1");
+      const flag2 = document.getElementById("flagP2");
+      flag1.src = s.p1.flag || DEFAULT_FLAG;
+      flag2.src = s.p2.flag || DEFAULT_FLAG;
+      const isCircle = s.theme.avatarShape === "circle";
+      flag1.classList.toggle("circle", isCircle);
+      flag2.classList.toggle("circle", isCircle);
+
+      document.getElementById("turnLeft").textContent = s.activePlayer === 1 ? "▶" : "";
+      document.getElementById("turnRight").textContent = s.activePlayer === 2 ? "◀" : "";
+
+      const pop1 = document.getElementById("popupP1");
+      const pop2 = document.getElementById("popupP2");
+      document.getElementById("popImgP1").src = s.p1.photo || DEFAULT_AVATAR;
+      document.getElementById("popImgP2").src = s.p2.photo || DEFAULT_AVATAR;
+      const bothOn = Boolean(s.showPictures ?? (s.showP1Photo && s.showP2Photo));
+      pop1.classList.toggle("show", bothOn);
+      pop2.classList.toggle("show", bothOn);
+
+      renderOverlayBroadcastCards(s, d);
+      renderSubBar(s, d);
+    }
+
+    function tickRealtimeOverlayLoops() {
+      tickOverlayTimer();
+      if (latestStateRef && latestStateRef.frameTimerRunning && latestStateRef.subBarMode === "frame_time") {
+        render(latestStateRef, true);
+      }
+    }
+
+    function applyRemoteData(val) {
+      if (!val || typeof val !== "object") return;
+      const incRev = Number(val.rev) || 0;
+      if (incRev > 0 && lastAcceptedRev > 0 && incRev < lastAcceptedRev) return;
+
+      try {
+        localStorage.setItem(getStorageKeyForUid(currentUidKey, channelKey), JSON.stringify(val));
+        if (channelKey === "main_live") {
+          localStorage.setItem("snooker_live_state_latest_main_live", JSON.stringify(val));
+        }
+      } catch (e) {}
+      render(val);
+    }
+
+    function bindFirebasePublicAndUid(uKey) {
+      if (!db) return;
+
+      if (attachedFirebaseUid) {
+        db.ref(`users/${attachedFirebaseUid}/liveMatch`).off();
+        db.ref(`users/${attachedFirebaseUid}/liveChannels/${channelKey}`).off();
+      }
+      db.ref(`liveChannels/${channelKey}`).off();
+      if (channelKey === "main_live") {
+        db.ref("liveMatch").off();
+      }
+
+      attachedFirebaseUid = uKey || "";
+
+      if (uKey && uKey !== "guest_local") {
+        db.ref(`users/${uKey}/liveChannels/${channelKey}`).on("value", (snap) => {
+          if (snap.exists()) applyRemoteData(snap.val());
+        });
+        db.ref(`liveChannels/${channelKey}`).on("value", (snap) => {
+          if (snap.exists()) applyRemoteData(snap.val());
+        });
+        if (channelKey === "main_live") {
+          db.ref(`users/${uKey}/liveMatch`).on("value", (snap) => {
+            if (snap.exists()) applyRemoteData(snap.val());
+          });
+        }
+      } else {
+        db.ref(`liveChannels/${channelKey}`).on("value", (snap) => {
+          if (snap.exists()) applyRemoteData(snap.val());
+        });
+        if (channelKey === "main_live") {
+          db.ref("liveMatch").on("value", (snap) => {
+            if (snap.exists()) applyRemoteData(snap.val());
+          });
+        }
+      }
+    }
+
+    function readLatestState() {
+      const latestUid = cleanKey(localStorage.getItem("snooker_active_user_key") || "");
+      if (!rawUidParam && latestUid && latestUid !== currentUidKey) {
+        currentUidKey = latestUid;
+        bindFirebasePublicAndUid(latestUid);
+      }
+      try {
+        const raw = localStorage.getItem(getStorageKeyForUid(currentUidKey, channelKey)) ||
+          (channelKey === "main_live" ? localStorage.getItem("snooker_live_state_latest_main_live") : null);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const pRev = Number(parsed && parsed.rev) || 0;
+          if (!(pRev > 0 && lastAcceptedRev > 0 && pRev < lastAcceptedRev)) {
+            render(parsed);
+          }
+        } else if (!lastSig) {
+          render(defaultState);
+        }
+      } catch (e) {
+        if (!lastSig) render(defaultState);
+      }
+    }
+
+    readLatestState();
+    bindFirebasePublicAndUid(currentUidKey);
+    setInterval(tickRealtimeOverlayLoops, 250);
+
+    if (typeof BroadcastChannel !== "undefined") {
+      const ch = new BroadcastChannel("snooker_live_sync_channel");
+      ch.onmessage = (ev) => {
+        if (ev.data && ev.data.data) {
+          if (!rawUidParam && ev.data.userKey) {
+            const nextU = cleanKey(ev.data.userKey);
+            if (nextU !== currentUidKey) {
+              currentUidKey = nextU;
+              bindFirebasePublicAndUid(nextU);
+            }
+          }
+          if ((cleanKey(ev.data.channelKey) || "main_live") === channelKey) {
+            applyRemoteData(ev.data.data);
+          }
+        }
+      };
+    }
+
+    window.addEventListener("storage", () => readLatestState());
+    setInterval(readLatestState, 250);
+  </script>
+</body>
+</html>
+
+
