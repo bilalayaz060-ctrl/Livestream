@@ -532,7 +532,7 @@
     }
     .mobile-mini-actions {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
       margin-bottom: 8px;
     }
@@ -567,7 +567,42 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .action-btns-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .action-btns-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+
+    /* Free Ball Scoring Sub-Box */
+    .freeball-panel {
+      display: none;
+      margin-top: 10px;
+      background: linear-gradient(160deg, rgba(20, 83, 45, 0.34), rgba(8, 15, 28, 0.96));
+      border: 1.5px solid rgba(74, 222, 128, 0.55);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    }
+    .freeball-panel.open { display: block; }
+    .freeball-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #86efac;
+    }
+    .freeball-val-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .fb-val-btn.is-selected {
+      outline: 2px solid #ffffff;
+      box-shadow: 0 0 14px rgba(74, 222, 128, 0.65);
+      transform: translateY(-1px);
+    }
 
     .broadcast-cards-grid {
       display: grid;
@@ -968,6 +1003,8 @@
     .btn-pink { background: linear-gradient(180deg, #ec4899, #be185d); box-shadow: 0 4px 0 #700d37, 0 9px 18px rgba(219, 39, 119, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
     .btn-black { background: linear-gradient(180deg, #1e293b, #090d16); border: 1px solid rgba(148, 163, 184, 0.35); box-shadow: 0 4px 0 #030508, 0 9px 18px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16); }
     .btn-break { background: linear-gradient(180deg, #8b5cf6, #6d28d9); border: 1px solid rgba(196, 181, 253, 0.35); box-shadow: 0 4px 0 #3b1478, 0 9px 18px rgba(124, 58, 237, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+    .btn-freeball { background: linear-gradient(180deg, #10b981, #047857); border: 1px solid rgba(110, 231, 183, 0.45); box-shadow: 0 4px 0 #064e3b, 0 9px 18px rgba(16, 185, 129, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+    .btn-freeball.is-active { outline: 2px solid #facc15; box-shadow: 0 0 16px rgba(74, 222, 128, 0.7); }
     .btn-warn { background: linear-gradient(180deg, #f59e0b, #c2410c); box-shadow: 0 4px 0 #6b2205, 0 9px 18px rgba(217, 119, 6, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
     .btn-danger { background: linear-gradient(180deg, #dc2626, #991b1b); box-shadow: 0 4px 0 #570e0e, 0 9px 18px rgba(185, 28, 28, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22); }
     .btn-accent { background: linear-gradient(180deg, #0ea5e9, #0369a1); box-shadow: 0 4px 0 #073b5c, 0 9px 18px rgba(2, 132, 199, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
@@ -1078,7 +1115,8 @@
     @media (max-width: 720px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
       .grid-2, .grid-3, .bracket-grid { grid-template-columns: 1fr; }
-      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-4, .action-btns-4 { grid-template-columns: repeat(2, 1fr); }
+      .mobile-mini-actions { grid-template-columns: repeat(2, 1fr); }
       .score-big { font-size: 26px; }
       .player-panel input[type="text"] { padding: 7px 8px; font-size: 12px; }
       .mode-switches { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
@@ -1429,10 +1467,42 @@
               </div>
             </div>
 
-            <div class="action-btns-3">
+            <div class="action-btns-4">
               <button type="button" class="btn-success" id="btnShotAction" onclick="triggerShotAction()">▶ Action</button>
               <button type="button" class="btn-break" id="btnOpeningBreak" onclick="recordBreakShot()">✦ Break</button>
+              <button type="button" class="btn-freeball" id="btnFreeBallMode" onclick="toggleFreeBallScoringPanel()">🎱 Free Ball</button>
               <button type="button" class="btn-warn" id="btnShotMiss" onclick="missShot()">✕ Miss</button>
+            </div>
+
+            <!-- Dedicated Free Ball Scoring Box -->
+            <div class="freeball-panel" id="freeBallScoringPanel">
+              <div class="freeball-head">
+                <span>🎱 Free Ball Scoring (<span id="freeBallActivePlayerLabel">Player 1</span>)</span>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:11.5px; color:#fde047;">Selected Value: <strong id="freeBallSelectedValDisp">1</strong> pt</span>
+                  <button type="button" class="xs" style="background:#1e293b;" onclick="closeFreeBallScoringPanel()">✕ Close</button>
+                </div>
+              </div>
+
+              <div class="freeball-val-row">
+                <span style="font-size:11.5px; font-weight:700; color:#cbd5e1; margin-right:4px;">Free Ball Value:</span>
+                <button type="button" class="xs btn-red fb-val-btn is-selected" data-fb-val="1" onclick="selectFreeBallValue(1)">1 (Red)</button>
+                <button type="button" class="xs btn-yellow fb-val-btn" data-fb-val="2" onclick="selectFreeBallValue(2)">2 (Yel)</button>
+                <button type="button" class="xs btn-green fb-val-btn" data-fb-val="3" onclick="selectFreeBallValue(3)">3 (Grn)</button>
+                <button type="button" class="xs btn-brown fb-val-btn" data-fb-val="4" onclick="selectFreeBallValue(4)">4 (Brn)</button>
+                <button type="button" class="xs btn-blue fb-val-btn" data-fb-val="5" onclick="selectFreeBallValue(5)">5 (Blu)</button>
+                <button type="button" class="xs btn-pink fb-val-btn" data-fb-val="6" onclick="selectFreeBallValue(6)">6 (Pnk)</button>
+                <button type="button" class="xs btn-black fb-val-btn" data-fb-val="7" onclick="selectFreeBallValue(7)">7 (Blk)</button>
+              </div>
+
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <button type="button" class="sm btn-success" id="btnPotFreeBallNow" onclick="potSelectedFreeBall()">
+                  ✔ Pot Free Ball (+1) — Keep Turn
+                </button>
+                <button type="button" class="sm btn-warn" onclick="missFreeBallTurn()">
+                  ✕ Free Ball Miss (Switch Turn)
+                </button>
+              </div>
             </div>
 
             <div class="grid-4" style="margin-top: 8px;">
@@ -1571,6 +1641,7 @@
             <div class="mobile-mini-actions">
               <button type="button" class="sm btn-success" onclick="triggerShotAction()">▶ Action</button>
               <button type="button" class="sm btn-break" onclick="recordBreakShot()">✦ Break</button>
+              <button type="button" class="sm btn-freeball" onclick="toggleFreeBallScoringPanel()">🎱 Free Ball</button>
               <button type="button" class="sm btn-warn" onclick="missShot()">✕ Miss</button>
             </div>
 
@@ -1981,6 +2052,9 @@
     let pinUnlockedForCurrentSession = false;
     let unlockedPinValue = "";
 
+    let freeBallPanelOpen = false;
+    let selectedFreeBallPoints = 1;
+
     let channelLinkTokens = {
       overlay: "ov_" + Math.random().toString(36).slice(2, 7),
       report: "rp_" + Math.random().toString(36).slice(2, 7),
@@ -2012,6 +2086,95 @@
       if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
       auth = firebase.auth();
       db = firebase.database();
+    }
+
+    function toggleFreeBallScoringPanel() {
+      freeBallPanelOpen = !freeBallPanelOpen;
+      renderFreeBallPanelUI();
+    }
+
+    function closeFreeBallScoringPanel() {
+      freeBallPanelOpen = false;
+      renderFreeBallPanelUI();
+    }
+
+    function selectFreeBallValue(pts) {
+      const n = Math.max(1, Math.min(7, Number(pts) || 1));
+      selectedFreeBallPoints = n;
+      renderFreeBallPanelUI();
+    }
+
+    function renderFreeBallPanelUI() {
+      const panel = document.getElementById("freeBallScoringPanel");
+      const btnMain = document.getElementById("btnFreeBallMode");
+      const pLbl = document.getElementById("freeBallActivePlayerLabel");
+      const vDisp = document.getElementById("freeBallSelectedValDisp");
+      const potBtn = document.getElementById("btnPotFreeBallNow");
+
+      if (panel) panel.classList.toggle("open", freeBallPanelOpen);
+      if (btnMain) btnMain.classList.toggle("is-active", freeBallPanelOpen);
+      if (pLbl) pLbl.textContent = state.activePlayer === 1 ? (state.p1.name || "Player 1") : (state.p2.name || "Player 2");
+      if (vDisp) vDisp.textContent = String(selectedFreeBallPoints);
+      if (potBtn) potBtn.textContent = `✔ Pot Free Ball (+${selectedFreeBallPoints}) — Keep Turn`;
+
+      document.querySelectorAll(".fb-val-btn").forEach((el) => {
+        const bVal = Number(el.getAttribute("data-fb-val")) || 0;
+        el.classList.toggle("is-selected", bVal === selectedFreeBallPoints);
+      });
+    }
+
+    function potSelectedFreeBall() {
+      ensureFrameClockRunningIfNeeded();
+      saveHistory();
+      const pts = Math.max(1, Math.min(7, Number(selectedFreeBallPoints) || 1));
+      const isP1 = state.activePlayer === 1;
+      const key = isP1 ? "p1" : "p2";
+      const totalR = Number(state.totalReds) || 15;
+      if (!state.possibleBreakMax) state.possibleBreakMax = calcMaxPointsForReds(totalR);
+
+      let recordedSec = Number(state.shotElapsedSec) || 0;
+      if (state.shotTimerRunning && shotStartMs) {
+        recordedSec = Number(Math.max(0, (performance.now() - shotStartMs) / 1000).toFixed(2));
+      }
+      clearShotTimerInterval();
+      state.shotTimerRunning = false;
+      state.shotElapsedSec = 0;
+
+      // Free ball adds selected value to score & break while keeping active player's turn
+      state[key].score += pts;
+      state[key].currentBreak += pts;
+      state[key].totalPoints = (state[key].totalPoints || 0) + pts;
+      if (state[key].currentBreak > (state[key].bestBreak || 0)) {
+        state[key].bestBreak = state[key].currentBreak;
+      }
+
+      state.remaining = Math.max(0, (Number(state.remaining) || 0) - pts);
+
+      const fbEntry = {
+        id: Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+        type: "pot",
+        label: `Free Ball (${pts})`,
+        statusText: "Free Ball",
+        theme: "free-ball-pot",
+        points: pts,
+        isFreeBall: true,
+        time: recordedSec.toFixed(2)
+      };
+
+      if (isP1) state.p1Pots.push(fbEntry);
+      else state.p2Pots.push(fbEntry);
+
+      state.lastPotLabel = fbEntry.label;
+      state.lastPotTheme = fbEntry.theme;
+      state.lastPotTime = fbEntry.time;
+
+      freeBallPanelOpen = false;
+      commitState();
+    }
+
+    function missFreeBallTurn() {
+      freeBallPanelOpen = false;
+      missShot();
     }
 
     function cleanKey(str) {
@@ -4157,6 +4320,7 @@
     function missShot() {
       ensureFrameClockRunningIfNeeded();
       saveHistory();
+      freeBallPanelOpen = false;
       const isP1 = state.activePlayer === 1;
       const curKey = isP1 ? "p1" : "p2";
 
@@ -4519,7 +4683,6 @@
         state.remaining = Math.max(0, state.remaining - points);
       }
 
-      // Keep possibleBreakMax / possibleBreak stuck at current possible value without subtracting on pots
       const lockedPossible = Number(state.possibleBreakMax) || calcMaxPointsForReds(totalR);
       state.possibleBreakMax = lockedPossible;
       state.possibleBreak = lockedPossible;
@@ -4561,6 +4724,7 @@
     function foulOpp(pts) {
       ensureFrameClockRunningIfNeeded();
       saveHistory();
+      freeBallPanelOpen = false;
       clearShotTimerInterval();
       state.shotTimerRunning = false;
       state.shotElapsedSec = 0;
@@ -4575,6 +4739,7 @@
 
     function switchTurn() {
       saveHistory();
+      freeBallPanelOpen = false;
       clearShotTimerInterval();
       state.shotTimerRunning = false;
       state.shotElapsedSec = 0;
@@ -4586,6 +4751,7 @@
 
     function winFrame(winner) {
       saveHistory();
+      freeBallPanelOpen = false;
       clearShotTimerInterval();
       clearFrameClockInterval();
       const totalR = Number(state.totalReds) || 15;
@@ -4613,6 +4779,7 @@
 
     function resetFrameState() {
       saveHistory();
+      freeBallPanelOpen = false;
       clearShotTimerInterval();
       clearFrameClockInterval();
       const totalR = Number(state.totalReds) || 15;
@@ -5016,6 +5183,7 @@
       renderBroadcastCardControls();
       renderLiveTablesDrawer();
       syncMobileMirrorUI();
+      renderFreeBallPanelUI();
 
       const lblInput = document.getElementById("customTimerLabelInput");
       if (lblInput && document.activeElement !== lblInput) lblInput.value = state.customTimerLabel || "BREAK TIME";
@@ -5038,42 +5206,40 @@
       document.getElementById("simplePrevP1").src = state.p1.photo || DEFAULT_AVATAR;
       document.getElementById("simplePrevP2").src = state.p2.photo || DEFAULT_AVATAR;
 
-      const totalR = Number(state.totalReds) || 15;
+      const p1Inp = document.getElementById("p1Name");
+      if (p1Inp && document.activeElement !== p1Inp) p1Inp.value = state.p1.name;
+      const p2Inp = document.getElementById("p2Name");
+      if (p2Inp && document.activeElement !== p2Inp) p2Inp.value = state.p2.name;
+
+      const boInp = document.getElementById("bestOf");
+      if (boInp && document.activeElement !== boInp) boInp.value = state.bestOf;
+
+      const totalR = Math.max(1, Math.min(15, Number(state.totalReds) || 15));
       const maxPts = calcMaxPointsForReds(totalR);
-      if (!state.possibleBreakMax) state.possibleBreakMax = maxPts;
-      state.possibleBreak = state.possibleBreakMax;
-      state.boardMaxBreak = state.possibleBreakMax;
-      document.getElementById("simpleRedsSelect").value = String(totalR);
-      document.getElementById("schedRedsSelect").value = String(totalR);
-      document.getElementById("btnResetFrameMax").textContent = `Reset Frame (${maxPts})`;
+      const lockedPossible = Number(state.possibleBreakMax) || maxPts;
+      state.possibleBreakMax = lockedPossible;
+      state.possibleBreak = lockedPossible;
+      state.boardMaxBreak = lockedPossible;
 
-      const p1NameInp = document.getElementById("p1Name");
-      if (p1NameInp && document.activeElement !== p1NameInp) p1NameInp.value = state.p1.name;
-      const p2NameInp = document.getElementById("p2Name");
-      if (p2NameInp && document.activeElement !== p2NameInp) p2NameInp.value = state.p2.name;
-      const bestOfInp = document.getElementById("bestOf");
-      if (bestOfInp && document.activeElement !== bestOfInp) bestOfInp.value = state.bestOf;
+      const schedRedsSel = document.getElementById("schedRedsSelect");
+      if (schedRedsSel) schedRedsSel.value = String(totalR);
+      const simpleRedsSel = document.getElementById("simpleRedsSelect");
+      if (simpleRedsSel) simpleRedsSel.value = String(totalR);
+      const resetMaxBtn = document.getElementById("btnResetFrameMax");
+      if (resetMaxBtn) resetMaxBtn.textContent = `Reset Frame (${maxPts})`;
 
-      document.getElementById("prevP1").src = state.p1.photo || DEFAULT_AVATAR;
-      document.getElementById("prevP2").src = state.p2.photo || DEFAULT_AVATAR;
-      document.getElementById("flagPrevP1").src = state.p1.flag || DEFAULT_FLAG;
-      document.getElementById("flagPrevP2").src = state.p2.flag || DEFAULT_FLAG;
+      document.getElementById("avatarShape").value = state.theme.avatarShape;
+      document.getElementById("barBgColor").value = state.theme.barBg;
+      document.getElementById("barTextColor").value = state.theme.barText;
+      document.getElementById("centerBoxColor").value = state.theme.centerBox;
+      document.getElementById("subBarColor").value = state.theme.subBar;
 
-      const isShowingBoth = Boolean(state.showPictures ?? (state.showP1Photo && state.showP2Photo));
-      const btnBothPop = document.getElementById("btnToggleBothPopups");
-      const lblBothPop = document.getElementById("btnToggleBothPopupsLabel");
-      const txtBothPop = document.getElementById("dispPopupStateText");
-      lblBothPop.textContent = isShowingBoth ? "Hide Pictures" : "Picture Show";
-      btnBothPop.classList.toggle("is-showing", isShowingBoth);
-      txtBothPop.textContent = isShowingBoth ? "Visible" : "Hidden";
-      txtBothPop.style.color = isShowingBoth ? "#4ade80" : "var(--text-muted)";
-
+      const rot = Number(state.overlayRotation) || 0;
       const rotLabels = { 0: "0° (Bottom)", 90: "90° (Left)", 180: "180° (Top)", 270: "270° (Right)" };
-      const curRot = [0, 90, 180, 270].includes(Number(state.overlayRotation)) ? Number(state.overlayRotation) : 0;
-      document.getElementById("dispOverlayRot").textContent = rotLabels[curRot];
-      document.querySelectorAll(".rot-btn").forEach((b) => {
-        const matchAngle = Number((b.getAttribute("onclick") || "").replace(/\D+/g, ""));
-        b.classList.toggle("is-active", matchAngle === curRot);
+      document.getElementById("dispOverlayRot").textContent = rotLabels[rot] || "0° (Bottom)";
+      [0, 90, 180, 270].forEach((deg) => {
+        const b = document.getElementById("rotBtn" + deg);
+        if (b) b.classList.toggle("is-active", rot === deg);
       });
 
       document.getElementById("dispP1Score").textContent = state.p1.score;
@@ -5084,63 +5250,88 @@
       document.getElementById("dispP2Break").textContent = state.p2.currentBreak;
       document.getElementById("dispP1BestBreak").textContent = state.p1.bestBreak || 0;
       document.getElementById("dispP2BestBreak").textContent = state.p2.bestBreak || 0;
+      document.getElementById("dispRemaining").textContent = state.remaining;
+      document.getElementById("dispRedsLeft").textContent = state.redsLeft;
+      document.getElementById("dispTotalReds").textContent = totalR;
+
+      const activeBreakVal = state.activePlayer === 1 ? (state.p1.currentBreak || 0) : (state.p2.currentBreak || 0);
+      const activePotsList = state.activePlayer === 1 ? (state.p1Pots || []) : (state.p2Pots || []);
+      const activePotCount = activePotsList.filter((x) => x && x.type === "pot").length;
+
+      document.getElementById("dispActiveBreak").textContent = activeBreakVal;
+      document.getElementById("dispFrameTime").textContent = formatHMS(state.frameElapsedSec || 0);
+
+      const diff = Math.abs(state.p1.score - state.p2.score);
+      const rem = Number(state.remaining) || 0;
+      const p1Ahead = state.p1.score >= state.p2.score;
+      const aheadVal = p1Ahead ? diff : 0;
+      const behindVal = p1Ahead ? 0 : diff;
+
+      document.getElementById("dispAhead").textContent = `Ahead ${aheadVal} | Remaining ${rem}`;
+      document.getElementById("dispBehind").textContent = `Behind ${behindVal} | Remaining ${rem}`;
+      document.getElementById("dispBreakRemVal").textContent = `Break ${activeBreakVal} | Remaining ${rem}`;
+      document.getElementById("dispPossibleBreak").textContent = `Possible ${lockedPossible} | Break ${activeBreakVal} (${activePotCount}b)`;
+
+      document.getElementById("prevP1").src = state.p1.photo || DEFAULT_AVATAR;
+      document.getElementById("prevP2").src = state.p2.photo || DEFAULT_AVATAR;
+      document.getElementById("flagPrevP1").src = state.p1.flag || DEFAULT_FLAG;
+      document.getElementById("flagPrevP2").src = state.p2.flag || DEFAULT_FLAG;
 
       document.getElementById("panelP1").classList.toggle("active", state.activePlayer === 1);
       document.getElementById("panelP2").classList.toggle("active", state.activePlayer === 2);
+
+      const bothShown = Boolean(state.showPictures);
+      const bothBtn = document.getElementById("btnToggleBothPopups");
+      const bothLbl = document.getElementById("btnToggleBothPopupsLabel");
+      const stateText = document.getElementById("dispPopupStateText");
+
+      bothBtn.classList.toggle("is-showing", bothShown);
+      bothLbl.textContent = bothShown ? "Picture Hide" : "Picture Show";
+      stateText.textContent = bothShown ? "Both Shown" : "Hidden";
+      stateText.style.color = bothShown ? "#4ade80" : "var(--text-muted)";
 
       document.getElementById("btnModeAheadRem").classList.toggle("is-on", state.subBarMode === "ahead_rem");
       document.getElementById("btnModeBehindRem").classList.toggle("is-on", state.subBarMode === "behind_rem");
       document.getElementById("btnModeBreakRem").classList.toggle("is-on", state.subBarMode === "break_rem");
       document.getElementById("btnModeFrameTime").classList.toggle("is-on", state.subBarMode === "frame_time");
       document.getElementById("btnModePossibleBreak").classList.toggle("is-on", state.subBarMode === "pot_success");
-
-      const scoreDiff = Math.abs((Number(state.p1.score) || 0) - (Number(state.p2.score) || 0));
-      const activeBreak = state.activePlayer === 1 ? state.p1.currentBreak : state.p2.currentBreak;
-      const rates = calcPotSuccessRates();
-      const activeBalls = state.activePlayer === 1 ? rates.p1PotsCount : rates.p2PotsCount;
-      const possibleBreakVal = Number(state.possibleBreakMax) || maxPts;
-
-      document.getElementById("dispAhead").textContent = `Ahead ${scoreDiff} | Remaining ${state.remaining}`;
-      document.getElementById("dispBehind").textContent = `Behind ${scoreDiff} | Remaining ${state.remaining}`;
-      document.getElementById("dispBreakRemVal").textContent = `Break ${activeBreak} | Remaining ${state.remaining}`;
-      document.getElementById("dispRemaining").textContent = state.remaining;
-      document.getElementById("dispActiveBreak").textContent = activeBreak;
-      document.getElementById("dispFrameTime").textContent = formatHMS(state.frameElapsedSec || 0);
-      document.getElementById("dispPossibleBreak").textContent = `Possible ${possibleBreakVal} | Break ${activeBreak} (${activeBalls}b)`;
-      document.getElementById("dispRedsLeft").textContent = state.redsLeft;
-      document.getElementById("dispTotalReds").textContent = totalR;
-
-      document.getElementById("avatarShape").value = state.theme.avatarShape || "square";
-      document.getElementById("barBgColor").value = state.theme.barBg || "#f5c518";
-      document.getElementById("barTextColor").value = state.theme.barText || "#111827";
-      document.getElementById("centerBoxColor").value = state.theme.centerBox || "#0d9488";
-      document.getElementById("subBarColor").value = state.theme.subBar || "#090d16";
     }
+
+    setInterval(renderNextMatchControlStatus, 1000);
 
     if (channel) {
       channel.onmessage = (ev) => {
-        if (ev.data && ev.data.data) {
-          const msgCh = cleanKey(ev.data.channelKey || "main_live");
-          liveChannelsMap[msgCh] = ev.data.data;
-          if (msgCh === cleanKey(currentChannelKey || "main_live")) {
-            handleIncomingRemotePayload(ev.data.data);
-          } else {
-            renderLiveTablesDrawer();
-          }
+        if (!ev.data || !ev.data.data) return;
+        const msgCh = cleanKey(ev.data.channelKey || "main_live");
+        const msgUid = cleanKey(ev.data.userKey || "");
+        if (msgUid && activeUserKey && msgUid !== activeUserKey) return;
+        if (msgCh === currentChannelKey) {
+          handleIncomingRemotePayload(ev.data.data);
         }
       };
     }
 
-    setInterval(() => {
-      renderNextMatchControlStatus();
-    }, 500);
+    window.addEventListener("storage", (ev) => {
+      if (isUserActivelyTyping()) return;
+      const targetKey = getLocalStorageKey(activeUserKey, currentChannelKey);
+      const mainKey = getLocalStorageKey(activeUserKey);
+      if (ev.key === targetKey || (!isRemoteScorerMode && ev.key === mainKey)) {
+        state = loadLocalState(activeUserKey, currentChannelKey);
+        syncUI(true);
+      }
+    });
 
     if (rawScorerFlag) {
       enterRemoteScorerView();
     } else if (auth) {
       auth.onAuthStateChanged((user) => {
-        if (user) enterStudio(user.email, user.uid);
-        else handleLogout();
+        if (user) {
+          enterStudio(user.email, user.uid);
+        } else {
+          setSidebarOpen(false);
+          document.getElementById("appShell").classList.remove("active");
+          document.getElementById("loginView").style.display = "block";
+        }
       });
     } else {
       enterStudio("Operator", "guest_local");
