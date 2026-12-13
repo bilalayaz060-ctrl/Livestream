@@ -365,6 +365,15 @@
       min-width: 0;
     }
 
+    .sub-metric-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
     .frame-time-box {
       display: inline-flex;
       align-items: center;
@@ -381,15 +390,15 @@
     .pot-balls-wrap {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       flex-wrap: nowrap;
     }
     .pot-balls-meta {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      color: #e2e8f0;
-      font-size: 10.5px;
+      gap: 6px;
+      color: #f8fafc;
+      font-size: 11px;
       font-weight: 800;
     }
     .pot-balls-row {
@@ -434,7 +443,7 @@
       .sub-slot-left { padding-left: 36px; padding-right: 4px; }
       .sub-slot-right { padding-left: 4px; padding-right: 36px; }
       .sub-bar { font-size: 10px; min-height: 21px; }
-      .frame-time-box, .pot-balls-meta { font-size: 9.5px; gap: 3px; }
+      .sub-metric-line, .frame-time-box, .pot-balls-meta { font-size: 9.5px; gap: 3px; }
       .snooker-ball-badge { width: 14px; height: 14px; font-size: 8.5px; }
       .name-picture-popup { width: 74px; height: 82px; }
       .overlay-timer-pill { font-size: 11.5px; padding: 5px 10px; gap: 7px; }
@@ -602,15 +611,23 @@
       </svg>`
     );
 
+    function calcMaxPointsForReds(redsCount) {
+      const r = Math.max(1, Math.min(15, Number(redsCount) || 15));
+      return (r * 8) + 27;
+    }
+
     const defaultState = {
       rev: 0,
+      resetSeq: 0,
       bestOf: 5,
       activePlayer: 1,
+      totalReds: 15,
       redsLeft: 15,
       remaining: 147,
+      possibleBreakMax: 147,
+      possibleBreak: 147,
       boardMaxBreak: 147,
       subBarMode: "none",
-      possibleBreakEnabled: false,
       overlayRotation: 0,
       frameTimerRunning: false,
       frameElapsedSec: 0,
@@ -639,14 +656,11 @@
       return String(str || "").replace(/[.#$[\]@]/g, "_").trim();
     }
 
-    function esc(str) {
-      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-
     let activeOverlayTimer = null;
     let defaultOverlayTimerTitle = "BREAK TIME";
     let lastSig = "";
     let lastAcceptedRev = 0;
+    let lastAcceptedResetSeq = 0;
     let latestStateRef = { ...defaultState };
     let liveFrameClockAnchorMs = null;
 
@@ -770,18 +784,23 @@
       return null;
     }
 
-    // Possible mein hamesha total possible break (default 147) dikhega, Break mein current break
+    // Possible mein hamesha total possible break (default 147 / totalReds max, nahi to remaining), aur Break mein current break
     function getPossibleAndBreakValues(s, rawData) {
       const src = rawData || s || {};
+      const activePlayer = Number(src.activePlayer) === 2 ? 2 : 1;
       const breakVal = Math.max(0, Number(
         (s && s.activeBreak != null ? s.activeBreak : null) ??
-        (src.activePlayer === 2 ? src.p2?.currentBreak : src.p1?.currentBreak) ??
+        (activePlayer === 2 ? src.p2?.currentBreak : src.p1?.currentBreak) ??
         0
       ));
+      const fallbackMax = calcMaxPointsForReds(src.totalReds || 15);
       const possibleVal = Math.max(0, Number(
-        src.boardMaxBreak ?? src.maxBreak ?? src.possibleBreakPoints ?? src.remaining ?? 147
+        src.possibleBreakMax ?? src.possibleBreak ?? src.boardMaxBreak ?? src.maxBreak ?? src.remaining ?? fallbackMax
       ));
-      return { possibleVal, breakVal };
+      const remainingVal = Math.max(0, Number(
+        src.remaining ?? fallbackMax
+      ));
+      return { possibleVal, breakVal, remainingVal };
     }
 
     function buildPottedBallsHtml(potList, possibleVal, breakVal) {
@@ -814,7 +833,7 @@
             <span class="sep">|</span>
             <span>Break ${Number(breakVal) || 0}</span>
           </span>
-          ${ballsHtml ? `<span class="pot-balls-row">${ballsHtml}</span>` : ""}
+          ${ballsHtml ? `<span class="sep">|</span><span class="pot-balls-row">${ballsHtml}</span>` : ""}
         </span>
       `;
     }
@@ -890,33 +909,31 @@
       const activePlayer = Number(s.activePlayer) === 2 ? 2 : 1;
       const activeBreak = activePlayer === 1 ? (Number(s.p1.currentBreak) || 0) : (Number(s.p2.currentBreak) || 0);
       const liveFrameSec = getCurrentRealtimeFrameSec(rawData || s);
-      const { possibleVal, breakVal } = getPossibleAndBreakValues({ ...s, activeBreak }, rawData);
+      const { possibleVal, breakVal, remainingVal } = getPossibleAndBreakValues({ ...s, activeBreak }, rawData);
 
       let leftHtml = "";
       let centerHtml = "";
       let rightHtml = "";
 
       if (mode === "ahead_rem" || mode === "ahead_remaining") {
-        const text = `<span>Ahead Remaining ${diff}</span><span class="sep">|</span><span>Possible ${possibleVal}</span>`;
+        const text = `<span class="sub-metric-line"><span>Ahead ${diff}</span><span class="sep">|</span><span>Remaining ${remainingVal}</span></span>`;
         if (activePlayer === 1) leftHtml = text;
         else rightHtml = text;
       } else if (mode === "behind_rem" || mode === "behind_remaining") {
-        const text = `<span>Behind Remaining ${diff}</span><span class="sep">|</span><span>Possible ${possibleVal}</span>`;
+        const text = `<span class="sub-metric-line"><span>Behind ${diff}</span><span class="sep">|</span><span>Remaining ${remainingVal}</span></span>`;
         if (activePlayer === 1) leftHtml = text;
         else rightHtml = text;
-      } else if (mode === "break_rem" || mode === "break_remaining" || mode === "possible_break" || mode === "possiblebreak") {
-        const text = `<span>Break Remaining ${breakVal}</span><span class="sep">|</span><span>Possible ${possibleVal}</span>`;
+      } else if (mode === "break_rem" || mode === "break_remaining") {
+        const text = `<span class="sub-metric-line"><span>Break ${breakVal}</span><span class="sep">|</span><span>Remaining ${remainingVal}</span></span>`;
         if (activePlayer === 1) leftHtml = text;
         else rightHtml = text;
+      } else if (mode === "possible_break" || mode === "possiblebreak" || mode === "pot_success") {
+        const src = rawData || s;
+        const html = buildPottedBallsHtml(activePlayer === 1 ? src.p1Pots : src.p2Pots, possibleVal, breakVal);
+        if (activePlayer === 1) leftHtml = html;
+        else rightHtml = html;
       } else if (mode === "frame_time") {
         centerHtml = `<span class="frame-time-box"><span>Frame Time</span><span class="sep">|</span><span class="frame-time-val">${formatFrameClock(liveFrameSec)}</span></span>`;
-      } else if (mode === "pot_success") {
-        const src = rawData || s;
-        if (activePlayer === 1) {
-          leftHtml = buildPottedBallsHtml(src.p1Pots, possibleVal, breakVal);
-        } else {
-          rightHtml = buildPottedBallsHtml(src.p2Pots, possibleVal, breakVal);
-        }
       }
 
       leftSlot.innerHTML = leftHtml;
@@ -927,10 +944,19 @@
     function render(data, forceUpdate = false) {
       const d = data || {};
       const incomingRev = Number(d.rev) || 0;
-      if (!forceUpdate && incomingRev > 0 && lastAcceptedRev > 0 && incomingRev < lastAcceptedRev) {
+      const incomingResetSeq = Number(d.resetSeq) || 0;
+
+      if (incomingResetSeq > lastAcceptedResetSeq) {
+        lastAcceptedResetSeq = incomingResetSeq;
+        lastAcceptedRev = incomingRev;
+        lastSig = "";
+        liveFrameClockAnchorMs = null;
+        forceUpdate = true;
+      } else if (!forceUpdate && incomingRev > 0 && lastAcceptedRev > 0 && incomingRev < lastAcceptedRev) {
         tickOverlayTimer();
         return;
       }
+
       if (incomingRev > lastAcceptedRev) {
         lastAcceptedRev = incomingRev;
       }
@@ -960,18 +986,19 @@
 
       const sig = JSON.stringify({
         rev: incomingRev,
+        resetSeq: incomingResetSeq,
         p1: d.p1,
         p2: d.p2,
         p1Len,
         p2Len,
         bestOf: d.bestOf,
         activePlayer: d.activePlayer,
+        totalReds: d.totalReds,
         redsLeft: d.redsLeft,
         remaining: d.remaining,
-        boardMaxBreak: d.boardMaxBreak,
+        possibleBreakMax: d.possibleBreakMax,
         possibleBreak: d.possibleBreak,
-        possibleBreakEnabled: d.possibleBreakEnabled,
-        showPossibleBreak: d.showPossibleBreak,
+        boardMaxBreak: d.boardMaxBreak,
         subBarMode: d.subBarMode,
         overlayRotation: d.overlayRotation ?? d.rotation,
         frameTimerRunning: nextRunning,
@@ -1044,7 +1071,8 @@
     function applyRemoteData(val) {
       if (!val || typeof val !== "object") return;
       const incRev = Number(val.rev) || 0;
-      if (incRev > 0 && lastAcceptedRev > 0 && incRev < lastAcceptedRev) return;
+      const incResetSeq = Number(val.resetSeq) || 0;
+      if (incResetSeq <= lastAcceptedResetSeq && incRev > 0 && lastAcceptedRev > 0 && incRev < lastAcceptedRev) return;
 
       try {
         localStorage.setItem(getStorageKeyForUid(currentUidKey, channelKey), JSON.stringify(val));
@@ -1105,7 +1133,8 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           const pRev = Number(parsed && parsed.rev) || 0;
-          if (!(pRev > 0 && lastAcceptedRev > 0 && pRev < lastAcceptedRev)) {
+          const pReset = Number(parsed && parsed.resetSeq) || 0;
+          if (pReset > lastAcceptedResetSeq || !(pRev > 0 && lastAcceptedRev > 0 && pRev < lastAcceptedRev)) {
             render(parsed);
           }
         } else if (!lastSig) {
