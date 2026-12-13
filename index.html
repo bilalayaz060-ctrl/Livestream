@@ -1455,8 +1455,8 @@
                   <span>Frame Time</span>
                   <span class="dot-indicator"></span>
                 </button>
-                <button type="button" class="mode-toggle-btn" id="btnModePotSuccess" onclick="toggleSubMode('pot_success')">
-                  <span>Pot Success</span>
+                <button type="button" class="mode-toggle-btn" id="btnModePossibleBreak" onclick="toggleSubMode('pot_success')">
+                  <span>Possible Break</span>
                   <span class="dot-indicator"></span>
                 </button>
               </div>
@@ -1469,7 +1469,7 @@
                   <span>Remaining: <strong id="dispRemaining">147</strong></span>
                   <span>Active Break: <strong id="dispActiveBreak">0</strong></span>
                   <span>Frame Time: <strong id="dispFrameTime" style="color:#38bdf8;">00:00:00</strong></span>
-                  <span>Pot Success: <strong id="dispPotSuccess" style="color:#4ade80;">0% / 0%</strong></span>
+                  <span>Possible Break: <strong id="dispPossibleBreak" style="color:#4ade80;">Possible 147 | Break 0 (0b)</strong></span>
                   <span style="color:var(--text-muted);">(Reds Left: <span id="dispRedsLeft">15</span> / <span id="dispTotalReds">15</span>)</span>
                 </div>
                 <div class="mini-btns">
@@ -2646,7 +2646,7 @@
       const p2Att = p2PotsCount + p2MissCount;
       const p2Pct = p2Att > 0 ? Math.round((p2PotsCount / p2Att) * 100) : 0;
 
-      return { p1Pct, p2Pct };
+      return { p1Pct, p2Pct, p1PotsCount, p2PotsCount };
     }
 
     function toggleDualStageView() {
@@ -5095,18 +5095,19 @@
       document.getElementById("btnModeBehindRem").classList.toggle("is-on", state.subBarMode === "behind_rem");
       document.getElementById("btnModeBreakRem").classList.toggle("is-on", state.subBarMode === "break_rem");
       document.getElementById("btnModeFrameTime").classList.toggle("is-on", state.subBarMode === "frame_time");
-      document.getElementById("btnModePotSuccess").classList.toggle("is-on", state.subBarMode === "pot_success");
+      document.getElementById("btnModePossibleBreak").classList.toggle("is-on", state.subBarMode === "pot_success");
 
       const scoreDiff = Math.abs((Number(state.p1.score) || 0) - (Number(state.p2.score) || 0));
       const activeBreak = state.activePlayer === 1 ? state.p1.currentBreak : state.p2.currentBreak;
       const rates = calcPotSuccessRates();
+      const activeBalls = state.activePlayer === 1 ? rates.p1PotsCount : rates.p2PotsCount;
 
       document.getElementById("dispAhead").textContent = scoreDiff;
       document.getElementById("dispBehind").textContent = scoreDiff;
       document.getElementById("dispRemaining").textContent = state.remaining;
       document.getElementById("dispActiveBreak").textContent = activeBreak;
       document.getElementById("dispFrameTime").textContent = formatHMS(state.frameElapsedSec || 0);
-      document.getElementById("dispPotSuccess").textContent = `${rates.p1Pct}% / ${rates.p2Pct}%`;
+      document.getElementById("dispPossibleBreak").textContent = `Possible ${state.remaining} | Break ${activeBreak} (${activeBalls}b)`;
       document.getElementById("dispRedsLeft").textContent = state.redsLeft;
       document.getElementById("dispTotalReds").textContent = totalR;
 

@@ -35,7 +35,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
-      padding: 0 12px 14px;
+      padding: 0 12px 46px;
       pointer-events: none;
       transition: width 0.25s ease, height 0.25s ease, transform 0.25s ease;
     }
@@ -44,20 +44,21 @@
       width: 100vh;
       height: 100vw;
       transform: translate3d(-50%, -50%, 0) rotate(90deg);
-      padding: 0 10px 10px;
+      padding: 0 14px 36px;
     }
 
     .overlay-rotator.rot-180 {
       width: 100vw;
       height: 100vh;
       transform: translate3d(-50%, -50%, 0) rotate(180deg);
+      padding: 46px 12px 0;
     }
 
     .overlay-rotator.rot-270 {
       width: 100vh;
       height: 100vw;
       transform: translate3d(-50%, -50%, 0) rotate(270deg);
-      padding: 0 10px 10px;
+      padding: 0 14px 36px;
     }
 
     .broadcast-wrap {
@@ -300,7 +301,7 @@
     }
     .best-of-text { font-size: 12px; font-weight: 800; opacity: 0.96; }
 
-    /* Slim Sub-Bar */
+    /* Slim Sub-Bar aligned with main-strip columns */
     .sub-drawer {
       display: flex;
       justify-content: center;
@@ -325,9 +326,9 @@
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      gap: 8px;
-      padding: 3px 10px;
-      font-size: 11.5px;
+      gap: 0;
+      padding: 2px 0;
+      font-size: 11px;
       font-weight: 800;
       white-space: nowrap;
       line-height: 1.1;
@@ -335,96 +336,112 @@
       transition: background-color 0.22s ease;
     }
 
+    /* Left sub-slot starts at player name start (10px pad + 28px flag + 8px gap = 46px) */
     .sub-slot-left {
       display: flex;
       align-items: center;
-      justify-content: flex-end;
-      padding-right: 14px;
-      gap: 8px;
+      justify-content: flex-start;
+      padding-left: 46px;
+      padding-right: 8px;
+      gap: 6px;
       min-width: 0;
     }
 
+    /* Center sub-slot aligns directly under center-cluster (18px + 46px + 104px + 46px + 18px = 232px) */
     .sub-slot-center {
-      width: 104px;
+      width: 232px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
+      gap: 6px;
     }
 
+    /* Right sub-slot ends cleanly before right flag (28px flag + 8px gap + 10px pad = 46px) */
     .sub-slot-right {
       display: flex;
       align-items: center;
-      justify-content: flex-start;
-      padding-left: 14px;
-      gap: 8px;
+      justify-content: flex-end;
+      padding-left: 8px;
+      padding-right: 46px;
+      gap: 6px;
       min-width: 0;
     }
 
-    .pot-stat-pair {
+    .frame-time-box {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 800;
     }
-    .pot-stat-pct {
+    .frame-time-val {
       color: #facc15;
       font-weight: 900;
     }
 
+    .pot-balls-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+    .pot-balls-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #e2e8f0;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+    .pot-balls-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .snooker-ball-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      font-size: 9px;
+      font-weight: 900;
+      line-height: 1;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.5);
+      flex-shrink: 0;
+    }
+    .ball-1 { background: #ef4444; color: #ffffff; }
+    .ball-2 { background: #facc15; color: #090d16; border-color: rgba(0, 0, 0, 0.35); }
+    .ball-3 { background: #22c55e; color: #052e16; }
+    .ball-4 { background: #92400e; color: #ffffff; }
+    .ball-5 { background: #2563eb; color: #ffffff; }
+    .ball-6 { background: #ec4899; color: #ffffff; }
+    .ball-7 { background: #111827; color: #ffffff; border-color: rgba(255, 255, 255, 0.65); }
+
     .sep { color: rgba(255, 255, 255, 0.45); font-weight: 600; }
 
-    /* Keep rotated overlay slim & accurate */
-    .overlay-rotator.rot-90 .main-strip,
-    .overlay-rotator.rot-270 .main-strip {
-      height: 27px;
-      border-width: 1px;
-    }
-    .overlay-rotator.rot-90 .player-name,
-    .overlay-rotator.rot-270 .player-name {
-      font-size: 13px;
-    }
-    .overlay-rotator.rot-90 .player-flag,
-    .overlay-rotator.rot-270 .player-flag {
-      width: 24px;
-      height: 15px;
-    }
-    .overlay-rotator.rot-90 .points-cell,
-    .overlay-rotator.rot-270 .points-cell {
-      min-width: 40px;
-      font-size: 14px;
-      padding: 0 5px;
-    }
-    .overlay-rotator.rot-90 .frames-cell,
-    .overlay-rotator.rot-270 .frames-cell {
-      min-width: 90px;
-      font-size: 14px;
-      padding: 0 8px;
-    }
-    .overlay-rotator.rot-90 .sub-bar,
-    .overlay-rotator.rot-270 .sub-bar {
-      min-height: 21px;
-      padding: 2px 8px;
-      font-size: 10.5px;
-    }
-    .overlay-rotator.rot-90 .sub-slot-center,
-    .overlay-rotator.rot-270 .sub-slot-center {
-      width: 90px;
-    }
-
     @media (max-width: 720px) {
-      .broadcast-wrap { width: 97vw; }
+      .overlay-rotator { padding: 0 8px 42px; }
+      .broadcast-wrap { width: 98vw; }
       .main-strip { height: 27px; }
-      .player-name { font-size: 12.5px; }
-      .player-flag { width: 24px; height: 15px; }
-      .points-cell { min-width: 38px; font-size: 13.5px; padding: 0 5px; }
-      .frames-cell { min-width: 86px; font-size: 13.5px; padding: 0 6px; }
-      .best-of-text { font-size: 10.5px; }
-      .sub-bar { font-size: 10.5px; gap: 4px; padding: 2px 7px; min-height: 21px; }
-      .sub-slot-left { padding-right: 8px; gap: 6px; }
-      .sub-slot-center { width: 86px; }
-      .sub-slot-right { padding-left: 8px; gap: 6px; }
-      .pot-stat-pair { gap: 6px; }
+      .player-name { font-size: 12px; }
+      .player-flag { width: 22px; height: 14px; }
+      .points-cell { min-width: 36px; font-size: 13px; padding: 0 4px; }
+      .frames-cell { min-width: 78px; font-size: 13px; padding: 0 5px; }
+      .best-of-text { font-size: 10px; }
+      /* Mobile center width: 14 + 36 + 78 + 36 + 14 = 178px */
+      .sub-slot-center { width: 178px; }
+      /* Mobile side pad: 8px + 22px flag + 6px gap = 36px */
+      .sub-slot-left { padding-left: 36px; padding-right: 4px; }
+      .sub-slot-right { padding-left: 4px; padding-right: 36px; }
+      .sub-bar { font-size: 10px; min-height: 21px; }
+      .frame-time-box, .pot-balls-meta { font-size: 9.5px; gap: 3px; }
+      .snooker-ball-badge { width: 13px; height: 13px; font-size: 8px; }
       .name-picture-popup { width: 74px; height: 82px; }
       .overlay-timer-pill { font-size: 11.5px; padding: 5px 10px; gap: 7px; }
       .ov-bcast-pic { width: 68px; height: 62px; }
@@ -663,7 +680,6 @@
       return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
     }
 
-    // Show hours only when >= 1 hour; otherwise MM:SS
     function formatFrameClock(totalSec) {
       const s = Math.max(0, Math.floor(Number(totalSec) || 0));
       const h = Math.floor(s / 3600);
@@ -743,19 +759,42 @@
       else if (angle === 270) rotator.classList.add("rot-270");
     }
 
-    function calcOverlayPotRates(d) {
-      const p1List = Array.isArray(d.p1Pots) ? d.p1Pots : [];
-      const p2List = Array.isArray(d.p2Pots) ? d.p2Pots : [];
-      const p1Pots = p1List.filter((x) => x && x.type === "pot").length;
-      const p1Miss = p1List.filter((x) => x && x.type === "miss").length;
-      const p1Att = p1Pots + p1Miss;
-      const p1Pct = p1Att > 0 ? Math.round((p1Pots / p1Att) * 100) : 0;
+    function resolveBallNumber(potItem) {
+      if (!potItem) return null;
+      const pts = Number(potItem.points) || 0;
+      if (pts >= 1 && pts <= 7) return pts;
+      const lbl = String(potItem.label || "").toLowerCase();
+      if (lbl.includes("red")) return 1;
+      if (lbl.includes("yellow")) return 2;
+      if (lbl.includes("green")) return 3;
+      if (lbl.includes("brown")) return 4;
+      if (lbl.includes("blue")) return 5;
+      if (lbl.includes("pink")) return 6;
+      if (lbl.includes("black")) return 7;
+      return null;
+    }
 
-      const p2Pots = p2List.filter((x) => x && x.type === "pot").length;
-      const p2Miss = p2List.filter((x) => x && x.type === "miss").length;
-      const p2Att = p2Pots + p2Miss;
-      const p2Pct = p2Att > 0 ? Math.round((p2Pots / p2Att) * 100) : 0;
-      return { p1Pct, p2Pct };
+    function buildPottedBallsHtml(potList, breakVal, remVal) {
+      const pots = (Array.isArray(potList) ? potList : [])
+        .filter((x) => x && x.type === "pot")
+        .map((x) => resolveBallNumber(x))
+        .filter((n) => n !== null);
+
+      const ballsHtml = pots
+        .slice(-8)
+        .map((num) => `<span class="snooker-ball-badge ball-${num}">${num}</span>`)
+        .join("");
+
+      return `
+        <span class="pot-balls-wrap">
+          <span class="pot-balls-meta">
+            <span>Break ${Number(breakVal) || 0}</span>
+            <span class="sep">|</span>
+            <span>Rem ${Number(remVal) || 0}</span>
+          </span>
+          ${ballsHtml ? `<span class="pot-balls-row">${ballsHtml}</span>` : ""}
+        </span>
+      `;
     }
 
     function renderOverlayBroadcastCards(s, rawData) {
@@ -848,11 +887,14 @@
         if (activePlayer === 1) leftHtml = text;
         else rightHtml = text;
       } else if (mode === "frame_time") {
-        centerHtml = `<span>${formatFrameClock(liveFrameSec)}</span>`;
+        centerHtml = `<span class="frame-time-box"><span>Frame Time</span><span class="sep">|</span><span class="frame-time-val">${formatFrameClock(liveFrameSec)}</span></span>`;
       } else if (mode === "pot_success") {
-        const rates = calcOverlayPotRates(rawData || s);
-        leftHtml = `<span class="pot-stat-pair"><span>Pot Success</span><span class="pot-stat-pct">${rates.p1Pct}%</span></span>`;
-        rightHtml = `<span class="pot-stat-pair"><span>Pot Success</span><span class="pot-stat-pct">${rates.p2Pct}%</span></span>`;
+        const src = rawData || s;
+        if (activePlayer === 1) {
+          leftHtml = buildPottedBallsHtml(src.p1Pots, s.p1.currentBreak, rem);
+        } else {
+          rightHtml = buildPottedBallsHtml(src.p2Pots, s.p2.currentBreak, rem);
+        }
       }
 
       leftSlot.innerHTML = leftHtml;
