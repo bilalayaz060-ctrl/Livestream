@@ -1125,7 +1125,6 @@
       <button type="button" class="sm" style="background:#1e293b;" onclick="setLiveDrawerOpen(false)">✕</button>
     </div>
 
-    <!-- Set / Change 4-Digit Scoring PIN Card -->
     <div class="card" style="margin-bottom:0; padding:12px;">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
         <strong style="font-size:13px; color:var(--gold);">🔑 Scoring PIN (Set / Change)</strong>
@@ -1454,18 +1453,18 @@
                   <span class="dot-indicator"></span>
                 </button>
                 <button type="button" class="mode-toggle-btn" id="btnModeAheadRem" onclick="toggleSubMode('ahead_rem')">
-                  <span>Ahead &amp; Remaining</span>
+                  <span>Ahead Remaining</span>
                   <span class="dot-indicator"></span>
                 </button>
                 <button type="button" class="mode-toggle-btn" id="btnModeBehindRem" onclick="toggleSubMode('behind_rem')">
-                  <span>Behind &amp; Remaining</span>
+                  <span>Behind Remaining</span>
                   <span class="dot-indicator"></span>
                 </button>
               </div>
 
               <div class="mode-switches">
                 <button type="button" class="mode-toggle-btn" id="btnModeBreakRem" onclick="toggleSubMode('break_rem')">
-                  <span>Break &amp; Remaining</span>
+                  <span>Break Remaining</span>
                   <span class="dot-indicator"></span>
                 </button>
                 <button type="button" class="mode-toggle-btn" id="btnModeFrameTime" onclick="toggleSubMode('frame_time')">
@@ -1481,8 +1480,9 @@
               <div class="sub-values-bar">
                 <div class="val-chips">
                   <span>Pictures: <strong id="dispPopupStateText" style="color:var(--text-muted);">Hidden</strong></span>
-                  <span>Ahead: <strong id="dispAhead">0</strong></span>
-                  <span>Behind: <strong id="dispBehind">0</strong></span>
+                  <span>Ahead Remaining: <strong id="dispAhead">0</strong></span>
+                  <span>Behind Remaining: <strong id="dispBehind">0</strong></span>
+                  <span>Break Remaining: <strong id="dispBreakRemVal">0</strong></span>
                   <span>Remaining: <strong id="dispRemaining">147</strong></span>
                   <span>Active Break: <strong id="dispActiveBreak">0</strong></span>
                   <span>Frame Time: <strong id="dispFrameTime" style="color:#38bdf8;">00:00:00</strong></span>
@@ -2600,21 +2600,19 @@
       commitState();
     }
 
+    function calcMaxPointsForReds(redsCount) {
+      const r = Math.max(1, Math.min(15, Number(redsCount) || 15));
+      return (r * 8) + 27;
+    }
+
     function calcPotSuccessRates() {
       const p1List = Array.isArray(state.p1Pots) ? state.p1Pots : [];
       const p2List = Array.isArray(state.p2Pots) ? state.p2Pots : [];
 
       const p1PotsCount = p1List.filter((x) => x && x.type === "pot").length;
-      const p1MissCount = p1List.filter((x) => x && x.type === "miss").length;
-      const p1Att = p1PotsCount + p1MissCount;
-      const p1Pct = p1Att > 0 ? Math.round((p1PotsCount / p1Att) * 100) : 0;
-
       const p2PotsCount = p2List.filter((x) => x && x.type === "pot").length;
-      const p2MissCount = p2List.filter((x) => x && x.type === "miss").length;
-      const p2Att = p2PotsCount + p2MissCount;
-      const p2Pct = p2Att > 0 ? Math.round((p2PotsCount / p2Att) * 100) : 0;
 
-      return { p1Pct, p2Pct, p1PotsCount, p2PotsCount };
+      return { p1PotsCount, p2PotsCount };
     }
 
     function toggleDualStageView() {
@@ -2650,11 +2648,6 @@
     function sanitizePlayerCount(val) {
       const num = Math.floor(Number(val) || 16);
       return Math.max(2, Math.min(64, num));
-    }
-
-    function calcMaxPointsForReds(redsCount) {
-      const r = Math.max(1, Math.min(15, Number(redsCount) || 15));
-      return (r * 8) + 27;
     }
 
     function makeRosterPlayers(count) {
@@ -2812,6 +2805,7 @@
         totalReds: 15,
         redsLeft: 15,
         remaining: 147,
+        possibleBreakMax: 147,
         subBarMode: "none",
         overlayRotation: 0,
         showPictures: false,
@@ -3130,6 +3124,7 @@
       state.totalReds = matchReds;
       state.redsLeft = matchReds;
       state.remaining = maxPts;
+      state.possibleBreakMax = maxPts;
       commitState();
     }
 
@@ -3456,6 +3451,7 @@
       state.totalReds = matchReds;
       state.redsLeft = matchReds;
       state.remaining = maxPts;
+      state.possibleBreakMax = maxPts;
       state.activePlayer = 1;
       state.shotTimerRunning = false;
       state.shotElapsedSec = 0;
@@ -3982,6 +3978,8 @@
       const size = sanitizePlayerCount(tIn.size ?? 16);
       const bothVisible = Boolean(d.showPictures ?? (d.showP1Photo && d.showP2Photo));
       const isTourneyActive = tIn.active === false ? false : true;
+      const totalR = Number(d.totalReds) || 15;
+      const maxPts = calcMaxPointsForReds(totalR);
 
       const merged = {
         ...base,
@@ -4009,7 +4007,8 @@
         p1Pots: Array.isArray(d.p1Pots) ? d.p1Pots : [],
         p2Pots: Array.isArray(d.p2Pots) ? d.p2Pots : [],
         activeMatchMeta: { ...base.activeMatchMeta, ...(d.activeMatchMeta || {}) },
-        totalReds: Number(d.totalReds) || 15,
+        totalReds: totalR,
+        possibleBreakMax: Number(d.possibleBreakMax) || maxPts,
         overlayRotation: Number(d.overlayRotation ?? d.rotation) || 0,
         showPictures: bothVisible,
         showP1Photo: bothVisible,
@@ -4287,6 +4286,7 @@
       state.totalReds = matchReds;
       state.redsLeft = matchReds;
       state.remaining = maxPts;
+      state.possibleBreakMax = maxPts;
       state.activePlayer = 1;
       state.shotTimerRunning = false;
       state.shotElapsedSec = 0;
@@ -4479,6 +4479,8 @@
       saveHistory();
       const isP1 = state.activePlayer === 1;
       const key = isP1 ? "p1" : "p2";
+      const totalR = Number(state.totalReds) || 15;
+      if (!state.possibleBreakMax) state.possibleBreakMax = calcMaxPointsForReds(totalR);
 
       let recordedSec = Number(state.shotElapsedSec) || 0;
       if (state.shotTimerRunning && shotStartMs) {
@@ -4566,6 +4568,7 @@
       clearShotTimerInterval();
       clearFrameClockInterval();
       const totalR = Number(state.totalReds) || 15;
+      const maxPts = calcMaxPointsForReds(totalR);
       if (winner === 1) state.p1.frames += 1;
       else state.p2.frames += 1;
       state.p1.score = 0;
@@ -4578,7 +4581,8 @@
       state.shotElapsedSec = 0;
       state.frameElapsedSec = 0;
       state.redsLeft = totalR;
-      state.remaining = calcMaxPointsForReds(totalR);
+      state.remaining = maxPts;
+      state.possibleBreakMax = maxPts;
       state.activePlayer = winner === 1 ? 2 : 1;
       startFrameClockLoop();
       commitState();
@@ -4589,6 +4593,7 @@
       clearShotTimerInterval();
       clearFrameClockInterval();
       const totalR = Number(state.totalReds) || 15;
+      const maxPts = calcMaxPointsForReds(totalR);
       state.resetSeq = (Number(state.resetSeq) || 0) + 1;
       state.p1.score = 0;
       state.p2.score = 0;
@@ -4600,7 +4605,8 @@
       state.shotElapsedSec = 0;
       state.frameElapsedSec = 0;
       state.redsLeft = totalR;
-      state.remaining = calcMaxPointsForReds(totalR);
+      state.remaining = maxPts;
+      state.possibleBreakMax = maxPts;
       startFrameClockLoop();
       commitState();
     }
@@ -5009,6 +5015,7 @@
 
       const totalR = Number(state.totalReds) || 15;
       const maxPts = calcMaxPointsForReds(totalR);
+      if (!state.possibleBreakMax) state.possibleBreakMax = maxPts;
       document.getElementById("simpleRedsSelect").value = String(totalR);
       document.getElementById("schedRedsSelect").value = String(totalR);
       document.getElementById("btnResetFrameMax").textContent = `Reset Frame (${maxPts})`;
@@ -5064,13 +5071,15 @@
       const activeBreak = state.activePlayer === 1 ? state.p1.currentBreak : state.p2.currentBreak;
       const rates = calcPotSuccessRates();
       const activeBalls = state.activePlayer === 1 ? rates.p1PotsCount : rates.p2PotsCount;
+      const possibleBreakVal = Number(state.possibleBreakMax) || maxPts;
 
-      document.getElementById("dispAhead").textContent = scoreDiff;
-      document.getElementById("dispBehind").textContent = scoreDiff;
+      document.getElementById("dispAhead").textContent = `${scoreDiff} | Rem ${state.remaining}`;
+      document.getElementById("dispBehind").textContent = `${scoreDiff} | Rem ${state.remaining}`;
+      document.getElementById("dispBreakRemVal").textContent = `${activeBreak} | Rem ${state.remaining}`;
       document.getElementById("dispRemaining").textContent = state.remaining;
       document.getElementById("dispActiveBreak").textContent = activeBreak;
       document.getElementById("dispFrameTime").textContent = formatHMS(state.frameElapsedSec || 0);
-      document.getElementById("dispPossibleBreak").textContent = `Possible ${state.remaining} | Break ${activeBreak} (${activeBalls}b)`;
+      document.getElementById("dispPossibleBreak").textContent = `Possible ${possibleBreakVal} | Break ${activeBreak} (${activeBalls}b)`;
       document.getElementById("dispRedsLeft").textContent = state.redsLeft;
       document.getElementById("dispTotalReds").textContent = totalR;
 

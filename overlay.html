@@ -301,7 +301,6 @@
     }
     .best-of-text { font-size: 12px; font-weight: 800; opacity: 0.96; }
 
-    /* Slim Sub-Bar aligned with main-strip columns */
     .sub-drawer {
       display: flex;
       justify-content: center;
@@ -336,7 +335,6 @@
       transition: background-color 0.22s ease;
     }
 
-    /* Left sub-slot starts at player name start (10px pad + 28px flag + 8px gap = 46px) */
     .sub-slot-left {
       display: flex;
       align-items: center;
@@ -347,7 +345,6 @@
       min-width: 0;
     }
 
-    /* Center sub-slot aligns directly under center-cluster (18px + 46px + 104px + 46px + 18px = 232px) */
     .sub-slot-center {
       width: 232px;
       flex-shrink: 0;
@@ -358,7 +355,6 @@
       gap: 6px;
     }
 
-    /* Right sub-slot ends cleanly before right flag (28px flag + 8px gap + 10px pad = 46px) */
     .sub-slot-right {
       display: flex;
       align-items: center;
@@ -774,7 +770,7 @@
       return null;
     }
 
-    // Board par jo total possible break hai (default 147) wahi Possible mein aayega, aur Break mein current break aayega
+    // Possible mein hamesha total possible break (default 147) dikhega, Break mein current break
     function getPossibleAndBreakValues(s, rawData) {
       const src = rawData || s || {};
       const breakVal = Math.max(0, Number(
@@ -887,7 +883,7 @@
 
       drawer.classList.add("open");
 
-      const mode = s.subBarMode || "none";
+      const mode = String(s.subBarMode || "none").toLowerCase();
       const p1Score = Number(s.p1.score) || 0;
       const p2Score = Number(s.p2.score) || 0;
       const diff = Math.abs(p1Score - p2Score);
@@ -900,16 +896,16 @@
       let centerHtml = "";
       let rightHtml = "";
 
-      if (mode === "ahead_rem") {
-        const text = `<span>Ahead ${diff}</span><span class="sep">|</span><span>Possible ${possibleVal}</span>`;
+      if (mode === "ahead_rem" || mode === "ahead_remaining") {
+        const text = `<span>Ahead Remaining ${diff}</span><span class="sep">|</span><span>Possible ${possibleVal}</span>`;
         if (activePlayer === 1) leftHtml = text;
         else rightHtml = text;
-      } else if (mode === "behind_rem") {
-        const text = `<span>Behind ${diff}</span><span class="sep">|</span><span>Possible ${possibleVal}</span>`;
+      } else if (mode === "behind_rem" || mode === "behind_remaining") {
+        const text = `<span>Behind Remaining ${diff}</span><span class="sep">|</span><span>Possible ${possibleVal}</span>`;
         if (activePlayer === 1) leftHtml = text;
         else rightHtml = text;
-      } else if (mode === "break_rem" || mode === "possible_break" || mode === "possiblebreak") {
-        const text = `<span>Possible ${possibleVal}</span><span class="sep">|</span><span>Break ${breakVal}</span>`;
+      } else if (mode === "break_rem" || mode === "break_remaining" || mode === "possible_break" || mode === "possiblebreak") {
+        const text = `<span>Break Remaining ${breakVal}</span><span class="sep">|</span><span>Possible ${possibleVal}</span>`;
         if (activePlayer === 1) leftHtml = text;
         else rightHtml = text;
       } else if (mode === "frame_time") {
