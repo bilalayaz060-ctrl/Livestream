@@ -445,6 +445,7 @@
       pointer-events: none;
     }
 
+    /* 7 Snooker Balls: 1 Red, 2 Yellow, 3 Green, 4 Brown, 5 Blue, 6 Pink, 7 Black */
     .ball-1 { background: radial-gradient(circle at 28% 24%, #ffb4b4, #ef4444 44%, #b91c1c 80%, #4d0707 100%); color: #ffffff; }
     .ball-2 { background: radial-gradient(circle at 28% 24%, #fefce8, #facc15 46%, #ca8a04 82%, #68380b 100%); color: #090d16; text-shadow: none; }
     .ball-3 { background: radial-gradient(circle at 28% 24%, #dcfce7, #22c55e 45%, #15803d 82%, #042812 100%); color: #052e16; text-shadow: none; }
@@ -644,6 +645,18 @@
     );
 
     const INITIAL_FRAME_MAX = 147;
+
+    // 7 Snooker Balls Order: 1=Red, 2=Yellow, 3=Green, 4=Brown, 5=Blue, 6=Pink, 7=Black
+    const SEVEN_BALL_ORDER = [1, 2, 3, 4, 5, 6, 7];
+    const BALL_NAMES = {
+      1: "Red",
+      2: "Yellow",
+      3: "Green",
+      4: "Brown",
+      5: "Blue",
+      6: "Pink",
+      7: "Black"
+    };
 
     const defaultState = {
       rev: 0,
@@ -873,27 +886,37 @@
       return { possibleVal, breakVal, remainingVal };
     }
 
+    // 7 Snooker Balls (1..7) in fixed order with increasing count inside each ball
     function buildBallsBadgesOnlyHtml(potList) {
       const rawPots = (Array.isArray(potList) ? potList : []).filter((x) => x && x.type === "pot");
-      const seqGroups = [];
+      const countsByBall = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 };
+      let freeBallCount = 0;
+
       for (const item of rawPots) {
         const num = resolveBallNumber(item);
         if (num === null) continue;
-        const isFree = isFreeBallPotItem(item);
-        const last = seqGroups[seqGroups.length - 1];
-
-        if (!isFree && last && !last.isFree && last.num === num) {
-          last.count += 1;
+        if (isFreeBallPotItem(item)) {
+          freeBallCount += 1;
         } else {
-          seqGroups.push({ num, count: 1, isFree });
+          countsByBall[num] += 1;
         }
       }
 
-      return seqGroups.map((g) => {
-        const label = g.isFree ? "F" : String(g.count);
-        const freeCls = g.isFree ? " freeball-badge" : "";
-        return `<span class="snooker-ball-badge ball-${g.num}${freeCls}" title="${g.isFree ? "Free Ball" : `Ball ${g.num} (x${g.count})`}">${label}</span>`;
-      }).join("");
+      const badges = SEVEN_BALL_ORDER
+        .filter((num) => countsByBall[num] > 0)
+        .map((num) => {
+          const count = countsByBall[num];
+          const bName = BALL_NAMES[num] || `Ball ${num}`;
+          return `<span class="snooker-ball-badge ball-${num}" title="${bName} (x${count})">${count}</span>`;
+        });
+
+      if (freeBallCount > 0) {
+        badges.push(
+          `<span class="snooker-ball-badge ball-1 freeball-badge" title="Free Ball (x${freeBallCount})">F${freeBallCount > 1 ? freeBallCount : ""}</span>`
+        );
+      }
+
+      return badges.join("");
     }
 
     function buildBreakWithBallsHtml(potList, breakVal) {
