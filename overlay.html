@@ -402,7 +402,7 @@
       font-weight: 800;
     }
     .pot-break-highlight {
-      color: #f8fafc;
+      color: #facc15;
       font-weight: 900;
     }
     .pot-balls-row {
@@ -411,7 +411,6 @@
       gap: 4px;
     }
 
-    /* 3D Shiny Snooker Ball Badges (No Border) */
     .snooker-ball-badge {
       position: relative;
       display: inline-flex;
@@ -446,40 +445,15 @@
       pointer-events: none;
     }
 
-    .ball-1 {
-      background: radial-gradient(circle at 28% 24%, #ffb4b4, #ef4444 44%, #b91c1c 80%, #4d0707 100%);
-      color: #ffffff;
-    }
-    .ball-2 {
-      background: radial-gradient(circle at 28% 24%, #fefce8, #facc15 46%, #ca8a04 82%, #68380b 100%);
-      color: #090d16;
-      text-shadow: none;
-    }
-    .ball-3 {
-      background: radial-gradient(circle at 28% 24%, #dcfce7, #22c55e 45%, #15803d 82%, #042812 100%);
-      color: #052e16;
-      text-shadow: none;
-    }
-    .ball-4 {
-      background: radial-gradient(circle at 28% 24%, #fcd34d, #92400e 46%, #451a03 86%, #1f0900 100%);
-      color: #ffffff;
-    }
-    .ball-5 {
-      background: radial-gradient(circle at 28% 24%, #dbeafe, #2563eb 45%, #1e3a8a 82%, #0a1226 100%);
-      color: #ffffff;
-    }
-    .ball-6 {
-      background: radial-gradient(circle at 28% 24%, #fce7f3, #ec4899 45%, #9d174d 82%, #43051e 100%);
-      color: #ffffff;
-    }
-    .ball-7 {
-      background: radial-gradient(circle at 28% 24%, #94a3b8, #1e293b 45%, #090d16 84%, #000000 100%);
-      color: #ffffff;
-    }
+    .ball-1 { background: radial-gradient(circle at 28% 24%, #ffb4b4, #ef4444 44%, #b91c1c 80%, #4d0707 100%); color: #ffffff; }
+    .ball-2 { background: radial-gradient(circle at 28% 24%, #fefce8, #facc15 46%, #ca8a04 82%, #68380b 100%); color: #090d16; text-shadow: none; }
+    .ball-3 { background: radial-gradient(circle at 28% 24%, #dcfce7, #22c55e 45%, #15803d 82%, #042812 100%); color: #052e16; text-shadow: none; }
+    .ball-4 { background: radial-gradient(circle at 28% 24%, #fcd34d, #92400e 46%, #451a03 86%, #1f0900 100%); color: #ffffff; }
+    .ball-5 { background: radial-gradient(circle at 28% 24%, #dbeafe, #2563eb 45%, #1e3a8a 82%, #0a1226 100%); color: #ffffff; }
+    .ball-6 { background: radial-gradient(circle at 28% 24%, #fce7f3, #ec4899 45%, #9d174d 82%, #43051e 100%); color: #ffffff; }
+    .ball-7 { background: radial-gradient(circle at 28% 24%, #94a3b8, #1e293b 45%, #090d16 84%, #000000 100%); color: #ffffff; }
 
     .snooker-ball-badge.freeball-badge {
-      border: none;
-      outline: none;
       box-shadow:
         inset 2px 2px 3.2px rgba(255, 255, 255, 0.68),
         inset -2.2px -2.8px 4.5px rgba(0, 0, 0, 0.78),
@@ -686,6 +660,8 @@
       possibleBreak: 147,
       boardMaxBreak: 147,
       subBarMode: "none",
+      showBreak: false,
+      breakVisible: false,
       overlayRotation: 0,
       frameTimerRunning: false,
       frameElapsedSec: 0,
@@ -874,19 +850,23 @@
         ? Math.max(0, Math.min(15, Number(src.redsLeft) || 0))
         : Math.max(0, Math.min(15, Number(src.totalReds) || 15));
 
-      const explicitPossible = Number(src.possibleBreakMax ?? src.possibleBreak ?? src.boardMaxBreak ?? src.maxBreak);
-      const calcFromReds = calcMaxPointsForReds(redsLeftVal);
-
+      const rawPossibleCandidates = [
+        src.possibleBreakMax,
+        src.possibleBreak,
+        src.boardMaxBreak,
+        src.maxBreak
+      ];
       let possibleVal;
-      if (Number.isFinite(explicitPossible) && explicitPossible > 0) {
-        possibleVal = Math.max(explicitPossible, calcFromReds);
+      const foundExplicit = rawPossibleCandidates.find((v) => v !== undefined && v !== null && v !== "" && Number.isFinite(Number(v)));
+      if (foundExplicit !== undefined) {
+        possibleVal = Math.max(0, Number(foundExplicit));
       } else {
-        possibleVal = calcFromReds;
+        possibleVal = calcMaxPointsForReds(redsLeftVal);
       }
 
       const rawRem = Number(src.remaining);
       const remainingVal = Number.isFinite(rawRem) && rawRem >= 0
-        ? Math.max(rawRem + freeBallPointsTotal, possibleVal)
+        ? Math.max(0, rawRem + freeBallPointsTotal)
         : possibleVal;
 
       return { possibleVal, breakVal, remainingVal };
@@ -991,14 +971,18 @@
 
       drawer.classList.add("open");
 
-      const mode = String(s.subBarMode || "none").toLowerCase();
+      const src = rawData || s;
+      const rawMode = String(s.subBarMode || "none").toLowerCase();
+      const breakFlagActive = Boolean(src.showBreak || src.breakVisible || src.breakShown || src.showCurrentBreak);
+      const mode = (rawMode === "none" && breakFlagActive) ? "break_only" : rawMode;
+
       const p1Score = Number(s.p1.score) || 0;
       const p2Score = Number(s.p2.score) || 0;
       const diff = Math.abs(p1Score - p2Score);
       const activePlayer = Number(s.activePlayer) === 2 ? 2 : 1;
       const activeBreak = activePlayer === 1 ? (Number(s.p1.currentBreak) || 0) : (Number(s.p2.currentBreak) || 0);
-      const liveFrameSec = getCurrentRealtimeFrameSec(rawData || s);
-      const { possibleVal, breakVal, remainingVal } = getPossibleAndBreakValues({ ...s, activeBreak }, rawData);
+      const liveFrameSec = getCurrentRealtimeFrameSec(src);
+      const { possibleVal, breakVal, remainingVal } = getPossibleAndBreakValues({ ...s, activeBreak }, src);
 
       let leftHtml = "";
       let centerHtml = "";
@@ -1016,8 +1000,11 @@
         const text = `<span class="sub-metric-line"><span class="pot-break-highlight">Break ${breakVal}</span><span class="sep">|</span><span>Remaining ${remainingVal}</span></span>`;
         if (activePlayer === 1) leftHtml = text;
         else rightHtml = text;
+      } else if (mode === "break" || mode === "current_break" || mode === "show_break" || mode === "break_only" || mode === "break_mode") {
+        const text = `<span class="sub-metric-line"><span class="pot-break-highlight">Break ${breakVal}</span></span>`;
+        if (activePlayer === 1) leftHtml = text;
+        else rightHtml = text;
       } else if (mode === "possible_break" || mode === "possiblebreak" || mode === "pot_success") {
-        const src = rawData || s;
         const html = buildPottedBallsHtml(activePlayer === 1 ? src.p1Pots : src.p2Pots, possibleVal, breakVal);
         if (activePlayer === 1) leftHtml = html;
         else rightHtml = html;
@@ -1089,6 +1076,8 @@
         possibleBreak: d.possibleBreak,
         boardMaxBreak: d.boardMaxBreak,
         subBarMode: d.subBarMode,
+        showBreak: d.showBreak,
+        breakVisible: d.breakVisible,
         overlayRotation: d.overlayRotation ?? d.rotation,
         frameTimerRunning: nextRunning,
         liveFrameSec,
