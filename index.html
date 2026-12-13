@@ -569,7 +569,6 @@
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .action-btns-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
 
-    /* Free Ball Scoring Sub-Box */
     .freeball-panel {
       display: none;
       margin-top: 10px;
@@ -1125,7 +1124,6 @@
   </style>
 </head>
 <body>
-  <!-- 4-Digit PIN Popup Overlay for Scoring Link -->
   <div class="pin-gate-overlay" id="pinGateOverlay">
     <div class="pin-gate-card">
       <div style="text-align:center; margin-bottom:14px;">
@@ -1474,7 +1472,6 @@
               <button type="button" class="btn-warn" id="btnShotMiss" onclick="missShot()">✕ Miss</button>
             </div>
 
-            <!-- Dedicated Free Ball Scoring Box -->
             <div class="freeball-panel" id="freeBallScoringPanel">
               <div class="freeball-head">
                 <span>🎱 Free Ball Scoring (<span id="freeBallActivePlayerLabel">Player 1</span>)</span>
@@ -2140,7 +2137,8 @@
       state.shotTimerRunning = false;
       state.shotElapsedSec = 0;
 
-      // Free ball adds selected value to score & break while keeping active player's turn
+      // Free ball potted via a colour ball: adds points & break, keeps player turn,
+      // and does NOT reduce redsLeft because no actual red ball was potted.
       state[key].score += pts;
       state[key].currentBreak += pts;
       state[key].totalPoints = (state[key].totalPoints || 0) + pts;
@@ -2157,6 +2155,7 @@
         statusText: "Free Ball",
         theme: "free-ball-pot",
         points: pts,
+        isRed: false,
         isFreeBall: true,
         time: recordedSec.toFixed(2)
       };
@@ -2766,16 +2765,6 @@
     function calcMaxPointsForReds(redsCount) {
       const r = Math.max(1, Math.min(15, Number(redsCount) || 15));
       return (r * 8) + 27;
-    }
-
-    function calcPotSuccessRates() {
-      const p1List = Array.isArray(state.p1Pots) ? state.p1Pots : [];
-      const p2List = Array.isArray(state.p2Pots) ? state.p2Pots : [];
-
-      const p1PotsCount = p1List.filter((x) => x && x.type === "pot").length;
-      const p2PotsCount = p2List.filter((x) => x && x.type === "pot").length;
-
-      return { p1PotsCount, p2PotsCount };
     }
 
     function toggleDualStageView() {
@@ -5191,56 +5180,25 @@
       if (remoteLblInput && document.activeElement !== remoteLblInput) remoteLblInput.value = state.customTimerLabel || "BREAK TIME";
       renderNextMatchControlStatus();
 
-      const meta = state.activeMatchMeta || { label: "Friendly Match", stage: "" };
-      const slotTag = meta.slot ? ` [Table ${meta.slot}]` : "";
-      document.getElementById("activeContextLabel").textContent = meta.stage
-        ? `${meta.label} — ${meta.stage}${slotTag}`
-        : `${meta.label}${slotTag}`;
+      const meta = state.activeMatchMeta || {};
+      const ctxLabel = meta.stage ? `${meta.label} (${meta.stage})` : (meta.label || "Friendly Match");
+      document.getElementById("activeContextLabel").textContent = ctxLabel;
 
-      const simpleTitleInp = document.getElementById("simpleMatchTitle");
-      if (simpleTitleInp && document.activeElement !== simpleTitleInp) simpleTitleInp.value = meta.label || "Friendly Match";
-      const simpleP1Inp = document.getElementById("simpleP1Input");
-      if (simpleP1Inp && document.activeElement !== simpleP1Inp) simpleP1Inp.value = state.p1.name;
-      const simpleP2Inp = document.getElementById("simpleP2Input");
-      if (simpleP2Inp && document.activeElement !== simpleP2Inp) simpleP2Inp.value = state.p2.name;
+      const p1NameInp = document.getElementById("p1Name");
+      if (p1NameInp && document.activeElement !== p1NameInp) p1NameInp.value = state.p1.name;
+      const p2NameInp = document.getElementById("p2Name");
+      if (p2NameInp && document.activeElement !== p2NameInp) p2NameInp.value = state.p2.name;
+
+      document.getElementById("simpleMatchTitle").value = meta.type === "simple" ? meta.label : "Friendly Match";
+      document.getElementById("simpleP1Input").value = state.p1.name;
+      document.getElementById("simpleP2Input").value = state.p2.name;
+
+      document.getElementById("prevP1").src = state.p1.photo || DEFAULT_AVATAR;
+      document.getElementById("prevP2").src = state.p2.photo || DEFAULT_AVATAR;
+      document.getElementById("flagPrevP1").src = state.p1.flag || DEFAULT_FLAG;
+      document.getElementById("flagPrevP2").src = state.p2.flag || DEFAULT_FLAG;
       document.getElementById("simplePrevP1").src = state.p1.photo || DEFAULT_AVATAR;
       document.getElementById("simplePrevP2").src = state.p2.photo || DEFAULT_AVATAR;
-
-      const p1Inp = document.getElementById("p1Name");
-      if (p1Inp && document.activeElement !== p1Inp) p1Inp.value = state.p1.name;
-      const p2Inp = document.getElementById("p2Name");
-      if (p2Inp && document.activeElement !== p2Inp) p2Inp.value = state.p2.name;
-
-      const boInp = document.getElementById("bestOf");
-      if (boInp && document.activeElement !== boInp) boInp.value = state.bestOf;
-
-      const totalR = Math.max(1, Math.min(15, Number(state.totalReds) || 15));
-      const maxPts = calcMaxPointsForReds(totalR);
-      const lockedPossible = Number(state.possibleBreakMax) || maxPts;
-      state.possibleBreakMax = lockedPossible;
-      state.possibleBreak = lockedPossible;
-      state.boardMaxBreak = lockedPossible;
-
-      const schedRedsSel = document.getElementById("schedRedsSelect");
-      if (schedRedsSel) schedRedsSel.value = String(totalR);
-      const simpleRedsSel = document.getElementById("simpleRedsSelect");
-      if (simpleRedsSel) simpleRedsSel.value = String(totalR);
-      const resetMaxBtn = document.getElementById("btnResetFrameMax");
-      if (resetMaxBtn) resetMaxBtn.textContent = `Reset Frame (${maxPts})`;
-
-      document.getElementById("avatarShape").value = state.theme.avatarShape;
-      document.getElementById("barBgColor").value = state.theme.barBg;
-      document.getElementById("barTextColor").value = state.theme.barText;
-      document.getElementById("centerBoxColor").value = state.theme.centerBox;
-      document.getElementById("subBarColor").value = state.theme.subBar;
-
-      const rot = Number(state.overlayRotation) || 0;
-      const rotLabels = { 0: "0° (Bottom)", 90: "90° (Left)", 180: "180° (Top)", 270: "270° (Right)" };
-      document.getElementById("dispOverlayRot").textContent = rotLabels[rot] || "0° (Bottom)";
-      [0, 90, 180, 270].forEach((deg) => {
-        const b = document.getElementById("rotBtn" + deg);
-        if (b) b.classList.toggle("is-active", rot === deg);
-      });
 
       document.getElementById("dispP1Score").textContent = state.p1.score;
       document.getElementById("dispP2Score").textContent = state.p2.score;
@@ -5250,91 +5208,102 @@
       document.getElementById("dispP2Break").textContent = state.p2.currentBreak;
       document.getElementById("dispP1BestBreak").textContent = state.p1.bestBreak || 0;
       document.getElementById("dispP2BestBreak").textContent = state.p2.bestBreak || 0;
-      document.getElementById("dispRemaining").textContent = state.remaining;
-      document.getElementById("dispRedsLeft").textContent = state.redsLeft;
-      document.getElementById("dispTotalReds").textContent = totalR;
-
-      const activeBreakVal = state.activePlayer === 1 ? (state.p1.currentBreak || 0) : (state.p2.currentBreak || 0);
-      const activePotsList = state.activePlayer === 1 ? (state.p1Pots || []) : (state.p2Pots || []);
-      const activePotCount = activePotsList.filter((x) => x && x.type === "pot").length;
-
-      document.getElementById("dispActiveBreak").textContent = activeBreakVal;
-      document.getElementById("dispFrameTime").textContent = formatHMS(state.frameElapsedSec || 0);
-
-      const diff = Math.abs(state.p1.score - state.p2.score);
-      const rem = Number(state.remaining) || 0;
-      const p1Ahead = state.p1.score >= state.p2.score;
-      const aheadVal = p1Ahead ? diff : 0;
-      const behindVal = p1Ahead ? 0 : diff;
-
-      document.getElementById("dispAhead").textContent = `Ahead ${aheadVal} | Remaining ${rem}`;
-      document.getElementById("dispBehind").textContent = `Behind ${behindVal} | Remaining ${rem}`;
-      document.getElementById("dispBreakRemVal").textContent = `Break ${activeBreakVal} | Remaining ${rem}`;
-      document.getElementById("dispPossibleBreak").textContent = `Possible ${lockedPossible} | Break ${activeBreakVal} (${activePotCount}b)`;
-
-      document.getElementById("prevP1").src = state.p1.photo || DEFAULT_AVATAR;
-      document.getElementById("prevP2").src = state.p2.photo || DEFAULT_AVATAR;
-      document.getElementById("flagPrevP1").src = state.p1.flag || DEFAULT_FLAG;
-      document.getElementById("flagPrevP2").src = state.p2.flag || DEFAULT_FLAG;
 
       document.getElementById("panelP1").classList.toggle("active", state.activePlayer === 1);
       document.getElementById("panelP2").classList.toggle("active", state.activePlayer === 2);
 
       const bothShown = Boolean(state.showPictures);
-      const bothBtn = document.getElementById("btnToggleBothPopups");
-      const bothLbl = document.getElementById("btnToggleBothPopupsLabel");
-      const stateText = document.getElementById("dispPopupStateText");
+      const btnBoth = document.getElementById("btnToggleBothPopups");
+      const lblBoth = document.getElementById("btnToggleBothPopupsLabel");
+      if (btnBoth) btnBoth.classList.toggle("is-showing", bothShown);
+      if (lblBoth) lblBoth.textContent = bothShown ? "Hide Picture" : "Picture Show";
 
-      bothBtn.classList.toggle("is-showing", bothShown);
-      bothLbl.textContent = bothShown ? "Picture Hide" : "Picture Show";
-      stateText.textContent = bothShown ? "Both Shown" : "Hidden";
-      stateText.style.color = bothShown ? "#4ade80" : "var(--text-muted)";
+      const picStatus = document.getElementById("dispPopupStateText");
+      if (picStatus) {
+        picStatus.textContent = bothShown ? "Shown" : "Hidden";
+        picStatus.style.color = bothShown ? "#4ade80" : "var(--text-muted)";
+      }
+
+      const activeBreak = state.activePlayer === 1 ? state.p1.currentBreak : state.p2.currentBreak;
+      const oppScore = state.activePlayer === 1 ? state.p2.score : state.p1.score;
+      const curScore = state.activePlayer === 1 ? state.p1.score : state.p2.score;
+      const diff = curScore - oppScore;
+      const rem = Number(state.remaining) || 0;
+      const totalR = Number(state.totalReds) || 15;
+      const maxPts = calcMaxPointsForReds(totalR);
+      const possibleBreakVal = Number(state.possibleBreakMax ?? state.possibleBreak ?? state.boardMaxBreak) || maxPts;
+      const activePots = state.activePlayer === 1 ? (state.p1Pots || []) : (state.p2Pots || []);
+      const ballsPottedCount = activePots.filter((x) => x.type === "pot").length;
+
+      document.getElementById("dispAhead").textContent = `Ahead ${Math.max(0, diff)} | Remaining ${rem}`;
+      document.getElementById("dispBehind").textContent = `Behind ${Math.max(0, -diff)} | Remaining ${rem}`;
+      document.getElementById("dispBreakRemVal").textContent = `Break ${activeBreak} | Remaining ${rem}`;
+      document.getElementById("dispRemaining").textContent = rem;
+      document.getElementById("dispActiveBreak").textContent = activeBreak;
+      document.getElementById("dispFrameTime").textContent = formatHMS(state.frameElapsedSec || 0);
+      document.getElementById("dispPossibleBreak").textContent = `Possible ${possibleBreakVal} | Break ${activeBreak} (${ballsPottedCount}b)`;
+      document.getElementById("dispRedsLeft").textContent = state.redsLeft;
+      document.getElementById("dispTotalReds").textContent = totalR;
+
+      const resetBtn = document.getElementById("btnResetFrameMax");
+      if (resetBtn) resetBtn.textContent = `Reset Frame (${maxPts})`;
+
+      const schedRedsSel = document.getElementById("schedRedsSelect");
+      if (schedRedsSel) schedRedsSel.value = String(totalR);
+      const simpleRedsSel = document.getElementById("simpleRedsSelect");
+      if (simpleRedsSel) simpleRedsSel.value = String(totalR);
 
       document.getElementById("btnModeAheadRem").classList.toggle("is-on", state.subBarMode === "ahead_rem");
       document.getElementById("btnModeBehindRem").classList.toggle("is-on", state.subBarMode === "behind_rem");
       document.getElementById("btnModeBreakRem").classList.toggle("is-on", state.subBarMode === "break_rem");
       document.getElementById("btnModeFrameTime").classList.toggle("is-on", state.subBarMode === "frame_time");
       document.getElementById("btnModePossibleBreak").classList.toggle("is-on", state.subBarMode === "pot_success");
+
+      const rotAngle = [0, 90, 180, 270].includes(Number(state.overlayRotation)) ? Number(state.overlayRotation) : 0;
+      const rotLabels = { 0: "0° (Bottom)", 90: "90° (Left)", 180: "180° (Top)", 270: "270° (Right)" };
+      const rotDisp = document.getElementById("dispOverlayRot");
+      if (rotDisp) rotDisp.textContent = rotLabels[rotAngle];
+      [0, 90, 180, 270].forEach((ang) => {
+        const b = document.getElementById(`rotBtn${ang}`);
+        if (b) b.classList.toggle("is-active", rotAngle === ang);
+      });
+
+      document.getElementById("bestOf").value = state.bestOf;
+      document.getElementById("avatarShape").value = state.theme.avatarShape || "square";
+      document.getElementById("barBgColor").value = state.theme.barBg || "#f5c518";
+      document.getElementById("barTextColor").value = state.theme.barText || "#111827";
+      document.getElementById("centerBoxColor").value = state.theme.centerBox || "#0d9488";
+      document.getElementById("subBarColor").value = state.theme.subBar || "#090d16";
     }
 
-    setInterval(renderNextMatchControlStatus, 1000);
-
     if (channel) {
-      channel.onmessage = (ev) => {
-        if (!ev.data || !ev.data.data) return;
-        const msgCh = cleanKey(ev.data.channelKey || "main_live");
-        const msgUid = cleanKey(ev.data.userKey || "");
-        if (msgUid && activeUserKey && msgUid !== activeUserKey) return;
-        if (msgCh === currentChannelKey) {
-          handleIncomingRemotePayload(ev.data.data);
+      channel.onmessage = function(event) {
+        const msg = event.data || {};
+        if (!msg.data) return;
+        const msgCh = cleanKey(msg.channelKey || "main_live");
+        const activeCh = cleanKey(currentChannelKey || "main_live");
+        if (msgCh === activeCh && (!msg.userKey || msg.userKey === activeUserKey)) {
+          handleIncomingRemotePayload(msg.data);
         }
       };
     }
 
-    window.addEventListener("storage", (ev) => {
-      if (isUserActivelyTyping()) return;
-      const targetKey = getLocalStorageKey(activeUserKey, currentChannelKey);
-      const mainKey = getLocalStorageKey(activeUserKey);
-      if (ev.key === targetKey || (!isRemoteScorerMode && ev.key === mainKey)) {
-        state = loadLocalState(activeUserKey, currentChannelKey);
-        syncUI(true);
-      }
-    });
+    setInterval(() => {
+      renderNextMatchControlStatus();
+    }, 1000);
 
     if (rawScorerFlag) {
       enterRemoteScorerView();
     } else if (auth) {
       auth.onAuthStateChanged((user) => {
-        if (user) {
-          enterStudio(user.email, user.uid);
-        } else {
-          setSidebarOpen(false);
+        if (user) enterStudio(user.email, user.uid);
+        else {
           document.getElementById("appShell").classList.remove("active");
           document.getElementById("loginView").style.display = "block";
         }
       });
     } else {
-      enterStudio("Operator", "guest_local");
+      enterStudio("guest_local", "guest_local");
     }
   </script>
 </body>
