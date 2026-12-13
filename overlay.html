@@ -399,16 +399,16 @@
     .pot-balls-row {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
     }
     .snooker-ball-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 15px;
-      height: 15px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
-      font-size: 9px;
+      font-size: 9.5px;
       font-weight: 900;
       line-height: 1;
       border: 1px solid rgba(255, 255, 255, 0.35);
@@ -434,14 +434,12 @@
       .points-cell { min-width: 36px; font-size: 13px; padding: 0 4px; }
       .frames-cell { min-width: 78px; font-size: 13px; padding: 0 5px; }
       .best-of-text { font-size: 10px; }
-      /* Mobile center width: 14 + 36 + 78 + 36 + 14 = 178px */
       .sub-slot-center { width: 178px; }
-      /* Mobile side pad: 8px + 22px flag + 6px gap = 36px */
       .sub-slot-left { padding-left: 36px; padding-right: 4px; }
       .sub-slot-right { padding-left: 4px; padding-right: 36px; }
       .sub-bar { font-size: 10px; min-height: 21px; }
       .frame-time-box, .pot-balls-meta { font-size: 9.5px; gap: 3px; }
-      .snooker-ball-badge { width: 13px; height: 13px; font-size: 8px; }
+      .snooker-ball-badge { width: 14px; height: 14px; font-size: 8.5px; }
       .name-picture-popup { width: 74px; height: 82px; }
       .overlay-timer-pill { font-size: 11.5px; padding: 5px 10px; gap: 7px; }
       .ov-bcast-pic { width: 68px; height: 62px; }
@@ -614,7 +612,9 @@
       activePlayer: 1,
       redsLeft: 15,
       remaining: 147,
+      boardMaxBreak: 147,
       subBarMode: "none",
+      possibleBreakEnabled: false,
       overlayRotation: 0,
       frameTimerRunning: false,
       frameElapsedSec: 0,
@@ -774,23 +774,49 @@
       return null;
     }
 
-    function buildPottedBallsHtml(potList, breakVal, remVal) {
+    // Board par jo total possible break hai (default 147) wahi Possible mein aayega, aur Break mein current break aayega
+    function getPossibleAndBreakValues(s, rawData) {
+      const src = rawData || s || {};
+      const breakVal = Math.max(0, Number(
+        (s && s.activeBreak != null ? s.activeBreak : null) ??
+        (src.activePlayer === 2 ? src.p2?.currentBreak : src.p1?.currentBreak) ??
+        0
+      ));
+      const possibleVal = Math.max(0, Number(
+        src.boardMaxBreak ?? src.maxBreak ?? src.possibleBreakPoints ?? src.remaining ?? 147
+      ));
+      return { possibleVal, breakVal };
+    }
+
+    function buildPottedBallsHtml(potList, possibleVal, breakVal) {
       const pots = (Array.isArray(potList) ? potList : [])
         .filter((x) => x && x.type === "pot")
         .map((x) => resolveBallNumber(x))
         .filter((n) => n !== null);
 
-      const ballsHtml = pots
-        .slice(-8)
-        .map((num) => `<span class="snooker-ball-badge ball-${num}">${num}</span>`)
+      const ballCounts = new Map();
+      const order = [];
+      for (const num of pots) {
+        if (!ballCounts.has(num)) {
+          ballCounts.set(num, 0);
+          order.push(num);
+        }
+        ballCounts.set(num, ballCounts.get(num) + 1);
+      }
+
+      const ballsHtml = order
+        .map((num) => {
+          const count = ballCounts.get(num) || 1;
+          return `<span class="snooker-ball-badge ball-${num}">${count}</span>`;
+        })
         .join("");
 
       return `
         <span class="pot-balls-wrap">
           <span class="pot-balls-meta">
-            <span>Break ${Number(breakVal) || 0}</span>
+            <span>Possible ${Number(possibleVal) || 0}</span>
             <span class="sep">|</span>
-            <span>Rem ${Number(remVal) || 0}</span>
+            <span>Break ${Number(breakVal) || 0}</span>
           </span>
           ${ballsHtml ? `<span class="pot-balls-row">${ballsHtml}</span>` : ""}
         </span>
@@ -862,28 +888,28 @@
       drawer.classList.add("open");
 
       const mode = s.subBarMode || "none";
-      const rem = Number(s.remaining) || 0;
       const p1Score = Number(s.p1.score) || 0;
       const p2Score = Number(s.p2.score) || 0;
       const diff = Math.abs(p1Score - p2Score);
       const activePlayer = Number(s.activePlayer) === 2 ? 2 : 1;
       const activeBreak = activePlayer === 1 ? (Number(s.p1.currentBreak) || 0) : (Number(s.p2.currentBreak) || 0);
       const liveFrameSec = getCurrentRealtimeFrameSec(rawData || s);
+      const { possibleVal, breakVal } = getPossibleAndBreakValues({ ...s, activeBreak }, rawData);
 
       let leftHtml = "";
       let centerHtml = "";
       let rightHtml = "";
 
       if (mode === "ahead_rem") {
-        const text = `<span>Ahead ${diff}</span><span class="sep">|</span><span>Remaining ${rem}</span>`;
+        const text = `<span>Ahead ${diff}</span><span class="sep">|</span><span>Possible ${possibleVal}</span>`;
         if (activePlayer === 1) leftHtml = text;
         else rightHtml = text;
       } else if (mode === "behind_rem") {
-        const text = `<span>Behind ${diff}</span><span class="sep">|</span><span>Remaining ${rem}</span>`;
+        const text = `<span>Behind ${diff}</span><span class="sep">|</span><span>Possible ${possibleVal}</span>`;
         if (activePlayer === 1) leftHtml = text;
         else rightHtml = text;
-      } else if (mode === "break_rem") {
-        const text = `<span>Break ${activeBreak}</span><span class="sep">|</span><span>Remaining ${rem}</span>`;
+      } else if (mode === "break_rem" || mode === "possible_break" || mode === "possiblebreak") {
+        const text = `<span>Possible ${possibleVal}</span><span class="sep">|</span><span>Break ${breakVal}</span>`;
         if (activePlayer === 1) leftHtml = text;
         else rightHtml = text;
       } else if (mode === "frame_time") {
@@ -891,9 +917,9 @@
       } else if (mode === "pot_success") {
         const src = rawData || s;
         if (activePlayer === 1) {
-          leftHtml = buildPottedBallsHtml(src.p1Pots, s.p1.currentBreak, rem);
+          leftHtml = buildPottedBallsHtml(src.p1Pots, possibleVal, breakVal);
         } else {
-          rightHtml = buildPottedBallsHtml(src.p2Pots, s.p2.currentBreak, rem);
+          rightHtml = buildPottedBallsHtml(src.p2Pots, possibleVal, breakVal);
         }
       }
 
@@ -946,6 +972,10 @@
         activePlayer: d.activePlayer,
         redsLeft: d.redsLeft,
         remaining: d.remaining,
+        boardMaxBreak: d.boardMaxBreak,
+        possibleBreak: d.possibleBreak,
+        possibleBreakEnabled: d.possibleBreakEnabled,
+        showPossibleBreak: d.showPossibleBreak,
         subBarMode: d.subBarMode,
         overlayRotation: d.overlayRotation ?? d.rotation,
         frameTimerRunning: nextRunning,

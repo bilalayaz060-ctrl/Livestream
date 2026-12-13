@@ -121,30 +121,30 @@
       display: block;
     }
 
-    .otp-gate-overlay {
+    .pin-gate-overlay {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: rgba(4, 8, 16, 0.98);
+      background: rgba(4, 8, 16, 0.96);
       backdrop-filter: blur(10px);
       align-items: center;
       justify-content: center;
       padding: 16px;
     }
-    .otp-gate-overlay.active { display: flex; }
-    .otp-gate-card {
+    .pin-gate-overlay.active { display: flex; }
+    .pin-gate-card {
       width: 100%;
-      max-width: 410px;
+      max-width: 390px;
       background: linear-gradient(180deg, rgba(20, 34, 58, 0.96), rgba(9, 16, 30, 0.98));
-      border: 1px solid rgba(56, 189, 248, 0.4);
+      border: 1.5px solid rgba(250, 204, 21, 0.55);
       border-radius: 18px;
       padding: 22px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
     }
-    .otp-code-input {
-      letter-spacing: 8px;
-      font-size: 22px !important;
+    .pin-code-input {
+      letter-spacing: 12px;
+      font-size: 24px !important;
       font-weight: 900 !important;
       text-align: center;
     }
@@ -197,18 +197,18 @@
       border-radius: 12px;
       padding: 10px;
     }
-    .otp-badge-box {
+    .pin-badge-box {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       background: rgba(250, 204, 21, 0.14);
       border: 1px dashed rgba(250, 204, 21, 0.65);
       color: #fde047;
-      padding: 5px 10px;
+      padding: 5px 12px;
       border-radius: 8px;
       font-weight: 900;
-      font-size: 16px;
-      letter-spacing: 3px;
+      font-size: 18px;
+      letter-spacing: 5px;
     }
 
     .sidebar {
@@ -1087,22 +1087,31 @@
   </style>
 </head>
 <body>
-  <div class="otp-gate-overlay" id="otpGateOverlay">
-    <div class="otp-gate-card">
+  <!-- 4-Digit PIN Popup Overlay for Scoring Link -->
+  <div class="pin-gate-overlay" id="pinGateOverlay">
+    <div class="pin-gate-card">
       <div style="text-align:center; margin-bottom:14px;">
-        <div style="font-size:20px; font-weight:900; color:var(--gold);">🔐 Scoring OTP Verification</div>
-        <p style="margin:6px 0 0; font-size:12.5px; color:var(--text-muted);" id="otpGateSubtitle">
-          Enter the 6-digit OTP shown on the Main Panel to unlock scoring.
+        <div style="font-size:20px; font-weight:900; color:var(--gold);">🔐 Enter Scoring PIN</div>
+        <p style="margin:6px 0 0; font-size:12.5px; color:var(--text-muted);" id="pinGateSubtitle">
+          Enter the 4-digit PIN set in your Main Panel to open scoring.
         </p>
       </div>
       <div class="form-group">
-        <label>Enter 6-Digit Scoring OTP</label>
-        <input type="text" id="otpGateInput" class="otp-code-input" maxlength="6" placeholder="000000" />
+        <label>4-Digit PIN / Password</label>
+        <input
+          type="password"
+          id="pinGateInput"
+          class="pin-code-input"
+          maxlength="4"
+          inputmode="numeric"
+          placeholder="••••"
+          onkeydown="if (event.key === 'Enter') verifyScoringPin()"
+        />
       </div>
-      <button type="button" class="btn-success" style="width:100%; padding:11px;" onclick="verifyScoringOtp()">
+      <button type="button" class="btn-success" style="width:100%; padding:11px;" onclick="verifyScoringPin()">
         Unlock Scoring
       </button>
-      <div class="msg-box" id="otpGateMsg" style="color:#f87171;"></div>
+      <div class="msg-box" id="pinGateMsg" style="color:#f87171;"></div>
     </div>
   </div>
 
@@ -1110,39 +1119,47 @@
   <aside class="live-tables-drawer" id="liveTablesDrawer">
     <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(148,163,184,0.2); padding-bottom:10px;">
       <div>
-        <strong style="font-size:15px; color:var(--accent);">🎱 Live Tables &amp; OTP Control</strong>
+        <strong style="font-size:15px; color:var(--accent);">🎱 Live Tables &amp; PIN Control</strong>
         <div style="font-size:11.5px; color:var(--text-muted);" id="liveTablesCountLabel">0 Live Tables</div>
       </div>
       <button type="button" class="sm" style="background:#1e293b;" onclick="setLiveDrawerOpen(false)">✕</button>
     </div>
 
+    <!-- Set / Change 4-Digit Scoring PIN Card -->
     <div class="card" style="margin-bottom:0; padding:12px;">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
-        <strong style="font-size:13px; color:var(--gold);">🔑 Scoring OTP &amp; Access</strong>
-        <span class="done-pill" id="otpSessionStatusPill">No OTP</span>
+        <strong style="font-size:13px; color:var(--gold);">🔑 Scoring PIN (Set / Change)</strong>
+        <span class="done-pill" id="pinStatusPill">Active PIN</span>
       </div>
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <div>
-            <div style="font-size:11px; color:var(--text-muted);">Current Scoring OTP:</div>
-            <div class="otp-badge-box" id="panelActiveOtpDisplay">------</div>
+            <div style="font-size:11px; color:var(--text-muted);">Current PIN:</div>
+            <div class="pin-badge-box" id="panelActivePinDisplay">1234</div>
           </div>
-          <button type="button" class="sm btn-accent" id="btnCopyOtpCode" onclick="copyCurrentActiveOtp()">
-            📋 Copy OTP
+          <button type="button" class="sm btn-accent" onclick="copyCurrentActivePin()">
+            📋 Copy PIN
           </button>
-          <span id="copyOtpFeedback" style="font-size:11.5px; font-weight:800; color:#4ade80;"></span>
-        </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" class="sm btn-yellow" onclick="generateOneTimeOtpForChannel(getOtpTargetChannelKey())">
-            ⚡ Generate OTP
-          </button>
-          <button type="button" class="sm btn-danger" onclick="revokeChannelScoringAccess(getOtpTargetChannelKey())">
-            🚫 Revoke Access
-          </button>
+          <span id="copyPinFeedback" style="font-size:11.5px; font-weight:800; color:#4ade80;"></span>
         </div>
       </div>
-      <div style="font-size:11px; color:var(--text-muted);" id="otpTargetChannelText">
-        Target: main_live
+
+      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:6px;">
+        <input
+          type="text"
+          id="setCustomPinInput"
+          maxlength="4"
+          inputmode="numeric"
+          placeholder="New 4-digit PIN (e.g. 4829)"
+          style="flex:1; min-width:140px; padding:8px 10px; font-size:13px; font-weight:800; letter-spacing:3px;"
+          onkeydown="if (event.key === 'Enter') saveCustomScoringPin()"
+        />
+        <button type="button" class="sm btn-success" onclick="saveCustomScoringPin()">
+          💾 Save / Change PIN
+        </button>
+      </div>
+      <div style="font-size:11px; color:var(--text-muted);" id="pinTargetChannelText">
+        Target Channel: main_live
       </div>
     </div>
 
@@ -1293,7 +1310,7 @@
           <strong id="activeSectionTitle" style="font-size:14.5px;">Dashboard</strong>
           <span class="active-channel-badge" id="activeChannelBadge">Channel: main_live</span>
           <button type="button" class="sm btn-yellow" onclick="setLiveDrawerOpen(true)">
-            🔑 Live Tables &amp; OTP
+            🔑 Live Tables &amp; PIN
           </button>
           <button type="button" class="sm" id="btnToggleDualView" style="background:#13233d; border:1px solid #38bdf8; color:#bae6fd;" onclick="toggleDualStageView()">
             📱 Desktop + Mobile Side
@@ -1950,17 +1967,19 @@
       measurementId: "G-B2VM971CJQ"
     };
 
+    const DEFAULT_SCORING_PIN = "1234";
+
     let auth = null;
     let db = null;
     let dbRef = null;
     let dbChannelRef = null;
     let dbAllChannelsRef = null;
-    let dbOtpRef = null;
+    let dbPinRef = null;
     let dbStudioStateRef = null;
     let activeUserKey = "guest_local";
     let isRemoteScorerMode = false;
-    let otpVerifiedForCurrentSession = false;
-    let remoteSessionId = "sid_" + Math.random().toString(36).slice(2, 10);
+    let pinUnlockedForCurrentSession = false;
+    let unlockedPinValue = "";
 
     let channelLinkTokens = {
       overlay: "ov_" + Math.random().toString(36).slice(2, 7),
@@ -1970,7 +1989,7 @@
 
     let liveChannelsMap = {};
     let selectedDrawerChannelKey = "main_live";
-    let latestOtpRecordMap = {};
+    let latestPinRecordMap = {};
 
     let playersListCollapsed = true;
     let bracketListCollapsed = false;
@@ -1997,6 +2016,11 @@
 
     function cleanKey(str) {
       return String(str || "default_user").replace(/[.#$[\]@]/g, "_").trim();
+    }
+
+    function sanitizeFourDigitPin(raw) {
+      const digits = String(raw || "").replace(/\D+/g, "").slice(0, 4);
+      return digits.length === 4 ? digits : "";
     }
 
     const urlParams = new URLSearchParams(window.location.search);
@@ -2051,7 +2075,7 @@
       if (bArrow) bArrow.textContent = bracketListCollapsed ? "▾" : "▴";
     }
 
-    function getOtpTargetChannelKey() {
+    function getPinTargetChannelKey() {
       return selectedDrawerChannelKey || currentChannelKey || "main_live";
     }
 
@@ -2064,44 +2088,91 @@
       }
     }
 
-    function setOtpGateVisible(show, msgText = "") {
-      const el = document.getElementById("otpGateOverlay");
-      const msgEl = document.getElementById("otpGateMsg");
+    function setPinGateVisible(show, msgText = "") {
+      const el = document.getElementById("pinGateOverlay");
+      const msgEl = document.getElementById("pinGateMsg");
       if (!el) return;
       el.classList.toggle("active", !!show);
-      if (msgEl && msgText) msgEl.textContent = msgText;
+      if (msgEl) msgEl.textContent = msgText || "";
     }
 
-    function copyCurrentActiveOtp() {
-      const targetKey = getOtpTargetChannelKey();
-      let rec = latestOtpRecordMap[targetKey];
-      if (!rec || !rec.code || rec.revoked) {
-        generateOneTimeOtpForChannel(targetKey);
-        rec = latestOtpRecordMap[targetKey];
+    function resolvePinForChannel(targetKey) {
+      const k = cleanKey(targetKey || "main_live");
+      if (latestPinRecordMap[k] && sanitizeFourDigitPin(latestPinRecordMap[k].pin)) {
+        return sanitizeFourDigitPin(latestPinRecordMap[k].pin);
       }
-      const code = rec && rec.code ? String(rec.code).trim() : "";
-      const fb = document.getElementById("copyOtpFeedback");
+      if (latestPinRecordMap.main_live && sanitizeFourDigitPin(latestPinRecordMap.main_live.pin)) {
+        return sanitizeFourDigitPin(latestPinRecordMap.main_live.pin);
+      }
+      const localChRaw = localStorage.getItem(`snooker_pin_${activeUserKey}_${k}`);
+      if (localChRaw) {
+        try {
+          const p = JSON.parse(localChRaw);
+          if (p && sanitizeFourDigitPin(p.pin)) return sanitizeFourDigitPin(p.pin);
+        } catch (e) {}
+      }
+      const localMainRaw = localStorage.getItem(`snooker_pin_${activeUserKey}_main_live`);
+      if (localMainRaw) {
+        try {
+          const p = JSON.parse(localMainRaw);
+          if (p && sanitizeFourDigitPin(p.pin)) return sanitizeFourDigitPin(p.pin);
+        } catch (e) {}
+      }
+      return DEFAULT_SCORING_PIN;
+    }
 
-      if (!code || code === "------") {
+    function saveCustomScoringPin() {
+      const targetKey = cleanKey(getPinTargetChannelKey());
+      const inp = document.getElementById("setCustomPinInput");
+      const cleanPin = sanitizeFourDigitPin(inp ? inp.value : "");
+      const fb = document.getElementById("copyPinFeedback");
+
+      if (!cleanPin) {
         if (fb) {
           fb.style.color = "#f87171";
-          fb.textContent = "OTP generate nahi ho saka!";
+          fb.textContent = "4-digit PIN daalein (0-9)!";
         }
         return;
       }
 
+      const record = {
+        pin: cleanPin,
+        updatedAt: Date.now()
+      };
+      latestPinRecordMap[targetKey] = record;
+      localStorage.setItem(`snooker_pin_${activeUserKey}_${targetKey}`, JSON.stringify(record));
+
+      if (db && activeUserKey) {
+        db.ref(`users/${activeUserKey}/scoringPins/${targetKey}`).set(record).catch(() => {});
+        db.ref(`publicScoringPins/${activeUserKey}/${targetKey}`).set(record).catch(() => {});
+      }
+
+      if (inp) inp.value = "";
+      if (fb) {
+        fb.style.color = "#4ade80";
+        fb.textContent = `✔ PIN set to ${cleanPin}!`;
+        setTimeout(() => { fb.textContent = ""; }, 2500);
+      }
+      renderLiveTablesDrawer();
+    }
+
+    function copyCurrentActivePin() {
+      const targetKey = getPinTargetChannelKey();
+      const pinCode = resolvePinForChannel(targetKey);
+      const fb = document.getElementById("copyPinFeedback");
+
       const showCopied = () => {
         if (fb) {
           fb.style.color = "#4ade80";
-          fb.textContent = `✔ Copied (${code})!`;
+          fb.textContent = `✔ Copied (${pinCode})!`;
           setTimeout(() => { fb.textContent = ""; }, 2500);
         }
       };
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).then(showCopied).catch(() => {
+        navigator.clipboard.writeText(pinCode).then(showCopied).catch(() => {
           const tempInp = document.createElement("input");
-          tempInp.value = code;
+          tempInp.value = pinCode;
           document.body.appendChild(tempInp);
           tempInp.select();
           try { document.execCommand("copy"); } catch (e) {}
@@ -2110,51 +2181,13 @@
         });
       } else {
         const tempInp = document.createElement("input");
-        tempInp.value = code;
+        tempInp.value = pinCode;
         document.body.appendChild(tempInp);
         tempInp.select();
         try { document.execCommand("copy"); } catch (e) {}
         document.body.removeChild(tempInp);
         showCopied();
       }
-    }
-
-    function generateOneTimeOtpForChannel(chKey) {
-      const targetKey = cleanKey(chKey || "main_live");
-      const otpCode = String(Math.floor(100000 + Math.random() * 900000));
-      const record = {
-        code: otpCode,
-        used: false,
-        revoked: false,
-        activeSessionId: "",
-        createdAt: Date.now()
-      };
-      latestOtpRecordMap[targetKey] = record;
-      localStorage.setItem(`snooker_otp_${activeUserKey}_${targetKey}`, JSON.stringify(record));
-      if (db && activeUserKey) {
-        db.ref(`users/${activeUserKey}/scoringOtps/${targetKey}`).set(record).catch(() => {});
-        db.ref(`publicScoringOtps/${activeUserKey}/${targetKey}`).set(record).catch(() => {});
-      }
-      renderLiveTablesDrawer();
-    }
-
-    function revokeChannelScoringAccess(chKey) {
-      const targetKey = cleanKey(chKey || "main_live");
-      const cur = latestOtpRecordMap[targetKey] || {};
-      const updated = {
-        ...cur,
-        used: true,
-        revoked: true,
-        activeSessionId: "",
-        revokedAt: Date.now()
-      };
-      latestOtpRecordMap[targetKey] = updated;
-      localStorage.setItem(`snooker_otp_${activeUserKey}_${targetKey}`, JSON.stringify(updated));
-      if (db && activeUserKey) {
-        db.ref(`users/${activeUserKey}/scoringOtps/${targetKey}`).set(updated).catch(() => {});
-        db.ref(`publicScoringOtps/${activeUserKey}/${targetKey}`).set(updated).catch(() => {});
-      }
-      renderLiveTablesDrawer();
     }
 
     function deleteLiveChannelEntry(chKey) {
@@ -2164,12 +2197,12 @@
       if (liveChannelsMap && Object.prototype.hasOwnProperty.call(liveChannelsMap, chKey)) {
         delete liveChannelsMap[chKey];
       }
-      if (latestOtpRecordMap && Object.prototype.hasOwnProperty.call(latestOtpRecordMap, chKey)) {
-        delete latestOtpRecordMap[chKey];
+      if (latestPinRecordMap && Object.prototype.hasOwnProperty.call(latestPinRecordMap, chKey)) {
+        delete latestPinRecordMap[chKey];
       }
 
       localStorage.removeItem(getLocalStorageKey(activeUserKey, chKey));
-      localStorage.removeItem(`snooker_otp_${activeUserKey}_${chKey}`);
+      localStorage.removeItem(`snooker_pin_${activeUserKey}_${chKey}`);
 
       if (selectedDrawerChannelKey === chKey) {
         selectedDrawerChannelKey = "main_live";
@@ -2181,132 +2214,84 @@
 
       if (db && activeUserKey && activeUserKey !== "guest_local") {
         db.ref(`users/${activeUserKey}/liveChannels/${chKey}`).remove().catch(() => {});
-        db.ref(`users/${activeUserKey}/scoringOtps/${chKey}`).remove().catch(() => {});
-        db.ref(`publicScoringOtps/${activeUserKey}/${chKey}`).remove().catch(() => {});
+        db.ref(`users/${activeUserKey}/scoringPins/${chKey}`).remove().catch(() => {});
+        db.ref(`publicScoringPins/${activeUserKey}/${chKey}`).remove().catch(() => {});
         db.ref(`liveChannels/${chKey}`).remove().catch(() => {});
       }
 
       renderLiveTablesDrawer();
     }
 
-    function evaluateOtpRecordForRemote(rec) {
-      if (!rec || !rec.code) return { allowed: false, reason: "No OTP found yet. Click 'Generate OTP' on Main Panel." };
-      if (rec.revoked) return { allowed: false, reason: "Access revoked by host. Request a new OTP." };
-      if (otpVerifiedForCurrentSession && String(rec.code).trim() === String(verifiedOtpCodeValue || "").trim()) {
-        return { allowed: true, reason: "" };
-      }
-      return { allowed: false, reason: "Enter the 6-digit OTP shown on Main Panel to unlock scoring." };
-    }
-
-    let verifiedOtpCodeValue = "";
-
-    function resolveOtpRecordForChannel(targetKey) {
-      const k = cleanKey(targetKey || "main_live");
-      if (latestOtpRecordMap[k] && latestOtpRecordMap[k].code) return latestOtpRecordMap[k];
-      const localRecRaw = localStorage.getItem(`snooker_otp_${activeUserKey}_${k}`);
-      if (localRecRaw) {
-        try {
-          const parsed = JSON.parse(localRecRaw);
-          if (parsed && parsed.code) return parsed;
-        } catch (e) {}
-      }
-      return null;
-    }
-
-    async function verifyScoringOtp() {
-      const entered = (document.getElementById("otpGateInput")?.value || "").trim();
+    async function verifyScoringPin() {
+      const entered = sanitizeFourDigitPin(document.getElementById("pinGateInput")?.value || "");
       const targetKey = cleanKey(currentChannelKey || "main_live");
-      let rec = resolveOtpRecordForChannel(targetKey);
+      let expectedPin = resolvePinForChannel(targetKey);
 
-      if ((!rec || !rec.code) && db && activeUserKey) {
+      if (db && activeUserKey) {
         try {
           const [pubSnap, usrSnap] = await Promise.all([
-            db.ref(`publicScoringOtps/${activeUserKey}/${targetKey}`).once("value").catch(() => null),
-            db.ref(`users/${activeUserKey}/scoringOtps/${targetKey}`).once("value").catch(() => null)
+            db.ref(`publicScoringPins/${activeUserKey}/${targetKey}`).once("value").catch(() => null),
+            db.ref(`users/${activeUserKey}/scoringPins/${targetKey}`).once("value").catch(() => null)
           ]);
-          if (pubSnap && pubSnap.exists()) rec = pubSnap.val();
-          else if (usrSnap && usrSnap.exists()) rec = usrSnap.val();
-          if (rec && rec.code) {
-            latestOtpRecordMap[targetKey] = rec;
+          const val = (pubSnap && pubSnap.exists() ? pubSnap.val() : null) || (usrSnap && usrSnap.exists() ? usrSnap.val() : null);
+          if (val && sanitizeFourDigitPin(val.pin)) {
+            expectedPin = sanitizeFourDigitPin(val.pin);
+            latestPinRecordMap[targetKey] = val;
           }
         } catch (e) {}
       }
 
-      if (!rec || !rec.code) {
-        setOtpGateVisible(true, "OTP record nahi mila! Host panel par 'Generate OTP' dabayein aur check karein.");
+      if (!entered) {
+        setPinGateVisible(true, "4-digit PIN daalein.");
         return;
       }
-      if (rec.revoked) {
-        setOtpGateVisible(true, "Access revoked by host. Request a new OTP.");
-        return;
-      }
-      if (!entered || entered !== String(rec.code).trim()) {
-        setOtpGateVisible(true, `Wrong OTP (${entered || "empty"}). Main Panel ka 6-digit OTP sahi daalein.`);
+      if (entered !== expectedPin) {
+        setPinGateVisible(true, "Galat PIN! Sahi 4-digit PIN daalein.");
         return;
       }
 
-      const activeRec = {
-        ...rec,
-        used: true,
-        revoked: false,
-        activeSessionId: remoteSessionId,
-        lastVerifiedAt: Date.now()
-      };
-      latestOtpRecordMap[targetKey] = activeRec;
-      verifiedOtpCodeValue = String(rec.code).trim();
-      localStorage.setItem(`snooker_otp_${activeUserKey}_${targetKey}`, JSON.stringify(activeRec));
-
-      if (db && activeUserKey) {
-        db.ref(`publicScoringOtps/${activeUserKey}/${targetKey}`).set(activeRec).catch(() => {});
-        db.ref(`users/${activeUserKey}/scoringOtps/${targetKey}`).set(activeRec).catch(() => {});
-      }
-
-      otpVerifiedForCurrentSession = true;
-      setOtpGateVisible(false, "");
+      pinUnlockedForCurrentSession = true;
+      unlockedPinValue = entered;
+      setPinGateVisible(false, "");
     }
 
-    function mergeOtpMapFromSnapshot(snapVal) {
+    function mergePinMapFromSnapshot(snapVal) {
       const val = snapVal || {};
       Object.entries(val).forEach(([k, v]) => {
         if (!v || typeof v !== "object") return;
-        const prev = latestOtpRecordMap[k];
-        const prevTs = Number((prev && (prev.revokedAt || prev.createdAt)) || 0);
-        const nextTs = Number(v.revokedAt || v.createdAt || 0);
+        const prev = latestPinRecordMap[k];
+        const prevTs = Number((prev && prev.updatedAt) || 0);
+        const nextTs = Number(v.updatedAt || 0);
         if (!prev || nextTs >= prevTs) {
-          latestOtpRecordMap[k] = v;
+          latestPinRecordMap[k] = v;
         }
       });
 
       const targetKey = cleanKey(currentChannelKey || "main_live");
       if (isRemoteScorerMode) {
-        const rec = latestOtpRecordMap[targetKey];
-        if (rec && rec.revoked) {
-          otpVerifiedForCurrentSession = false;
-          verifiedOtpCodeValue = "";
-          setOtpGateVisible(true, "Access revoked by host. Request a new OTP.");
-        } else if (otpVerifiedForCurrentSession && rec && String(rec.code || "").trim() === verifiedOtpCodeValue) {
-          setOtpGateVisible(false, "");
+        const curPin = resolvePinForChannel(targetKey);
+        if (pinUnlockedForCurrentSession && unlockedPinValue === curPin) {
+          setPinGateVisible(false, "");
         } else {
-          const status = evaluateOtpRecordForRemote(rec);
-          if (status.allowed) setOtpGateVisible(false, "");
-          else setOtpGateVisible(true, status.reason);
+          pinUnlockedForCurrentSession = false;
+          setPinGateVisible(true, "Enter the 4-digit PIN to unlock scoring.");
         }
       }
       renderLiveTablesDrawer();
     }
 
-    function bindOtpWatcher(uid) {
+    function bindPinWatcher(uid) {
       if (!db || !uid) return;
-      if (dbOtpRef) {
-        dbOtpRef.off();
-        dbOtpRef = null;
+      if (dbPinRef) {
+        dbPinRef.off();
+        dbPinRef = null;
       }
-      db.ref(`publicScoringOtps/${uid}`).on("value", (snap) => {
-        mergeOtpMapFromSnapshot(snap.val() || {});
+      db.ref(`publicScoringPins/${uid}`).on("value", (snap) => {
+        mergePinMapFromSnapshot(snap.val() || {});
       });
-      dbOtpRef = db.ref(`users/${uid}/scoringOtps`);
-      dbOtpRef.on("value", (snap) => {
-        mergeOtpMapFromSnapshot(snap.val() || {});
+      dbPinRef = db.ref(`users/${uid}/scoringPins`);
+      dbPinRef.on("value", (snap) => {
+        mergePinMapFromSnapshot(snap.val() || {});
       }, () => {});
     }
 
@@ -2442,25 +2427,17 @@
     }
 
     function renderLiveTablesDrawer() {
-      const targetKey = getOtpTargetChannelKey();
-      const rec = latestOtpRecordMap[targetKey];
-      const otpDisp = document.getElementById("panelActiveOtpDisplay");
-      const pillEl = document.getElementById("otpSessionStatusPill");
-      const targetTextEl = document.getElementById("otpTargetChannelText");
+      const targetKey = getPinTargetChannelKey();
+      const activePin = resolvePinForChannel(targetKey);
+      const pinDisp = document.getElementById("panelActivePinDisplay");
+      const pillEl = document.getElementById("pinStatusPill");
+      const targetTextEl = document.getElementById("pinTargetChannelText");
 
-      if (otpDisp) otpDisp.textContent = rec && rec.code ? rec.code : "------";
+      if (pinDisp) pinDisp.textContent = activePin;
       if (targetTextEl) targetTextEl.textContent = `Target Channel: ${targetKey}`;
       if (pillEl) {
-        if (!rec || !rec.code) {
-          pillEl.textContent = "No OTP";
-          pillEl.style.color = "#94a3b8";
-        } else if (rec.revoked) {
-          pillEl.textContent = "Revoked";
-          pillEl.style.color = "#f87171";
-        } else {
-          pillEl.textContent = "Active OTP";
-          pillEl.style.color = "#4ade80";
-        }
+        pillEl.textContent = "4-Digit PIN";
+        pillEl.style.color = "#4ade80";
       }
 
       const entries = Object.entries(liveChannelsMap || {});
@@ -2480,15 +2457,14 @@
             const p1f = (chData && chData.p1 && chData.p1.frames) ?? 0;
             const p2f = (chData && chData.p2 && chData.p2.frames) ?? 0;
             const isSel = selectedDrawerChannelKey === k;
-            const chOtp = latestOtpRecordMap[k];
-            const otpTag = chOtp && chOtp.code ? `OTP: ${chOtp.code}` : "No OTP";
+            const chPin = resolvePinForChannel(k);
             const encKey = encodeURIComponent(k);
 
             return `
               <div class="live-table-item ${isSel ? "selected" : ""}" data-ch-select="${encKey}" style="cursor:pointer;">
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
                   <strong style="font-size:12px; color:var(--accent);">${escapeHtml(k)}</strong>
-                  <span class="stage-pill" style="margin:0;">${escapeHtml(otpTag)}</span>
+                  <span class="stage-pill" style="margin:0;">PIN: ${escapeHtml(chPin)}</span>
                 </div>
                 <div style="display:flex; align-items:center; justify-content:space-between; font-size:12.5px; font-weight:800;">
                   <span>${escapeHtml(p1n)} (${p1f}F)</span>
@@ -2497,8 +2473,6 @@
                 </div>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;" data-stop-prop="1">
                   <button type="button" class="xs btn-success" data-ch-full="${encKey}">↗ Full Panel</button>
-                  <button type="button" class="xs btn-yellow" data-ch-otp="${encKey}">Gen OTP</button>
-                  <button type="button" class="xs btn-danger" data-ch-revoke="${encKey}">Revoke</button>
                   <button type="button" class="xs" style="background:#334155;" data-ch-del="${encKey}">🗑 Delete</button>
                 </div>
               </div>
@@ -2516,12 +2490,6 @@
               selectedDrawerChannelKey = decodeURIComponent(el.getAttribute("data-ch-full"));
               focusSelectedTableInMainPanel();
             });
-          });
-          listContainer.querySelectorAll("[data-ch-otp]").forEach((el) => {
-            el.addEventListener("click", () => generateOneTimeOtpForChannel(decodeURIComponent(el.getAttribute("data-ch-otp"))));
-          });
-          listContainer.querySelectorAll("[data-ch-revoke]").forEach((el) => {
-            el.addEventListener("click", () => revokeChannelScoringAccess(decodeURIComponent(el.getAttribute("data-ch-revoke"))));
           });
           listContainer.querySelectorAll("[data-ch-del]").forEach((el) => {
             el.addEventListener("click", () => deleteLiveChannelEntry(decodeURIComponent(el.getAttribute("data-ch-del"))));
@@ -3756,16 +3724,9 @@
       const mId = (state.activeMatchMeta && state.activeMatchMeta.bracketMatchId) || rawUrlMatch || "";
       const sl = (state.activeMatchMeta && state.activeMatchMeta.slot) || state.activeSlot || rawUrlSlot || "";
       const ch = cleanKey(currentChannelKey || "main_live");
-      const existingRec = latestOtpRecordMap[ch];
-      if (!existingRec || !existingRec.code || existingRec.revoked) {
-        generateOneTimeOtpForChannel(ch);
-      }
-      const otpCode = (latestOtpRecordMap[ch] && latestOtpRecordMap[ch].code) || "";
+      const pinCode = resolvePinForChannel(ch);
       const links = buildMatchLinks(mId, sl, ch);
-      const msg = otpCode
-        ? `Scoring Link & OTP copied!\nOTP: ${otpCode}\nLink: ${links.scoring}`
-        : links.scoring;
-      copyTextToClipboard(msg, "Scoring Link + OTP");
+      copyTextToClipboard(`Scoring Link (PIN: ${pinCode}):\n${links.scoring}`, "Scoring Link & PIN");
     }
 
     function setMsg(text, isError = false) {
@@ -3854,11 +3815,13 @@
       state.activeSection = "score";
       syncUI(true);
       bindChannelListeners(activeUserKey, currentChannelKey);
-      bindOtpWatcher(activeUserKey);
-      const localRecRaw = localStorage.getItem(`snooker_otp_${activeUserKey}_${currentChannelKey}`);
-      const initialRec = latestOtpRecordMap[currentChannelKey] || (localRecRaw ? JSON.parse(localRecRaw) : null);
-      const status = evaluateOtpRecordForRemote(initialRec);
-      setOtpGateVisible(!status.allowed, status.reason || "Enter the 6-digit OTP generated on Main Panel.");
+      bindPinWatcher(activeUserKey);
+      const expectedPin = resolvePinForChannel(currentChannelKey);
+      if (pinUnlockedForCurrentSession && unlockedPinValue === expectedPin) {
+        setPinGateVisible(false, "");
+      } else {
+        setPinGateVisible(true, "Enter the 4-digit PIN set in your Main Panel.");
+      }
     }
 
     async function enterStudio(email, uid) {
@@ -3868,7 +3831,7 @@
       }
       isRemoteScorerMode = false;
       document.body.classList.remove("remote-scorer-mode");
-      setOtpGateVisible(false, "");
+      setPinGateVisible(false, "");
       activeUserKey = cleanKey(rawUrlUid || uid || email || "guest_local");
       currentChannelKey = cleanKey(currentChannelKey || "main_live");
       selectedDrawerChannelKey = currentChannelKey;
@@ -3931,7 +3894,7 @@
       if (db && uid) {
         bindChannelListeners(uid, currentChannelKey);
         bindAllLiveChannelsWatcher(uid);
-        bindOtpWatcher(uid);
+        bindPinWatcher(uid);
         bindStudioStateWatcher(uid);
       }
     }
