@@ -402,7 +402,7 @@
       font-weight: 800;
     }
     .pot-break-highlight {
-      color: #facc15;
+      color: #f8fafc;
       font-weight: 900;
     }
     .pot-balls-row {
@@ -643,10 +643,7 @@
       </svg>`
     );
 
-    function calcMaxPointsForReds(redsCount) {
-      const r = Math.max(0, Math.min(15, Number(redsCount) || 0));
-      return (r * 8) + 27;
-    }
+    const INITIAL_FRAME_MAX = 147;
 
     const defaultState = {
       rev: 0,
@@ -839,16 +836,17 @@
         ...(Array.isArray(src.p2Pots) ? src.p2Pots : [])
       ];
 
-      let freeBallPointsTotal = 0;
+      let pottedPointsFromList = 0;
       for (const item of allPots) {
-        if (item && item.type === "pot" && isFreeBallPotItem(item)) {
-          freeBallPointsTotal += Math.max(0, Number(item.points ?? item.freeBallPoints) || 0);
+        if (item && item.type === "pot") {
+          pottedPointsFromList += Math.max(0, Number(item.points ?? item.freeBallPoints) || 0);
         }
       }
 
-      const redsLeftVal = (src.redsLeft != null && src.redsLeft !== "")
-        ? Math.max(0, Math.min(15, Number(src.redsLeft) || 0))
-        : Math.max(0, Math.min(15, Number(src.totalReds) || 15));
+      const p1Score = Math.max(0, Number(src.p1?.score) || 0);
+      const p2Score = Math.max(0, Number(src.p2?.score) || 0);
+      const totalScoredPts = Math.max(pottedPointsFromList, p1Score + p2Score);
+      const deductedPossible = Math.max(0, INITIAL_FRAME_MAX - totalScoredPts);
 
       const rawPossibleCandidates = [
         src.possibleBreakMax,
@@ -856,18 +854,20 @@
         src.boardMaxBreak,
         src.maxBreak
       ];
+      const foundExplicit = rawPossibleCandidates.find(
+        (v) => v !== undefined && v !== null && v !== "" && Number.isFinite(Number(v))
+      );
+
       let possibleVal;
-      const foundExplicit = rawPossibleCandidates.find((v) => v !== undefined && v !== null && v !== "" && Number.isFinite(Number(v)));
       if (foundExplicit !== undefined) {
-        possibleVal = Math.max(0, Number(foundExplicit));
+        const expNum = Math.max(0, Number(foundExplicit));
+        possibleVal = totalScoredPts > 0 && expNum === INITIAL_FRAME_MAX ? deductedPossible : expNum;
       } else {
-        possibleVal = calcMaxPointsForReds(redsLeftVal);
+        possibleVal = deductedPossible;
       }
 
       const rawRem = Number(src.remaining);
-      const remainingVal = Number.isFinite(rawRem) && rawRem >= 0
-        ? Math.max(0, rawRem + freeBallPointsTotal)
-        : possibleVal;
+      const remainingVal = Number.isFinite(rawRem) && rawRem >= 0 ? Math.max(0, rawRem) : possibleVal;
 
       return { possibleVal, breakVal, remainingVal };
     }
