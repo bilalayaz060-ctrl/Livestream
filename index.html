@@ -1480,9 +1480,9 @@
               <div class="sub-values-bar">
                 <div class="val-chips">
                   <span>Pictures: <strong id="dispPopupStateText" style="color:var(--text-muted);">Hidden</strong></span>
-                  <span>Ahead Remaining: <strong id="dispAhead">0</strong></span>
-                  <span>Behind Remaining: <strong id="dispBehind">0</strong></span>
-                  <span>Break Remaining: <strong id="dispBreakRemVal">0</strong></span>
+                  <span>Ahead: <strong id="dispAhead">Ahead 0 | Remaining 147</strong></span>
+                  <span>Behind: <strong id="dispBehind">Behind 0 | Remaining 147</strong></span>
+                  <span>Break: <strong id="dispBreakRemVal">Break 0 | Remaining 147</strong></span>
                   <span>Remaining: <strong id="dispRemaining">147</strong></span>
                   <span>Active Break: <strong id="dispActiveBreak">0</strong></span>
                   <span>Frame Time: <strong id="dispFrameTime" style="color:#38bdf8;">00:00:00</strong></span>
@@ -2806,6 +2806,8 @@
         redsLeft: 15,
         remaining: 147,
         possibleBreakMax: 147,
+        possibleBreak: 147,
+        boardMaxBreak: 147,
         subBarMode: "none",
         overlayRotation: 0,
         showPictures: false,
@@ -2998,6 +3000,10 @@
         };
       }
       state.broadcastCards.selectedMatchData = buildShowcaseMatchData(state.broadcastCards.selectedMatchId || "current");
+      const pMax = Number(state.possibleBreakMax) || calcMaxPointsForReds(state.totalReds || 15);
+      state.possibleBreakMax = pMax;
+      state.possibleBreak = pMax;
+      state.boardMaxBreak = pMax;
     }
 
     function toggleBroadcastCard(cardType) {
@@ -3125,6 +3131,8 @@
       state.redsLeft = matchReds;
       state.remaining = maxPts;
       state.possibleBreakMax = maxPts;
+      state.possibleBreak = maxPts;
+      state.boardMaxBreak = maxPts;
       commitState();
     }
 
@@ -3452,6 +3460,8 @@
       state.redsLeft = matchReds;
       state.remaining = maxPts;
       state.possibleBreakMax = maxPts;
+      state.possibleBreak = maxPts;
+      state.boardMaxBreak = maxPts;
       state.activePlayer = 1;
       state.shotTimerRunning = false;
       state.shotElapsedSec = 0;
@@ -3980,6 +3990,7 @@
       const isTourneyActive = tIn.active === false ? false : true;
       const totalR = Number(d.totalReds) || 15;
       const maxPts = calcMaxPointsForReds(totalR);
+      const pMax = Number(d.possibleBreakMax ?? d.possibleBreak ?? d.boardMaxBreak) || maxPts;
 
       const merged = {
         ...base,
@@ -4008,7 +4019,9 @@
         p2Pots: Array.isArray(d.p2Pots) ? d.p2Pots : [],
         activeMatchMeta: { ...base.activeMatchMeta, ...(d.activeMatchMeta || {}) },
         totalReds: totalR,
-        possibleBreakMax: Number(d.possibleBreakMax) || maxPts,
+        possibleBreakMax: pMax,
+        possibleBreak: pMax,
+        boardMaxBreak: pMax,
         overlayRotation: Number(d.overlayRotation ?? d.rotation) || 0,
         showPictures: bothVisible,
         showP1Photo: bothVisible,
@@ -4287,6 +4300,8 @@
       state.redsLeft = matchReds;
       state.remaining = maxPts;
       state.possibleBreakMax = maxPts;
+      state.possibleBreak = maxPts;
+      state.boardMaxBreak = maxPts;
       state.activePlayer = 1;
       state.shotTimerRunning = false;
       state.shotElapsedSec = 0;
@@ -4504,6 +4519,12 @@
         state.remaining = Math.max(0, state.remaining - points);
       }
 
+      // Keep possibleBreakMax / possibleBreak stuck at current possible value without subtracting on pots
+      const lockedPossible = Number(state.possibleBreakMax) || calcMaxPointsForReds(totalR);
+      state.possibleBreakMax = lockedPossible;
+      state.possibleBreak = lockedPossible;
+      state.boardMaxBreak = lockedPossible;
+
       const potEntry = {
         id: Date.now() + "_" + Math.random().toString(36).slice(2, 5),
         type: "pot",
@@ -4583,6 +4604,8 @@
       state.redsLeft = totalR;
       state.remaining = maxPts;
       state.possibleBreakMax = maxPts;
+      state.possibleBreak = maxPts;
+      state.boardMaxBreak = maxPts;
       state.activePlayer = winner === 1 ? 2 : 1;
       startFrameClockLoop();
       commitState();
@@ -4607,6 +4630,8 @@
       state.redsLeft = totalR;
       state.remaining = maxPts;
       state.possibleBreakMax = maxPts;
+      state.possibleBreak = maxPts;
+      state.boardMaxBreak = maxPts;
       startFrameClockLoop();
       commitState();
     }
@@ -5016,6 +5041,8 @@
       const totalR = Number(state.totalReds) || 15;
       const maxPts = calcMaxPointsForReds(totalR);
       if (!state.possibleBreakMax) state.possibleBreakMax = maxPts;
+      state.possibleBreak = state.possibleBreakMax;
+      state.boardMaxBreak = state.possibleBreakMax;
       document.getElementById("simpleRedsSelect").value = String(totalR);
       document.getElementById("schedRedsSelect").value = String(totalR);
       document.getElementById("btnResetFrameMax").textContent = `Reset Frame (${maxPts})`;
@@ -5073,9 +5100,9 @@
       const activeBalls = state.activePlayer === 1 ? rates.p1PotsCount : rates.p2PotsCount;
       const possibleBreakVal = Number(state.possibleBreakMax) || maxPts;
 
-      document.getElementById("dispAhead").textContent = `${scoreDiff} | Rem ${state.remaining}`;
-      document.getElementById("dispBehind").textContent = `${scoreDiff} | Rem ${state.remaining}`;
-      document.getElementById("dispBreakRemVal").textContent = `${activeBreak} | Rem ${state.remaining}`;
+      document.getElementById("dispAhead").textContent = `Ahead ${scoreDiff} | Remaining ${state.remaining}`;
+      document.getElementById("dispBehind").textContent = `Behind ${scoreDiff} | Remaining ${state.remaining}`;
+      document.getElementById("dispBreakRemVal").textContent = `Break ${activeBreak} | Remaining ${state.remaining}`;
       document.getElementById("dispRemaining").textContent = state.remaining;
       document.getElementById("dispActiveBreak").textContent = activeBreak;
       document.getElementById("dispFrameTime").textContent = formatHMS(state.frameElapsedSec || 0);
@@ -5083,22 +5110,40 @@
       document.getElementById("dispRedsLeft").textContent = state.redsLeft;
       document.getElementById("dispTotalReds").textContent = totalR;
 
-      document.getElementById("avatarShape").value = state.theme.avatarShape;
-      document.getElementById("barBgColor").value = state.theme.barBg;
-      document.getElementById("barTextColor").value = state.theme.barText;
-      document.getElementById("centerBoxColor").value = state.theme.centerBox;
-      document.getElementById("subBarColor").value = state.theme.subBar;
+      document.getElementById("avatarShape").value = state.theme.avatarShape || "square";
+      document.getElementById("barBgColor").value = state.theme.barBg || "#f5c518";
+      document.getElementById("barTextColor").value = state.theme.barText || "#111827";
+      document.getElementById("centerBoxColor").value = state.theme.centerBox || "#0d9488";
+      document.getElementById("subBarColor").value = state.theme.subBar || "#090d16";
     }
 
-    setInterval(renderNextMatchControlStatus, 500);
+    if (channel) {
+      channel.onmessage = (ev) => {
+        if (ev.data && ev.data.data) {
+          const msgCh = cleanKey(ev.data.channelKey || "main_live");
+          liveChannelsMap[msgCh] = ev.data.data;
+          if (msgCh === cleanKey(currentChannelKey || "main_live")) {
+            handleIncomingRemotePayload(ev.data.data);
+          } else {
+            renderLiveTablesDrawer();
+          }
+        }
+      };
+    }
+
+    setInterval(() => {
+      renderNextMatchControlStatus();
+    }, 500);
 
     if (rawScorerFlag) {
       enterRemoteScorerView();
     } else if (auth) {
       auth.onAuthStateChanged((user) => {
-        if (rawScorerFlag) enterRemoteScorerView();
-        else if (user) enterStudio(user.email, user.uid);
+        if (user) enterStudio(user.email, user.uid);
+        else handleLogout();
       });
+    } else {
+      enterStudio("Operator", "guest_local");
     }
   </script>
 </body>
