@@ -814,18 +814,39 @@
       else if (angle === 270) rotator.classList.add("rot-270");
     }
 
+    function normalizePotList(rawList) {
+      if (Array.isArray(rawList)) return rawList;
+      if (rawList && typeof rawList === "object") {
+        return Object.keys(rawList)
+          .sort((a, b) => Number(a) - Number(b))
+          .map((k) => rawList[k]);
+      }
+      return [];
+    }
+
+    function isNonPotAction(potItem) {
+      if (!potItem || typeof potItem !== "object") return true;
+      const t = String(potItem.type || "").toLowerCase();
+      if (t && t !== "pot" && t !== "ball" && t !== "potted") return true;
+      return false;
+    }
+
     function isFreeBallPotItem(potItem) {
       if (!potItem) return false;
-      if (potItem.isFreeBall === true || potItem.theme === "free-ball-pot") return true;
-      const lbl = String(potItem.label || "").toLowerCase();
-      return lbl.includes("free ball");
+      if (potItem.isFreeBall === true || potItem.freeBall === true || potItem.theme === "free-ball-pot") return true;
+      const lbl = String(potItem.label || potItem.name || potItem.ball || "").toLowerCase();
+      return lbl.includes("free ball") || lbl.includes("freeball");
     }
 
     function resolveBallNumber(potItem) {
       if (!potItem) return null;
-      const pts = Number(potItem.points ?? potItem.freeBallPoints) || 0;
+      const pts = Number(potItem.points ?? potItem.freeBallPoints ?? potItem.ballValue ?? potItem.value) || 0;
       if (pts >= 1 && pts <= 7) return pts;
-      const lbl = String(potItem.label || "").toLowerCase();
+
+      const ballNum = Number(potItem.ballNumber ?? potItem.ballId ?? potItem.ball) || 0;
+      if (ballNum >= 1 && ballNum <= 7) return ballNum;
+
+      const lbl = String(potItem.label || potItem.name || potItem.color || "").toLowerCase();
       if (lbl.includes("red")) return 1;
       if (lbl.includes("yellow")) return 2;
       if (lbl.includes("green")) return 3;
@@ -845,14 +866,13 @@
         0
       ));
 
-      const allPots = [
-        ...(Array.isArray(src.p1Pots) ? src.p1Pots : []),
-        ...(Array.isArray(src.p2Pots) ? src.p2Pots : [])
-      ];
+      const p1List = normalizePotList(src.p1Pots);
+      const p2List = normalizePotList(src.p2Pots);
+      const allPots = [...p1List, ...p2List];
 
       let pottedPointsFromList = 0;
       for (const item of allPots) {
-        if (item && item.type === "pot") {
+        if (!isNonPotAction(item)) {
           pottedPointsFromList += Math.max(0, Number(item.points ?? item.freeBallPoints) || 0);
         }
       }
@@ -888,17 +908,20 @@
 
     // 7 Snooker Balls (1..7) in fixed order with increasing count inside each ball
     function buildBallsBadgesOnlyHtml(potList) {
-      const rawPots = (Array.isArray(potList) ? potList : []).filter((x) => x && x.type === "pot");
+      const rawPots = normalizePotList(potList).filter((x) => !isNonPotAction(x));
       const countsByBall = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 };
       let freeBallCount = 0;
 
       for (const item of rawPots) {
         const num = resolveBallNumber(item);
         if (num === null) continue;
+        const explicitCount = Number(item.count ?? item.qty ?? item.times);
+        const addCount = Number.isFinite(explicitCount) && explicitCount > 0 ? Math.floor(explicitCount) : 1;
+
         if (isFreeBallPotItem(item)) {
-          freeBallCount += 1;
+          freeBallCount += addCount;
         } else {
-          countsByBall[num] += 1;
+          countsByBall[num] += addCount;
         }
       }
 
@@ -1046,7 +1069,7 @@
         const text = `<span class="sub-metric-line"><span class="pot-break-highlight">Break ${breakVal}</span><span class="sep">|</span><span>Remaining ${remainingVal}</span></span>`;
         if (activePlayer === 1) leftHtml = text;
         else rightHtml = text;
-      } else if (mode === "break_balls" || mode === "break_with_balls" || mode === "break" || mode === "current_break" || mode === "show_break" || mode === "break_only" || mode === "break_mode") {
+      } else if (mode === "break_balls" || mode === "break_with_balls" || mode === "break" || mode === "current_break" || mode === "show_break" || mode === "break_only" || mode === "break_mode" || breakFlagActive) {
         const html = buildBreakWithBallsHtml(activePots, breakVal);
         if (activePlayer === 1) leftHtml = html;
         else rightHtml = html;
@@ -1102,8 +1125,10 @@
         theme: { ...defaultState.theme, ...(d.theme || {}) }
       };
 
-      const p1Len = Array.isArray(d.p1Pots) ? d.p1Pots.length : 0;
-      const p2Len = Array.isArray(d.p2Pots) ? d.p2Pots.length : 0;
+      const p1Norm = normalizePotList(d.p1Pots);
+      const p2Norm = normalizePotList(d.p2Pots);
+      const p1Len = p1Norm.length;
+      const p2Len = p2Norm.length;
       const liveFrameSec = getCurrentRealtimeFrameSec(latestStateRef);
 
       const sig = JSON.stringify({
@@ -1113,6 +1138,8 @@
         p2: d.p2,
         p1Len,
         p2Len,
+        p1Pots: p1Norm,
+        p2Pots: p2Norm,
         bestOf: d.bestOf,
         activePlayer: d.activePlayer,
         totalReds: d.totalReds,
