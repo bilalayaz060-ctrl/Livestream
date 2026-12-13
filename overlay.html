@@ -383,7 +383,7 @@
       font-weight: 800;
     }
     .frame-time-val {
-      color: #facc15;
+      color: #f8fafc;
       font-weight: 900;
     }
 
@@ -402,7 +402,7 @@
       font-weight: 800;
     }
     .pot-break-highlight {
-      color: #facc15;
+      color: #f8fafc;
       font-weight: 900;
     }
     .pot-balls-row {
@@ -411,7 +411,7 @@
       gap: 4px;
     }
 
-    /* 3D Realistic Snooker Ball Badges */
+    /* 3D Shiny Snooker Ball Badges (No Border) */
     .snooker-ball-badge {
       position: relative;
       display: inline-flex;
@@ -420,70 +420,70 @@
       width: 18px;
       height: 18px;
       border-radius: 50%;
+      border: none;
+      outline: none;
       font-size: 9.5px;
       font-weight: 900;
       line-height: 1;
-      border: 1px solid rgba(255, 255, 255, 0.42);
       box-shadow:
-        inset 1.5px 1.5px 2.5px rgba(255, 255, 255, 0.48),
-        inset -2px -2.5px 4px rgba(0, 0, 0, 0.72),
-        0 2px 4px rgba(0, 0, 0, 0.65);
+        inset 2px 2px 3.2px rgba(255, 255, 255, 0.62),
+        inset -2.2px -2.8px 4.5px rgba(0, 0, 0, 0.78),
+        0 2.5px 5px rgba(0, 0, 0, 0.68);
       overflow: hidden;
       flex-shrink: 0;
-      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+      text-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.65);
     }
     .snooker-ball-badge::before {
       content: "";
       position: absolute;
       top: 1.5px;
       left: 3px;
-      width: 5.5px;
-      height: 3px;
+      width: 6.5px;
+      height: 3.6px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.62);
+      background: rgba(255, 255, 255, 0.76);
       transform: rotate(-28deg);
       pointer-events: none;
     }
 
     .ball-1 {
-      background: radial-gradient(circle at 30% 26%, #ff9494, #ef4444 45%, #b91c1c 82%, #5c0a0a 100%);
+      background: radial-gradient(circle at 28% 24%, #ffb4b4, #ef4444 44%, #b91c1c 80%, #4d0707 100%);
       color: #ffffff;
     }
     .ball-2 {
-      background: radial-gradient(circle at 30% 26%, #fef9c3, #facc15 48%, #ca8a04 84%, #713f12 100%);
+      background: radial-gradient(circle at 28% 24%, #fefce8, #facc15 46%, #ca8a04 82%, #68380b 100%);
       color: #090d16;
-      border-color: rgba(0, 0, 0, 0.42);
       text-shadow: none;
     }
     .ball-3 {
-      background: radial-gradient(circle at 30% 26%, #bbf7d0, #22c55e 46%, #15803d 84%, #052e16 100%);
+      background: radial-gradient(circle at 28% 24%, #dcfce7, #22c55e 45%, #15803d 82%, #042812 100%);
       color: #052e16;
       text-shadow: none;
     }
     .ball-4 {
-      background: radial-gradient(circle at 30% 26%, #f59e0b, #92400e 48%, #451a03 88%, #240c01 100%);
+      background: radial-gradient(circle at 28% 24%, #fcd34d, #92400e 46%, #451a03 86%, #1f0900 100%);
       color: #ffffff;
     }
     .ball-5 {
-      background: radial-gradient(circle at 30% 26%, #bfdbfe, #2563eb 46%, #1e3a8a 84%, #0f172a 100%);
+      background: radial-gradient(circle at 28% 24%, #dbeafe, #2563eb 45%, #1e3a8a 82%, #0a1226 100%);
       color: #ffffff;
     }
     .ball-6 {
-      background: radial-gradient(circle at 30% 26%, #fbcfe8, #ec4899 46%, #9d174d 84%, #500724 100%);
+      background: radial-gradient(circle at 28% 24%, #fce7f3, #ec4899 45%, #9d174d 82%, #43051e 100%);
       color: #ffffff;
     }
     .ball-7 {
-      background: radial-gradient(circle at 30% 26%, #64748b, #111827 48%, #030712 88%, #000000 100%);
+      background: radial-gradient(circle at 28% 24%, #94a3b8, #1e293b 45%, #090d16 84%, #000000 100%);
       color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.72);
     }
 
     .snooker-ball-badge.freeball-badge {
+      border: none;
+      outline: none;
       box-shadow:
-        0 0 0 1.5px #ffffff,
-        inset 1.5px 1.5px 2.5px rgba(255, 255, 255, 0.48),
-        inset -2px -2.5px 4px rgba(0, 0, 0, 0.72),
-        0 2px 5px rgba(0, 0, 0, 0.7);
+        inset 2px 2px 3.2px rgba(255, 255, 255, 0.68),
+        inset -2.2px -2.8px 4.5px rgba(0, 0, 0, 0.78),
+        0 2.5px 5px rgba(0, 0, 0, 0.72);
     }
 
     .sep { color: rgba(255, 255, 255, 0.45); font-weight: 600; }
@@ -849,7 +849,6 @@
       return null;
     }
 
-    // Free ball points do NOT reduce Possible Break or remaining table points.
     function getPossibleAndBreakValues(s, rawData) {
       const src = rawData || s || {};
       const activePlayer = Number(src.activePlayer) === 2 ? 2 : 1;
@@ -893,7 +892,6 @@
       return { possibleVal, breakVal, remainingVal };
     }
 
-    // Renders Break <n> alongside sequential/grouped potted 3D ball badges matching broadcast style
     function buildPottedBallsHtml(potList, possibleVal, breakVal) {
       const rawPots = (Array.isArray(potList) ? potList : []).filter((x) => x && x.type === "pot");
 

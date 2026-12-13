@@ -200,6 +200,27 @@
     .break-panel-val { font-size: 16.5px; color: #090a0d; font-weight: 900; display: block; line-height: 1.15; margin-top: 1px; }
     .full-break-line { width: 100%; height: 1.5px; background: rgba(255, 255, 255, 0.24); margin-top: 9px; }
 
+    .active-sit-strip {
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 24px;
+    }
+    .active-sit-pill {
+      display: inline-block;
+      background: #07080a;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.35px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      line-height: 1.2;
+    }
+
     .pts-rem-card {
       background: #07080a;
       border: 1px solid rgba(255, 255, 255, 0.16);
@@ -211,43 +232,6 @@
     .pts-rem-line { display: flex; align-items: center; justify-content: center; gap: 7.5px; flex-wrap: wrap; }
     .pts-rem-num { font-size: 12px; font-weight: 800; color: #ffffff; }
     .pipe { color: rgba(255, 255, 255, 0.28); font-weight: 500; }
-
-    .rem-situations-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
-    }
-    .rem-sit-box {
-      background: #12151d;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 6px;
-      padding: 5px 6px;
-      text-align: center;
-    }
-    .rem-sit-box.highlighted {
-      border-color: #f5c518;
-      background: #1c190b;
-    }
-    .rem-sit-title {
-      font-size: 9px;
-      font-weight: 700;
-      color: #9ca3af;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      display: block;
-    }
-    .rem-sit-box.highlighted .rem-sit-title { color: #fde047; }
-    .rem-sit-val {
-      font-size: 11px;
-      font-weight: 800;
-      color: #ffffff;
-      margin-top: 2px;
-      display: block;
-      line-height: 1.2;
-    }
 
     .flat-ball { border-radius: 50%; display: inline-block; flex-shrink: 0; }
     .flat-ball.sm { width: 15px; height: 15px; }
@@ -361,9 +345,10 @@
       gap: 4px;
       opacity: 0;
       overflow: visible;
-      transition: opacity 0.16s ease, border-color 0.16s ease;
+      transition: opacity 0.22s ease, border-color 0.22s ease;
     }
     .cue-slot-zone.active-cue { opacity: 1; border-color: rgba(255, 255, 255, 0.22); }
+    .cue-slot-zone.shot-fading { opacity: 0; }
     .cue-playing-label { font-size: 7px; font-weight: 700; color: #e5e7eb; letter-spacing: 0.6px; text-transform: uppercase; line-height: 1; }
     .cue-white-ball {
       width: 17px;
@@ -374,14 +359,14 @@
       margin-top: 1px;
       transform: translateY(0px) scale(1);
       opacity: 1;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease-out;
+      transition: transform 0.34s cubic-bezier(0.18, 0.89, 0.32, 1), opacity 0.34s ease-out;
     }
-    .cue-white-ball.potted-gone { transform: translateY(-9px) scale(0.05); opacity: 0; }
+    .cue-white-ball.potted-gone { transform: translateY(-44px) scale(0.92); opacity: 0; }
     .cue-action-area { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 2px; overflow: visible; }
 
     @keyframes cueUpDownStroke {
       0% { transform: translateY(0px); }
-      50% { transform: translateY(-18px); }
+      50% { transform: translateY(-16px); }
       100% { transform: translateY(0px); }
     }
     .hollow-cue-stick {
@@ -391,11 +376,11 @@
       flex-direction: column;
       align-items: center;
       transform: translateY(0px);
-      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
     }
-    .hollow-cue-stick.aiming-loop { animation: cueUpDownStroke 0.95s ease-in-out infinite; }
-    .hollow-cue-stick.hit-stroke { animation: none; transform: translateY(-23px) scaleY(1.04); }
-    .hollow-cue-stick.follow-through { animation: none; transform: translateY(-8px); }
+    .hollow-cue-stick.aiming-loop { animation: cueUpDownStroke 0.85s ease-in-out infinite; }
+    .hollow-cue-stick.hit-stroke { animation: none; transform: translateY(-24px) scaleY(1.05); }
+    .hollow-cue-stick.follow-through { animation: none; transform: translateY(-18px); opacity: 0.35; }
     .hollow-tip-cap {
       width: 8px;
       height: 9px;
@@ -649,6 +634,10 @@
         </div>
       </div>
 
+      <div class="active-sit-strip">
+        <span class="active-sit-pill" id="activePlayerSitPill">EVEN 0 / REM 107</span>
+      </div>
+
       <div class="full-break-line"></div>
     </div>
 
@@ -665,21 +654,6 @@
         <span class="flat-ball sm blue"></span>
         <span class="flat-ball sm pink"></span>
         <span class="flat-ball sm black"></span>
-      </div>
-
-      <div class="rem-situations-grid">
-        <div class="rem-sit-box" id="remBoxRemaining">
-          <span class="rem-sit-title">Remaining</span>
-          <span class="rem-sit-val" id="repSitRemainingVal">107 Pts (10R)</span>
-        </div>
-        <div class="rem-sit-box" id="remBoxAhead">
-          <span class="rem-sit-title">Ahead &amp; Rem</span>
-          <span class="rem-sit-val" id="repSitAheadVal">Even | 107</span>
-        </div>
-        <div class="rem-sit-box" id="remBoxBehind">
-          <span class="rem-sit-title">Behind &amp; Rem</span>
-          <span class="rem-sit-val" id="repSitBehindVal">Even | 107</span>
-        </div>
       </div>
     </div>
 
@@ -847,36 +821,24 @@
         .replace(/"/g, "&quot;");
     }
 
-    function renderRemainingSituations(s) {
+    function renderActivePlayerSituation(s, activePlayer) {
       const remPts = Math.max(0, Number(s.remaining) || 0);
-      const reds = Math.max(0, Number(s.redsLeft) || 0);
       const p1Score = Number(s.p1.score) || 0;
       const p2Score = Number(s.p2.score) || 0;
-      const p1Name = (s.p1.name || "P1").trim();
-      const p2Name = (s.p2.name || "P2").trim();
-      const diff = Math.abs(p1Score - p2Score);
-      const mode = s.subBarMode || "none";
 
-      const remBox = document.getElementById("remBoxRemaining");
-      const aheadBox = document.getElementById("remBoxAhead");
-      const behindBox = document.getElementById("remBoxBehind");
-
-      document.getElementById("repSitRemainingVal").textContent = `${remPts} Pts (${reds}R)`;
-
-      if (p1Score > p2Score) {
-        document.getElementById("repSitAheadVal").textContent = `${p1Name} +${diff} | Rem ${remPts}`;
-        document.getElementById("repSitBehindVal").textContent = `${p2Name} -${diff} | Rem ${remPts}`;
-      } else if (p2Score > p1Score) {
-        document.getElementById("repSitAheadVal").textContent = `${p2Name} +${diff} | Rem ${remPts}`;
-        document.getElementById("repSitBehindVal").textContent = `${p1Name} -${diff} | Rem ${remPts}`;
-      } else {
-        document.getElementById("repSitAheadVal").textContent = `Level (0) | Rem ${remPts}`;
-        document.getElementById("repSitBehindVal").textContent = `Level (0) | Rem ${remPts}`;
+      const pill = document.getElementById("activePlayerSitPill");
+      if (pill) {
+        const activeScore = activePlayer === 2 ? p2Score : p1Score;
+        const oppScore = activePlayer === 2 ? p1Score : p2Score;
+        const activeDiff = Math.abs(activeScore - oppScore);
+        if (activeScore > oppScore) {
+          pill.textContent = `HEAD ${activeDiff} / REM ${remPts}`;
+        } else if (activeScore < oppScore) {
+          pill.textContent = `BEHIND ${activeDiff} / REM ${remPts}`;
+        } else {
+          pill.textContent = `EVEN 0 / REM ${remPts}`;
+        }
       }
-
-      if (remBox) remBox.classList.toggle("highlighted", mode === "break_rem" || mode === "none");
-      if (aheadBox) aheadBox.classList.toggle("highlighted", mode === "ahead_rem");
-      if (behindBox) behindBox.classList.toggle("highlighted", mode === "behind_rem");
     }
 
     function renderBroadcastShowcases(s, rawData) {
@@ -1118,10 +1080,12 @@
     function applyCueVisualState(playerNum, restartAnimation) {
       const stick = document.getElementById(`cueStickP${playerNum}`);
       const ball = document.getElementById(`targetBallP${playerNum}`);
+      const zone = document.getElementById(`cueZoneP${playerNum}`);
       if (!stick) return;
       const mode = cueStateByPlayer[playerNum] || "idle";
 
       if (mode === "aiming_loop") {
+        if (zone) zone.classList.remove("shot-fading");
         if (restartAnimation) {
           stick.classList.remove("aiming-loop", "hit-stroke", "follow-through");
           void stick.offsetWidth;
@@ -1132,7 +1096,9 @@
         stick.classList.remove("aiming-loop", "hit-stroke");
         stick.classList.add("follow-through");
         if (ball) ball.classList.add("potted-gone");
+        if (zone) zone.classList.add("shot-fading");
       } else {
+        if (zone) zone.classList.remove("shot-fading");
         stick.classList.remove("aiming-loop", "hit-stroke", "follow-through");
         if (ball) ball.classList.remove("potted-gone");
       }
@@ -1147,9 +1113,11 @@
     function hitBallAndStop(playerNum) {
       const stick = document.getElementById(`cueStickP${playerNum}`);
       const ball = document.getElementById(`targetBallP${playerNum}`);
+      const zone = document.getElementById(`cueZoneP${playerNum}`);
       if (cueHitTimer) { clearTimeout(cueHitTimer); cueHitTimer = null; }
       cueStateByPlayer[playerNum] = "hit_stopped";
 
+      if (zone) zone.classList.remove("shot-fading");
       if (stick) {
         stick.classList.remove("aiming-loop", "hit-stroke", "follow-through");
         void stick.offsetWidth;
@@ -1161,7 +1129,12 @@
           stick.classList.remove("hit-stroke");
           stick.classList.add("follow-through");
         }
-      }, 150);
+        setTimeout(() => {
+          if (zone && cueStateByPlayer[playerNum] === "hit_stopped") {
+            zone.classList.add("shot-fading");
+          }
+        }, 160);
+      }, 90);
     }
 
     function resetAllCueAndBallVisuals() {
@@ -1287,7 +1260,7 @@
       document.getElementById("repBreakVal").textContent = activePlayer === 1 ? p1Break : p2Break;
       document.getElementById("repRemaining").textContent = Number(s.remaining) || 0;
       document.getElementById("repRedsLeft").textContent = Number(s.redsLeft) || 0;
-      renderRemainingSituations(s);
+      renderActivePlayerSituation(s, activePlayer);
 
       const p1Playing = activePlayer === 1;
       const p2Playing = activePlayer === 2;
