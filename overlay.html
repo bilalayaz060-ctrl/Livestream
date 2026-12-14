@@ -685,11 +685,17 @@
       },
       p1Pots: [],
       p2Pots: [],
+      p1BreakNum: 1,
+      p2BreakNum: 1,
+      activeBreakNumber: 1,
+      p1BreakBallCounts: {},
+      p2BreakBallCounts: {},
+      breakBallsSummary: {},
       showPictures: false,
       showP1Photo: false,
       showP2Photo: false,
-      p1: { name: "Player 1", score: 0, frames: 0, currentBreak: 0, bestBreak: 0, photo: DEFAULT_AVATAR, flag: DEFAULT_FLAG },
-      p2: { name: "Player 2", score: 0, frames: 0, currentBreak: 0, bestBreak: 0, photo: DEFAULT_AVATAR, flag: DEFAULT_FLAG },
+      p1: { name: "Player 1", score: 0, frames: 0, currentBreak: 0, bestBreak: 0, breakBalls: [], photo: DEFAULT_AVATAR, flag: DEFAULT_FLAG },
+      p2: { name: "Player 2", score: 0, frames: 0, currentBreak: 0, bestBreak: 0, breakBalls: [], photo: DEFAULT_AVATAR, flag: DEFAULT_FLAG },
       playerStats: {},
       theme: { avatarShape: "square", barBg: "#f5c518", barText: "#111827", centerBox: "#0d9488", subBar: "#090d16" }
     };
@@ -841,7 +847,7 @@
       const ballNum = Number(potItem.ballNumber ?? potItem.ballId ?? potItem.ball) || 0;
       if (ballNum >= 1 && ballNum <= 7) return ballNum;
 
-      const lbl = String(potItem.label || potItem.name || potItem.color || "").toLowerCase();
+      const lbl = String(potItem.label || potItem.name || potItem.color || potItem.colorKey || "").toLowerCase();
       if (lbl.includes("red")) return 1;
       if (lbl.includes("yellow")) return 2;
       if (lbl.includes("green")) return 3;
@@ -872,18 +878,35 @@
       return { possibleVal, breakVal, remainingVal };
     }
 
-    // Current break pots: resets on miss/turn marker or when currentBreak drops to 0, then counts fresh balls from 1..
-    function getCurrentBreakPots(potList, breakVal) {
+    /**
+     * Extracts balls potted in the player's current active break visit (counted 1..N per break),
+     * preserving earlier break history in `potList` while starting fresh counts on each new break.
+     */
+    function getCurrentBreakPots(potList, breakVal, playerBreakNum = null, playerBreakBalls = null) {
       const curBreak = Number(breakVal) || 0;
       if (curBreak <= 0) return [];
-      const list = normalizePotList(potList);
-      let startIdx = 0;
 
+      const list = normalizePotList(potList);
+      const targetBrkNo = Number(playerBreakNum) || 0;
+
+      if (targetBrkNo > 0) {
+        const byBreakNo = list.filter(
+          (item) => item && !isNonPotAction(item) && Number(item.breakNum ?? item.breakNumber) === targetBrkNo
+        );
+        if (byBreakNo.length > 0) return byBreakNo;
+      }
+
+      if (Array.isArray(playerBreakBalls) && playerBreakBalls.length > 0) {
+        const directBalls = playerBreakBalls.filter((x) => !isNonPotAction(x));
+        if (directBalls.length > 0) return directBalls;
+      }
+
+      let startIdx = 0;
       for (let i = 0; i < list.length; i++) {
         const item = list[i];
         if (!item || typeof item !== "object") continue;
         const t = String(item.type || "").toLowerCase();
-        if (t === "miss" || t === "foul" || t === "turn" || t === "switch" || t === "break_end" || t === "end_break") {
+        if (t === "miss" || t === "foul" || t === "turn" || t === "switch" || t === "break" || t === "break_end" || t === "end_break") {
           startIdx = i + 1;
         }
       }
@@ -904,9 +927,9 @@
       return activeSlice.slice(cutIdx);
     }
 
-    function buildBallsBadgesOnlyHtml(potList, breakVal = null) {
+    function buildBallsBadgesOnlyHtml(potList, breakVal = null, playerBreakNum = null, playerBreakBalls = null) {
       const rawPots = breakVal !== null
-        ? getCurrentBreakPots(potList, breakVal)
+        ? getCurrentBreakPots(potList, breakVal, playerBreakNum, playerBreakBalls)
         : normalizePotList(potList).filter((x) => !isNonPotAction(x));
 
       const countsByBall = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 };
@@ -942,8 +965,8 @@
       return badges.join("");
     }
 
-    function buildBreakWithBallsHtml(potList, breakVal) {
-      const badges = buildBallsBadgesOnlyHtml(potList, breakVal);
+    function buildBreakWithBallsHtml(potList, breakVal, playerBreakNum = null, playerBreakBalls = null) {
+      const badges = buildBallsBadgesOnlyHtml(potList, breakVal, playerBreakNum, playerBreakBalls);
       return `
         <span class="pot-balls-wrap">
           <span class="pot-balls-meta">
@@ -954,8 +977,8 @@
       `;
     }
 
-    function buildBreakRemainingBallsHtml(potList, breakVal, remainingVal) {
-      const badges = buildBallsBadgesOnlyHtml(potList, breakVal);
+    function buildBreakRemainingBallsHtml(potList, breakVal, remainingVal, playerBreakNum = null, playerBreakBalls = null) {
+      const badges = buildBallsBadgesOnlyHtml(potList, breakVal, playerBreakNum, playerBreakBalls);
       return `
         <span class="pot-balls-wrap">
           <span class="pot-balls-meta">
@@ -968,8 +991,8 @@
       `;
     }
 
-    function buildPottedBallsHtml(potList, possibleVal, breakVal) {
-      const allBadges = buildBallsBadgesOnlyHtml(potList, breakVal);
+    function buildPottedBallsHtml(potList, possibleVal, breakVal, playerBreakNum = null, playerBreakBalls = null) {
+      const allBadges = buildBallsBadgesOnlyHtml(potList, breakVal, playerBreakNum, playerBreakBalls);
 
       return `
         <span class="pot-balls-wrap">
@@ -1066,6 +1089,10 @@
       const liveFrameSec = getCurrentRealtimeFrameSec(src);
       const { possibleVal, breakVal, remainingVal } = getPossibleAndBreakValues({ ...s, activeBreak }, src);
       const activePots = activePlayer === 1 ? src.p1Pots : src.p2Pots;
+      const playerBreakNum = activePlayer === 1
+        ? (Number(src.p1BreakNum ?? src.p1BreakCount ?? src.activeBreakNumber) || 1)
+        : (Number(src.p2BreakNum ?? src.p2BreakCount ?? src.activeBreakNumber) || 1);
+      const playerBreakBalls = activePlayer === 1 ? src.p1?.breakBalls : src.p2?.breakBalls;
 
       let leftHtml = "";
       let centerHtml = "";
@@ -1084,15 +1111,15 @@
         else if (activePlayer === 1) leftHtml = text;
         else rightHtml = text;
       } else if (mode === "break_rem" || mode === "break_remaining") {
-        const html = buildBreakRemainingBallsHtml(activePots, breakVal, remainingVal);
+        const html = buildBreakRemainingBallsHtml(activePots, breakVal, remainingVal, playerBreakNum, playerBreakBalls);
         if (activePlayer === 1) leftHtml = html;
         else rightHtml = html;
       } else if (mode === "break_balls" || mode === "break_with_balls" || mode === "break" || mode === "current_break" || mode === "show_break" || mode === "break_only" || mode === "break_mode" || breakFlagActive) {
-        const html = buildBreakWithBallsHtml(activePots, breakVal);
+        const html = buildBreakWithBallsHtml(activePots, breakVal, playerBreakNum, playerBreakBalls);
         if (activePlayer === 1) leftHtml = html;
         else rightHtml = html;
       } else if (mode === "possible_break" || mode === "possiblebreak" || mode === "pot_success") {
-        const html = buildPottedBallsHtml(activePots, possibleVal, breakVal);
+        const html = buildPottedBallsHtml(activePots, possibleVal, breakVal, playerBreakNum, playerBreakBalls);
         if (activePlayer === 1) leftHtml = html;
         else rightHtml = html;
       } else if (mode === "frame_time") {
@@ -1158,6 +1185,12 @@
         p2Len,
         p1Pots: p1Norm,
         p2Pots: p2Norm,
+        p1BreakNum: d.p1BreakNum ?? d.p1BreakCount,
+        p2BreakNum: d.p2BreakNum ?? d.p2BreakCount,
+        activeBreakNumber: d.activeBreakNumber,
+        p1BreakBallCounts: d.p1BreakBallCounts,
+        p2BreakBallCounts: d.p2BreakBallCounts,
+        breakBallsSummary: d.breakBallsSummary,
         bestOf: d.bestOf,
         activePlayer: d.activePlayer,
         totalReds: d.totalReds,
