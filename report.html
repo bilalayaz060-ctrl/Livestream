@@ -255,46 +255,41 @@
       line-height: 1.2;
     }
 
+    /* Plain 3D balls without numbers */
     .snooker-ball-badge {
       position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 17px;
-      height: 17px;
+      display: inline-block;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
       border: none;
       outline: none;
-      font-size: 9px;
-      font-weight: 900;
-      line-height: 1;
       box-shadow:
-        inset 2px 2px 3px rgba(255, 255, 255, 0.62),
-        inset -2px -2.5px 4px rgba(0, 0, 0, 0.78),
-        0 2px 4px rgba(0, 0, 0, 0.68);
+        inset 2px 2px 2.8px rgba(255, 255, 255, 0.65),
+        inset -2px -2.5px 3.8px rgba(0, 0, 0, 0.75),
+        0 2px 4px rgba(0, 0, 0, 0.65);
       overflow: hidden;
       flex-shrink: 0;
-      text-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.65);
     }
     .snooker-ball-badge::before {
       content: "";
       position: absolute;
-      top: 1.5px;
-      left: 2.5px;
-      width: 6px;
-      height: 3.2px;
+      top: 1.2px;
+      left: 2.2px;
+      width: 5px;
+      height: 2.8px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.76);
+      background: rgba(255, 255, 255, 0.78);
       transform: rotate(-28deg);
       pointer-events: none;
     }
-    .ball-1 { background: radial-gradient(circle at 28% 24%, #ffb4b4, #ef4444 44%, #b91c1c 80%, #4d0707 100%); color: #ffffff; }
-    .ball-2 { background: radial-gradient(circle at 28% 24%, #fefce8, #facc15 46%, #ca8a04 82%, #68380b 100%); color: #090d16; text-shadow: none; }
-    .ball-3 { background: radial-gradient(circle at 28% 24%, #dcfce7, #22c55e 45%, #15803d 82%, #042812 100%); color: #052e16; text-shadow: none; }
-    .ball-4 { background: radial-gradient(circle at 28% 24%, #fcd34d, #92400e 46%, #451a03 86%, #1f0900 100%); color: #ffffff; }
-    .ball-5 { background: radial-gradient(circle at 28% 24%, #dbeafe, #2563eb 45%, #1e3a8a 82%, #0a1226 100%); color: #ffffff; }
-    .ball-6 { background: radial-gradient(circle at 28% 24%, #fce7f3, #ec4899 45%, #9d174d 82%, #43051e 100%); color: #ffffff; }
-    .ball-7 { background: radial-gradient(circle at 28% 24%, #94a3b8, #1e293b 45%, #090d16 84%, #000000 100%); color: #ffffff; }
+    .ball-1 { background: radial-gradient(circle at 30% 26%, #ff9e9e, #ef4444 46%, #b91c1c 82%, #5c0909 100%); }
+    .ball-2 { background: radial-gradient(circle at 30% 26%, #fef9c3, #facc15 48%, #eab308 82%, #854d0e 100%); }
+    .ball-3 { background: radial-gradient(circle at 30% 26%, #bbf7d0, #22c55e 46%, #15803d 82%, #064e24 100%); }
+    .ball-4 { background: radial-gradient(circle at 30% 26%, #fde68a, #b45309 48%, #78350f 84%, #3b1402 100%); }
+    .ball-5 { background: radial-gradient(circle at 30% 26%, #bfdbfe, #3b82f6 46%, #1d4ed8 82%, #0f296e 100%); }
+    .ball-6 { background: radial-gradient(circle at 30% 26%, #fbcfe8, #f472b6 46%, #db2777 82%, #70123d 100%); }
+    .ball-7 { background: radial-gradient(circle at 30% 26%, #64748b, #1e293b 48%, #090d16 84%, #000000 100%); }
     .rep-balls-row { display: inline-flex; align-items: center; gap: 3.5px; }
 
     .pts-rem-card {
@@ -309,16 +304,39 @@
     .pts-rem-num { font-size: 12px; font-weight: 800; color: #ffffff; }
     .pipe { color: rgba(255, 255, 255, 0.28); font-weight: 500; }
 
-    .flat-ball { border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    /* 3D balls with crisp bright yellow (no oily/muddy tint) */
+    .flat-ball {
+      position: relative;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow:
+        inset 2px 2px 3px rgba(255, 255, 255, 0.65),
+        inset -2px -2.5px 3.8px rgba(0, 0, 0, 0.72),
+        0 2px 4px rgba(0, 0, 0, 0.65);
+    }
+    .flat-ball::before {
+      content: "";
+      position: absolute;
+      top: 1.5px;
+      left: 2.5px;
+      width: 5.5px;
+      height: 3px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.78);
+      transform: rotate(-28deg);
+      pointer-events: none;
+    }
     .flat-ball.sm { width: 15px; height: 15px; }
-    .flat-ball.red { background: #e11d48; }
-    .flat-ball.yellow { background: #eab308; }
-    .flat-ball.green { background: #16a34a; }
-    .flat-ball.brown { background: #92400e; }
-    .flat-ball.blue { background: #2563eb; }
-    .flat-ball.pink { background: #ec4899; }
-    .flat-ball.black { background: #07080a; border: 1px solid #6b7280; }
-    .flat-ball.white { background: #f8fafc; }
+    .flat-ball.red { background: radial-gradient(circle at 30% 26%, #ff9e9e, #ef4444 46%, #b91c1c 82%, #5c0909 100%); }
+    .flat-ball.yellow { background: radial-gradient(circle at 30% 26%, #fef9c3, #facc15 48%, #eab308 82%, #854d0e 100%); }
+    .flat-ball.green { background: radial-gradient(circle at 30% 26%, #bbf7d0, #22c55e 46%, #15803d 82%, #064e24 100%); }
+    .flat-ball.brown { background: radial-gradient(circle at 30% 26%, #fde68a, #b45309 48%, #78350f 84%, #3b1402 100%); }
+    .flat-ball.blue { background: radial-gradient(circle at 30% 26%, #bfdbfe, #3b82f6 46%, #1d4ed8 82%, #0f296e 100%); }
+    .flat-ball.pink { background: radial-gradient(circle at 30% 26%, #fbcfe8, #f472b6 46%, #db2777 82%, #70123d 100%); }
+    .flat-ball.black { background: radial-gradient(circle at 30% 26%, #64748b, #1e293b 48%, #090d16 84%, #000000 100%); }
+    .flat-ball.white { background: radial-gradient(circle at 30% 26%, #ffffff, #f1f5f9 55%, #cbd5e1 88%, #94a3b8 100%); }
     .b-red-cnt { font-size: 12.5px; font-weight: 800; color: #ffffff; margin-left: -2px; }
 
     .players-sections-wrap { margin-top: 11px; position: relative; display: flex; flex-direction: column; gap: 9px; overflow: visible; }
@@ -371,7 +389,7 @@
     }
     .pot-item-card.red-pot { background: #dc142c; }
     .pot-item-card.pink-pot { background: #db2777; }
-    .pot-item-card.yellow-pot { background: #ca8a04; }
+    .pot-item-card.yellow-pot { background: #eab308; }
     .pot-item-card.green-pot { background: #15803d; }
     .pot-item-card.brown-pot { background: #78350f; }
     .pot-item-card.blue-pot { background: #1d4ed8; }
@@ -379,6 +397,9 @@
     .pot-item-card.break-pot { background: #dc142c; border-color: rgba(255, 255, 255, 0.35); }
     .pot-item-card.miss-pot { background: #07080a; }
     .pot-top-lbl { font-size: 9px; font-weight: 800; letter-spacing: 0.45px; color: #ffffff; text-transform: uppercase; }
+    .pot-item-card.yellow-pot .pot-top-lbl,
+    .pot-item-card.yellow-pot .pot-meta-top,
+    .pot-item-card.yellow-pot .pot-meta-nums { color: #111827; }
 
     .double-ring {
       width: 40px;
@@ -821,7 +842,6 @@
       </svg>`
     );
 
-    const INITIAL_FRAME_MAX = 147;
     const SEVEN_BALL_ORDER = [1, 2, 3, 4, 5, 6, 7];
     const BALL_NAMES = {
       1: "Red",
@@ -868,9 +888,6 @@
       p1BreakNum: 1,
       p2BreakNum: 1,
       activeBreakNumber: 1,
-      p1BreakBallCounts: {},
-      p2BreakBallCounts: {},
-      breakBallsSummary: {},
       p1: { name: "Player 1", score: 0, frames: 0, currentBreak: 0, bestBreak: 0, breakBalls: [], photo: DEFAULT_AVATAR },
       p2: { name: "Player 2", score: 0, frames: 0, currentBreak: 0, bestBreak: 0, breakBalls: [], photo: DEFAULT_AVATAR },
       playerStats: {}
@@ -923,9 +940,22 @@
         .replace(/"/g, "&quot;");
     }
 
-    function computeRemainingPoints(p1Score, p2Score) {
-      const totalScored = Math.max(0, Number(p1Score) || 0) + Math.max(0, Number(p2Score) || 0);
-      return Math.max(0, INITIAL_FRAME_MAX - totalScored);
+    /**
+     * Calculates remaining points from redsLeft (each red + accompanying color = 8 pts, plus 27 pts for colors 2..7).
+     */
+    function computeRemainingPoints(src) {
+      const hasRedsLeft = src && src.redsLeft !== undefined && src.redsLeft !== null && src.redsLeft !== "";
+      if (hasRedsLeft) {
+        const reds = Math.max(0, Number(src.redsLeft) || 0);
+        const byReds = reds > 0 ? (reds * 8) + 27 : 27;
+        const explicitRem = Number(src.remaining);
+        if (reds === 0 && Number.isFinite(explicitRem) && explicitRem >= 0 && explicitRem <= 27) {
+          return explicitRem;
+        }
+        return byReds;
+      }
+      const explicitRem = Number(src && src.remaining);
+      return Number.isFinite(explicitRem) && explicitRem >= 0 ? explicitRem : 147;
     }
 
     function normalizePotList(rawList) {
@@ -971,10 +1001,6 @@
       return null;
     }
 
-    /**
-     * Extracts balls potted in the player's current active break visit (counted 1..N per break),
-     * preserving earlier break history while starting fresh counts on each new break.
-     */
     function getCurrentBreakPots(potList, breakVal, playerBreakNum = null, playerBreakBalls = null) {
       const curBreak = Number(breakVal) || 0;
       if (curBreak <= 0) return [];
@@ -1020,6 +1046,7 @@
       return activeSlice.slice(cutIdx);
     }
 
+    // Plain 3D balls without numbers inside
     function buildBreakBallBadgesHtml(potList, breakVal, playerBreakNum = null, playerBreakBalls = null) {
       const rawPots = getCurrentBreakPots(potList, breakVal, playerBreakNum, playerBreakBalls);
       const countsByBall = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 };
@@ -1034,16 +1061,17 @@
         else countsByBall[num] += addCount;
       }
 
-      const badges = SEVEN_BALL_ORDER
-        .filter((num) => countsByBall[num] > 0)
-        .map((num) => {
-          const count = countsByBall[num];
-          const bName = BALL_NAMES[num] || `Ball ${num}`;
-          return `<span class="snooker-ball-badge ball-${num}" title="${bName} (x${count})">${count}</span>`;
-        });
+      const badges = [];
+      for (const num of SEVEN_BALL_ORDER) {
+        const count = countsByBall[num];
+        const bName = BALL_NAMES[num] || `Ball ${num}`;
+        for (let i = 0; i < count; i++) {
+          badges.push(`<span class="snooker-ball-badge ball-${num}" title="${bName}"></span>`);
+        }
+      }
 
-      if (freeBallCount > 0) {
-        badges.push(`<span class="snooker-ball-badge ball-1" title="Free Ball (x${freeBallCount})">F${freeBallCount > 1 ? freeBallCount : ""}</span>`);
+      for (let f = 0; f < freeBallCount; f++) {
+        badges.push(`<span class="snooker-ball-badge ball-1" title="Free Ball"></span>`);
       }
 
       return badges.length ? `<span class="rep-balls-row">${badges.join("")}</span>` : "";
@@ -1492,7 +1520,7 @@
       const resetSeq = Number(s.resetSeq) || 0;
       const seq = Number(s.shotActionSeq) || 0;
       const activePlayer = (s.activePlayer === 1 || s.activePlayer === 2) ? s.activePlayer : 1;
-      const remPts = computeRemainingPoints(p1Score, p2Score);
+      const remPts = computeRemainingPoints(d);
 
       if (!hasInitializedBaseline) {
         hasInitializedBaseline = true;

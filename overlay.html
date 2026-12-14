@@ -411,54 +411,42 @@
       gap: 4px;
     }
 
+    /* Plain 3D balls without numbers */
     .snooker-ball-badge {
       position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 18px;
-      height: 18px;
+      display: inline-block;
+      width: 15px;
+      height: 15px;
       border-radius: 50%;
       border: none;
       outline: none;
-      font-size: 9.5px;
-      font-weight: 900;
-      line-height: 1;
       box-shadow:
-        inset 2px 2px 3.2px rgba(255, 255, 255, 0.62),
-        inset -2.2px -2.8px 4.5px rgba(0, 0, 0, 0.78),
-        0 2.5px 5px rgba(0, 0, 0, 0.68);
+        inset 2px 2px 3.2px rgba(255, 255, 255, 0.65),
+        inset -2.2px -2.8px 4.2px rgba(0, 0, 0, 0.75),
+        0 2px 4px rgba(0, 0, 0, 0.65);
       overflow: hidden;
       flex-shrink: 0;
-      text-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.65);
     }
     .snooker-ball-badge::before {
       content: "";
       position: absolute;
       top: 1.5px;
-      left: 3px;
-      width: 6.5px;
-      height: 3.6px;
+      left: 2.5px;
+      width: 5.5px;
+      height: 3px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.76);
+      background: rgba(255, 255, 255, 0.78);
       transform: rotate(-28deg);
       pointer-events: none;
     }
 
-    .ball-1 { background: radial-gradient(circle at 28% 24%, #ffb4b4, #ef4444 44%, #b91c1c 80%, #4d0707 100%); color: #ffffff; }
-    .ball-2 { background: radial-gradient(circle at 28% 24%, #fefce8, #facc15 46%, #ca8a04 82%, #68380b 100%); color: #090d16; text-shadow: none; }
-    .ball-3 { background: radial-gradient(circle at 28% 24%, #dcfce7, #22c55e 45%, #15803d 82%, #042812 100%); color: #052e16; text-shadow: none; }
-    .ball-4 { background: radial-gradient(circle at 28% 24%, #fcd34d, #92400e 46%, #451a03 86%, #1f0900 100%); color: #ffffff; }
-    .ball-5 { background: radial-gradient(circle at 28% 24%, #dbeafe, #2563eb 45%, #1e3a8a 82%, #0a1226 100%); color: #ffffff; }
-    .ball-6 { background: radial-gradient(circle at 28% 24%, #fce7f3, #ec4899 45%, #9d174d 82%, #43051e 100%); color: #ffffff; }
-    .ball-7 { background: radial-gradient(circle at 28% 24%, #94a3b8, #1e293b 45%, #090d16 84%, #000000 100%); color: #ffffff; }
-
-    .snooker-ball-badge.freeball-badge {
-      box-shadow:
-        inset 2px 2px 3.2px rgba(255, 255, 255, 0.68),
-        inset -2.2px -2.8px 4.5px rgba(0, 0, 0, 0.78),
-        0 2.5px 5px rgba(0, 0, 0, 0.72);
-    }
+    .ball-1 { background: radial-gradient(circle at 30% 26%, #ff9e9e, #ef4444 46%, #b91c1c 82%, #5c0909 100%); }
+    .ball-2 { background: radial-gradient(circle at 30% 26%, #fef9c3, #facc15 48%, #eab308 82%, #854d0e 100%); }
+    .ball-3 { background: radial-gradient(circle at 30% 26%, #bbf7d0, #22c55e 46%, #15803d 82%, #064e24 100%); }
+    .ball-4 { background: radial-gradient(circle at 30% 26%, #fde68a, #b45309 48%, #78350f 84%, #3b1402 100%); }
+    .ball-5 { background: radial-gradient(circle at 30% 26%, #bfdbfe, #3b82f6 46%, #1d4ed8 82%, #0f296e 100%); }
+    .ball-6 { background: radial-gradient(circle at 30% 26%, #fbcfe8, #f472b6 46%, #db2777 82%, #70123d 100%); }
+    .ball-7 { background: radial-gradient(circle at 30% 26%, #64748b, #1e293b 48%, #090d16 84%, #000000 100%); }
 
     .sep { color: rgba(255, 255, 255, 0.45); font-weight: 600; }
 
@@ -476,7 +464,7 @@
       .sub-slot-right { padding-left: 4px; padding-right: 36px; }
       .sub-bar { font-size: 10px; min-height: 22px; }
       .sub-metric-line, .frame-time-box, .pot-balls-meta { font-size: 9.5px; gap: 3px; }
-      .snooker-ball-badge { width: 15px; height: 15px; font-size: 8.5px; }
+      .snooker-ball-badge { width: 13px; height: 13px; }
       .name-picture-popup { width: 74px; height: 82px; }
       .overlay-timer-pill { font-size: 11.5px; padding: 5px 10px; gap: 7px; }
       .ov-bcast-pic { width: 68px; height: 62px; }
@@ -643,7 +631,6 @@
       </svg>`
     );
 
-    const INITIAL_FRAME_MAX = 147;
     const SEVEN_BALL_ORDER = [1, 2, 3, 4, 5, 6, 7];
     const BALL_NAMES = {
       1: "Red",
@@ -688,9 +675,6 @@
       p1BreakNum: 1,
       p2BreakNum: 1,
       activeBreakNumber: 1,
-      p1BreakBallCounts: {},
-      p2BreakBallCounts: {},
-      breakBallsSummary: {},
       showPictures: false,
       showP1Photo: false,
       showP2Photo: false,
@@ -858,13 +842,28 @@
       return null;
     }
 
+    /**
+     * Calculates remaining points from redsLeft (each red + accompanying color = 8 pts, plus 27 pts for colors 2..7).
+     * When redsLeft === 0, falls back to explicit remaining if lower than 27, else 27.
+     */
+    function computeRemainingFromReds(src) {
+      const hasRedsLeft = src && src.redsLeft !== undefined && src.redsLeft !== null && src.redsLeft !== "";
+      if (hasRedsLeft) {
+        const reds = Math.max(0, Number(src.redsLeft) || 0);
+        const byReds = reds > 0 ? (reds * 8) + 27 : 27;
+        const explicitRem = Number(src.remaining);
+        if (reds === 0 && Number.isFinite(explicitRem) && explicitRem >= 0 && explicitRem <= 27) {
+          return explicitRem;
+        }
+        return byReds;
+      }
+      const explicitRem = Number(src && src.remaining);
+      return Number.isFinite(explicitRem) && explicitRem >= 0 ? explicitRem : 147;
+    }
+
     function getPossibleAndBreakValues(s, rawData) {
       const src = rawData || s || {};
       const activePlayer = Number(src.activePlayer) === 2 ? 2 : 1;
-
-      const p1Score = Math.max(0, Number(src.p1?.score) || 0);
-      const p2Score = Math.max(0, Number(src.p2?.score) || 0);
-      const totalScoredPts = p1Score + p2Score;
 
       const breakVal = Math.max(0, Number(
         (s && s.activeBreak != null ? s.activeBreak : null) ??
@@ -872,16 +871,12 @@
         0
       ));
 
-      const remainingVal = Math.max(0, INITIAL_FRAME_MAX - totalScoredPts);
+      const remainingVal = computeRemainingFromReds(src);
       const possibleVal = breakVal + remainingVal;
 
       return { possibleVal, breakVal, remainingVal };
     }
 
-    /**
-     * Extracts balls potted in the player's current active break visit (counted 1..N per break),
-     * preserving earlier break history in `potList` while starting fresh counts on each new break.
-     */
     function getCurrentBreakPots(potList, breakVal, playerBreakNum = null, playerBreakBalls = null) {
       const curBreak = Number(breakVal) || 0;
       if (curBreak <= 0) return [];
@@ -927,6 +922,7 @@
       return activeSlice.slice(cutIdx);
     }
 
+    // Plain 3D balls without numbers inside
     function buildBallsBadgesOnlyHtml(potList, breakVal = null, playerBreakNum = null, playerBreakBalls = null) {
       const rawPots = breakVal !== null
         ? getCurrentBreakPots(potList, breakVal, playerBreakNum, playerBreakBalls)
@@ -948,18 +944,17 @@
         }
       }
 
-      const badges = SEVEN_BALL_ORDER
-        .filter((num) => countsByBall[num] > 0)
-        .map((num) => {
-          const count = countsByBall[num];
-          const bName = BALL_NAMES[num] || `Ball ${num}`;
-          return `<span class="snooker-ball-badge ball-${num}" title="${bName} (x${count})">${count}</span>`;
-        });
+      const badges = [];
+      for (const num of SEVEN_BALL_ORDER) {
+        const count = countsByBall[num];
+        const bName = BALL_NAMES[num] || `Ball ${num}`;
+        for (let i = 0; i < count; i++) {
+          badges.push(`<span class="snooker-ball-badge ball-${num}" title="${bName}"></span>`);
+        }
+      }
 
-      if (freeBallCount > 0) {
-        badges.push(
-          `<span class="snooker-ball-badge ball-1 freeball-badge" title="Free Ball (x${freeBallCount})">F${freeBallCount > 1 ? freeBallCount : ""}</span>`
-        );
+      for (let f = 0; f < freeBallCount; f++) {
+        badges.push(`<span class="snooker-ball-badge ball-1" title="Free Ball"></span>`);
       }
 
       return badges.join("");
@@ -1188,9 +1183,6 @@
         p1BreakNum: d.p1BreakNum ?? d.p1BreakCount,
         p2BreakNum: d.p2BreakNum ?? d.p2BreakCount,
         activeBreakNumber: d.activeBreakNumber,
-        p1BreakBallCounts: d.p1BreakBallCounts,
-        p2BreakBallCounts: d.p2BreakBallCounts,
-        breakBallsSummary: d.breakBallsSummary,
         bestOf: d.bestOf,
         activePlayer: d.activePlayer,
         totalReds: d.totalReds,
