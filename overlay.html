@@ -847,12 +847,15 @@
       const hasRedsLeft = src && src.redsLeft !== undefined && src.redsLeft !== null && src.redsLeft !== "";
       if (hasRedsLeft) {
         const reds = Math.max(0, Number(src.redsLeft) || 0);
-        const byReds = reds > 0 ? (reds * 8) + 27 : 27;
+        if (reds > 0) return (reds * 8) + 27;
+
         const explicitRem = Number(src.remaining);
-        if (reds === 0 && Number.isFinite(explicitRem) && explicitRem >= 0 && explicitRem <= 27) {
-          return explicitRem;
+        if (Number.isFinite(explicitRem) && explicitRem >= 0 && explicitRem < 27) {
+          const allPots = [...normalizePotList(src.p1Pots), ...normalizePotList(src.p2Pots)];
+          const hasColorAfterAllReds = allPots.some((p) => p && p.isColorSequence === true);
+          if (hasColorAfterAllReds) return explicitRem;
         }
-        return byReds;
+        return 27;
       }
       const explicitRem = Number(src && src.remaining);
       return Number.isFinite(explicitRem) && explicitRem >= 0 ? explicitRem : 147;
@@ -874,7 +877,6 @@
       return { possibleVal, breakVal, remainingVal };
     }
 
-    // Active break only ends on miss/foul/turn/break=0 and starts fresh on next pot
     function getCurrentBreakPots(potList, breakVal, playerBreakNum = null, playerBreakBalls = null) {
       const curBreak = Math.max(0, Number(breakVal) || 0);
       if (curBreak <= 0) return [];
@@ -899,7 +901,6 @@
       return [];
     }
 
-    // Keeps pot order (e.g. Red first, then Yellow), and increments count on the same ball when potted again in the same break
     function buildBallsBadgesOnlyHtml(potList, breakVal = null, playerBreakNum = null, playerBreakBalls = null) {
       const rawPots = breakVal !== null
         ? getCurrentBreakPots(potList, breakVal, playerBreakNum, playerBreakBalls)
@@ -1344,5 +1345,3 @@
   </script>
 </body>
 </html>
-
-
