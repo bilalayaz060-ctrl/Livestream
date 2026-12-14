@@ -208,6 +208,10 @@
       align-items: center;
       justify-content: flex-start;
       min-height: 24px;
+      transition: justify-content 0.18s ease;
+    }
+    .active-sit-strip.p2-side {
+      justify-content: flex-end;
     }
     .active-sit-pill {
       display: inline-block;
@@ -634,8 +638,8 @@
         </div>
       </div>
 
-      <div class="active-sit-strip">
-        <span class="active-sit-pill" id="activePlayerSitPill">EVEN 0 / REM 107</span>
+      <div class="active-sit-strip" id="activeSitStrip">
+        <span class="active-sit-pill" id="activePlayerSitPill">EVEN 0 / REM 147</span>
       </div>
 
       <div class="full-break-line"></div>
@@ -644,10 +648,10 @@
     <div class="pts-rem-card">
       <div class="pts-rem-head">Remaining on Table &amp; Frame Situation</div>
       <div class="pts-rem-line">
-        <span class="pts-rem-num">Rem: <span id="repRemaining">107</span> Pts</span>
+        <span class="pts-rem-num">Rem: <span id="repRemaining">147</span> Pts</span>
         <span class="pipe">|</span>
         <span class="flat-ball sm red"></span>
-        <span class="b-red-cnt" id="repRedsLeft">10</span>
+        <span class="b-red-cnt" id="repRedsLeft">15</span>
         <span class="flat-ball sm yellow"></span>
         <span class="flat-ball sm green"></span>
         <span class="flat-ball sm brown"></span>
@@ -743,6 +747,8 @@
       </svg>`
     );
 
+    const INITIAL_FRAME_MAX = 147;
+
     const baseState = {
       rev: 0,
       tournamentName: "Club Championship",
@@ -753,8 +759,8 @@
       matchNo: "1",
       bestOf: 5,
       activePlayer: 1,
-      redsLeft: 10,
-      remaining: 107,
+      redsLeft: 15,
+      remaining: 147,
       subBarMode: "none",
       shotActionSeq: 0,
       resetSeq: 0,
@@ -821,18 +827,29 @@
         .replace(/"/g, "&quot;");
     }
 
-    function renderActivePlayerSituation(s, activePlayer) {
-      const remPts = Math.max(0, Number(s.remaining) || 0);
+    function computeRemainingPoints(p1Score, p2Score) {
+      const totalScored = Math.max(0, Number(p1Score) || 0) + Math.max(0, Number(p2Score) || 0);
+      return Math.max(0, INITIAL_FRAME_MAX - totalScored);
+    }
+
+    function renderActivePlayerSituation(s, activePlayer, remPts) {
       const p1Score = Number(s.p1.score) || 0;
       const p2Score = Number(s.p2.score) || 0;
+      const currentActive = Number(activePlayer) === 2 ? 2 : 1;
 
+      const strip = document.getElementById("activeSitStrip");
       const pill = document.getElementById("activePlayerSitPill");
+
+      if (strip) {
+        strip.classList.toggle("p2-side", currentActive === 2);
+      }
+
       if (pill) {
-        const activeScore = activePlayer === 2 ? p2Score : p1Score;
-        const oppScore = activePlayer === 2 ? p1Score : p2Score;
+        const activeScore = currentActive === 2 ? p2Score : p1Score;
+        const oppScore = currentActive === 2 ? p1Score : p2Score;
         const activeDiff = Math.abs(activeScore - oppScore);
         if (activeScore > oppScore) {
-          pill.textContent = `HEAD ${activeDiff} / REM ${remPts}`;
+          pill.textContent = `AHEAD ${activeDiff} / REM ${remPts}`;
         } else if (activeScore < oppScore) {
           pill.textContent = `BEHIND ${activeDiff} / REM ${remPts}`;
         } else {
@@ -1191,6 +1208,7 @@
       const resetSeq = Number(s.resetSeq) || 0;
       const seq = Number(s.shotActionSeq) || 0;
       const activePlayer = (s.activePlayer === 1 || s.activePlayer === 2) ? s.activePlayer : 1;
+      const remPts = computeRemainingPoints(p1Score, p2Score);
 
       if (!hasInitializedBaseline) {
         hasInitializedBaseline = true;
@@ -1258,9 +1276,9 @@
       document.getElementById("repP1Score").textContent = p1Score;
       document.getElementById("repP2Score").textContent = p2Score;
       document.getElementById("repBreakVal").textContent = activePlayer === 1 ? p1Break : p2Break;
-      document.getElementById("repRemaining").textContent = Number(s.remaining) || 0;
+      document.getElementById("repRemaining").textContent = remPts;
       document.getElementById("repRedsLeft").textContent = Number(s.redsLeft) || 0;
-      renderActivePlayerSituation(s, activePlayer);
+      renderActivePlayerSituation(s, activePlayer, remPts);
 
       const p1Playing = activePlayer === 1;
       const p2Playing = activePlayer === 2;
