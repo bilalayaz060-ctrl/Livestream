@@ -445,7 +445,6 @@
       pointer-events: none;
     }
 
-    /* 7 Snooker Balls: 1 Red, 2 Yellow, 3 Green, 4 Brown, 5 Blue, 6 Pink, 7 Black */
     .ball-1 { background: radial-gradient(circle at 28% 24%, #ffb4b4, #ef4444 44%, #b91c1c 80%, #4d0707 100%); color: #ffffff; }
     .ball-2 { background: radial-gradient(circle at 28% 24%, #fefce8, #facc15 46%, #ca8a04 82%, #68380b 100%); color: #090d16; text-shadow: none; }
     .ball-3 { background: radial-gradient(circle at 28% 24%, #dcfce7, #22c55e 45%, #15803d 82%, #042812 100%); color: #052e16; text-shadow: none; }
@@ -645,8 +644,6 @@
     );
 
     const INITIAL_FRAME_MAX = 147;
-
-    // 7 Snooker Balls Order: 1=Red, 2=Yellow, 3=Green, 4=Brown, 5=Blue, 6=Pink, 7=Black
     const SEVEN_BALL_ORDER = [1, 2, 3, 4, 5, 6, 7];
     const BALL_NAMES = {
       1: "Red",
@@ -740,9 +737,7 @@
       const h = Math.floor(s / 3600);
       const m = Math.floor((s % 3600) / 60);
       const sec = s % 60;
-      if (h > 0) {
-        return `${h}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
-      }
+      if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
       return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
     }
 
@@ -857,7 +852,6 @@
       return null;
     }
 
-    // सटीक Remaining और Break कैलकुलेशन (147 से दोनों प्लेयर के कुल स्कोर के आधार पर Remaining)
     function getPossibleAndBreakValues(s, rawData) {
       const src = rawData || s || {};
       const activePlayer = Number(src.activePlayer) === 2 ? 2 : 1;
@@ -878,7 +872,7 @@
       return { possibleVal, breakVal, remainingVal };
     }
 
-    // सिर्फ़ मौजूदा ब्रेक की बॉल्स निकालें (मिस / टर्न बदलने या Break 0 होने पर पुरानी बॉल्स साफ़)
+    // Current break pots: resets on miss/turn marker or when currentBreak drops to 0, then counts fresh balls from 1..
     function getCurrentBreakPots(potList, breakVal) {
       const curBreak = Number(breakVal) || 0;
       if (curBreak <= 0) return [];
@@ -895,15 +889,13 @@
       }
 
       const activeSlice = list.slice(startIdx).filter((x) => !isNonPotAction(x));
+      if (!activeSlice.length) return [];
 
-      // अगर आखिरी नॉन-पॉट मार्कर के बाद भी कुल पॉइंट्स curBreak से ज़्यादा हैं, तो पीछे से उतना ही हिस्सा लें जितना curBreak बनता है
       let sumPts = 0;
       let cutIdx = activeSlice.length;
       for (let j = activeSlice.length - 1; j >= 0; j--) {
         const pts = Math.max(0, Number(activeSlice[j].points ?? activeSlice[j].freeBallPoints) || 0);
-        if (sumPts + pts > curBreak && sumPts > 0) {
-          break;
-        }
+        if (sumPts + pts > curBreak && sumPts > 0) break;
         sumPts += pts;
         cutIdx = j;
         if (sumPts === curBreak) break;
@@ -912,7 +904,6 @@
       return activeSlice.slice(cutIdx);
     }
 
-    // 7 Snooker Balls (1..7) in fixed order with increasing count inside each ball (सिर्फ़ मौजूदा ब्रेक की बॉल्स)
     function buildBallsBadgesOnlyHtml(potList, breakVal = null) {
       const rawPots = breakVal !== null
         ? getCurrentBreakPots(potList, breakVal)
@@ -959,6 +950,20 @@
             <span class="pot-break-highlight">Break ${Number(breakVal) || 0}</span>
           </span>
           ${badges ? `<span class="pot-balls-row">${badges}</span>` : ""}
+        </span>
+      `;
+    }
+
+    function buildBreakRemainingBallsHtml(potList, breakVal, remainingVal) {
+      const badges = buildBallsBadgesOnlyHtml(potList, breakVal);
+      return `
+        <span class="pot-balls-wrap">
+          <span class="pot-balls-meta">
+            <span class="pot-break-highlight">Break ${Number(breakVal) || 0}</span>
+            <span class="sep">|</span>
+            <span>Remaining ${Number(remainingVal) || 0}</span>
+          </span>
+          ${badges ? `<span class="sep">|</span><span class="pot-balls-row">${badges}</span>` : ""}
         </span>
       `;
     }
@@ -1079,9 +1084,9 @@
         else if (activePlayer === 1) leftHtml = text;
         else rightHtml = text;
       } else if (mode === "break_rem" || mode === "break_remaining") {
-        const text = `<span class="sub-metric-line"><span class="pot-break-highlight">Break ${breakVal}</span><span class="sep">|</span><span>Remaining ${remainingVal}</span></span>`;
-        if (activePlayer === 1) leftHtml = text;
-        else rightHtml = text;
+        const html = buildBreakRemainingBallsHtml(activePots, breakVal, remainingVal);
+        if (activePlayer === 1) leftHtml = html;
+        else rightHtml = html;
       } else if (mode === "break_balls" || mode === "break_with_balls" || mode === "break" || mode === "current_break" || mode === "show_break" || mode === "break_only" || mode === "break_mode" || breakFlagActive) {
         const html = buildBreakWithBallsHtml(activePots, breakVal);
         if (activePlayer === 1) leftHtml = html;
