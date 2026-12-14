@@ -198,32 +198,134 @@
     .break-panel { width: 100%; background: #f5c518; border-radius: 6px; padding: 4.5px 7px 5.5px; text-align: center; }
     .break-panel-lbl { font-size: 9.5px; color: #111827; font-weight: 700; display: block; }
     .break-panel-val { font-size: 16.5px; color: #090a0d; font-weight: 900; display: block; line-height: 1.15; margin-top: 1px; }
-    .full-break-line { width: 100%; height: 1.5px; background: rgba(255, 255, 255, 0.24); margin-top: 9px; }
 
-    .active-sit-strip {
+    .rep-break-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      width: 100%;
+      margin-top: 2px;
+    }
+    .rep-mini-btn {
+      background: #07080a;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 5px;
+      padding: 4px 5px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+    .rep-mini-btn.active-show {
+      background: #f5c518;
+      color: #090a0d;
+      border-color: #f5c518;
+    }
+    .rep-mini-btn.active-hide {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #ef4444;
+    }
+
+    .full-break-line { width: 100%; height: 1.5px; background: rgba(255, 255, 255, 0.24); margin-top: 7px; }
+
+    /* Overlay-style synced panel bar inside Report */
+    .rep-synced-bar {
+      display: none;
       margin-top: 7px;
-      padding-top: 6px;
-      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: #07080a;
+      border: 1px solid rgba(245, 197, 24, 0.45);
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 6px;
+      min-height: 28px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .rep-synced-bar.show {
+      display: grid;
+    }
+    .rep-sync-left {
       display: flex;
       align-items: center;
       justify-content: flex-start;
-      min-height: 24px;
-      transition: justify-content 0.18s ease;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
     }
-    .active-sit-strip.p2-side {
+    .rep-sync-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .rep-sync-right {
+      display: flex;
+      align-items: center;
       justify-content: flex-end;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
     }
-    .active-sit-pill {
-      display: inline-block;
-      background: #07080a;
+    .rep-sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #141820;
       color: #ffffff;
-      font-size: 10.5px;
-      font-weight: 800;
-      letter-spacing: 0.35px;
-      padding: 3px 8px;
+      padding: 2px 7px;
       border-radius: 4px;
-      line-height: 1.2;
+      white-space: nowrap;
     }
+
+    .snooker-ball-badge {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: none;
+      outline: none;
+      font-size: 9px;
+      font-weight: 900;
+      line-height: 1;
+      box-shadow:
+        inset 2px 2px 3px rgba(255, 255, 255, 0.62),
+        inset -2px -2.5px 4px rgba(0, 0, 0, 0.78),
+        0 2px 4px rgba(0, 0, 0, 0.68);
+      overflow: hidden;
+      flex-shrink: 0;
+      text-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.65);
+    }
+    .snooker-ball-badge::before {
+      content: "";
+      position: absolute;
+      top: 1.5px;
+      left: 2.5px;
+      width: 6px;
+      height: 3.2px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.76);
+      transform: rotate(-28deg);
+      pointer-events: none;
+    }
+    .ball-1 { background: radial-gradient(circle at 28% 24%, #ffb4b4, #ef4444 44%, #b91c1c 80%, #4d0707 100%); color: #ffffff; }
+    .ball-2 { background: radial-gradient(circle at 28% 24%, #fefce8, #facc15 46%, #ca8a04 82%, #68380b 100%); color: #090d16; text-shadow: none; }
+    .ball-3 { background: radial-gradient(circle at 28% 24%, #dcfce7, #22c55e 45%, #15803d 82%, #042812 100%); color: #052e16; text-shadow: none; }
+    .ball-4 { background: radial-gradient(circle at 28% 24%, #fcd34d, #92400e 46%, #451a03 86%, #1f0900 100%); color: #ffffff; }
+    .ball-5 { background: radial-gradient(circle at 28% 24%, #dbeafe, #2563eb 45%, #1e3a8a 82%, #0a1226 100%); color: #ffffff; }
+    .ball-6 { background: radial-gradient(circle at 28% 24%, #fce7f3, #ec4899 45%, #9d174d 82%, #43051e 100%); color: #ffffff; }
+    .ball-7 { background: radial-gradient(circle at 28% 24%, #94a3b8, #1e293b 45%, #090d16 84%, #000000 100%); color: #ffffff; }
+    .rep-balls-row { display: inline-flex; align-items: center; gap: 3.5px; }
 
     .pts-rem-card {
       background: #07080a;
@@ -628,6 +730,11 @@
             <span class="break-panel-lbl">Current Break</span>
             <span class="break-panel-val" id="repBreakVal">0</span>
           </div>
+
+          <div class="rep-break-btns">
+            <button type="button" class="rep-mini-btn" id="btnRepBreakShow" onclick="setReportBreakOverride(true)">Break Show</button>
+            <button type="button" class="rep-mini-btn" id="btnRepBreakHide" onclick="setReportBreakOverride(false)">Break Hide</button>
+          </div>
         </div>
 
         <div class="p-col">
@@ -638,8 +745,10 @@
         </div>
       </div>
 
-      <div class="active-sit-strip" id="activeSitStrip">
-        <span class="active-sit-pill" id="activePlayerSitPill">EVEN 0 / REM 147</span>
+      <div class="rep-synced-bar" id="repSyncedBar">
+        <div class="rep-sync-left" id="repSyncLeft"></div>
+        <div class="rep-sync-center" id="repSyncCenter"></div>
+        <div class="rep-sync-right" id="repSyncRight"></div>
       </div>
 
       <div class="full-break-line"></div>
@@ -748,6 +857,16 @@
     );
 
     const INITIAL_FRAME_MAX = 147;
+    const SEVEN_BALL_ORDER = [1, 2, 3, 4, 5, 6, 7];
+    const BALL_NAMES = {
+      1: "Red",
+      2: "Yellow",
+      3: "Green",
+      4: "Brown",
+      5: "Blue",
+      6: "Pink",
+      7: "Black"
+    };
 
     const baseState = {
       rev: 0,
@@ -762,6 +881,11 @@
       redsLeft: 15,
       remaining: 147,
       subBarMode: "none",
+      showBreakOverlay: false,
+      showBreak: false,
+      breakVisible: false,
+      frameTimerRunning: false,
+      frameElapsedSec: 0,
       shotActionSeq: 0,
       resetSeq: 0,
       customTimerLabel: "BREAK TIME",
@@ -799,6 +923,10 @@
     let moreMatchesOpen = false;
     let latestPayload = null;
     let cueStateByPlayer = { 1: "idle", 2: "idle" };
+    let liveFrameClockAnchorMs = null;
+
+    // null = follow index.html mode; true = force Break Show on report; false = force Break Hide on report
+    let reportBreakOverride = null;
 
     const urlParams = new URLSearchParams(window.location.search);
     const rawUidParam = cleanKey(urlParams.get("u") || urlParams.get("uid") || "");
@@ -810,6 +938,29 @@
     const savedUid = cleanKey(localStorage.getItem("snooker_active_user_key") || "");
     let currentUidKey = rawUidParam || savedUid || "guest_local";
     let attachedFirebaseUid = "";
+
+    function updateReportBreakButtonsUI(effectiveMode) {
+      const showBtn = document.getElementById("btnRepBreakShow");
+      const hideBtn = document.getElementById("btnRepBreakHide");
+      const isBreakShown = effectiveMode === "break_balls" || effectiveMode === "possible_break";
+      const isHidden = effectiveMode === "none";
+
+      if (showBtn) {
+        showBtn.classList.toggle("active-show", reportBreakOverride === true || (reportBreakOverride === null && isBreakShown));
+      }
+      if (hideBtn) {
+        hideBtn.classList.toggle("active-hide", reportBreakOverride === false || (reportBreakOverride === null && isHidden));
+      }
+    }
+
+    function setReportBreakOverride(shouldShow) {
+      if (reportBreakOverride === shouldShow) {
+        reportBreakOverride = null; // toggle back to index control
+      } else {
+        reportBreakOverride = shouldShow;
+      }
+      render(latestPayload || baseState, true);
+    }
 
     function toggleMoreMatches() {
       moreMatchesOpen = !moreMatchesOpen;
@@ -832,30 +983,203 @@
       return Math.max(0, INITIAL_FRAME_MAX - totalScored);
     }
 
-    function renderActivePlayerSituation(s, activePlayer, remPts) {
-      const p1Score = Number(s.p1.score) || 0;
-      const p2Score = Number(s.p2.score) || 0;
-      const currentActive = Number(activePlayer) === 2 ? 2 : 1;
-
-      const strip = document.getElementById("activeSitStrip");
-      const pill = document.getElementById("activePlayerSitPill");
-
-      if (strip) {
-        strip.classList.toggle("p2-side", currentActive === 2);
+    function normalizePotList(rawList) {
+      if (Array.isArray(rawList)) return rawList;
+      if (rawList && typeof rawList === "object") {
+        return Object.keys(rawList)
+          .sort((a, b) => Number(a) - Number(b))
+          .map((k) => rawList[k]);
       }
+      return [];
+    }
 
-      if (pill) {
-        const activeScore = currentActive === 2 ? p2Score : p1Score;
-        const oppScore = currentActive === 2 ? p1Score : p2Score;
-        const activeDiff = Math.abs(activeScore - oppScore);
-        if (activeScore > oppScore) {
-          pill.textContent = `AHEAD ${activeDiff} / REM ${remPts}`;
-        } else if (activeScore < oppScore) {
-          pill.textContent = `BEHIND ${activeDiff} / REM ${remPts}`;
-        } else {
-          pill.textContent = `EVEN 0 / REM ${remPts}`;
+    function isNonPotAction(potItem) {
+      if (!potItem || typeof potItem !== "object") return true;
+      const t = String(potItem.type || "").toLowerCase();
+      if (t && t !== "pot" && t !== "ball" && t !== "potted") return true;
+      return false;
+    }
+
+    function isFreeBallPotItem(potItem) {
+      if (!potItem) return false;
+      if (potItem.isFreeBall === true || potItem.freeBall === true || potItem.theme === "free-ball-pot") return true;
+      const lbl = String(potItem.label || potItem.name || potItem.ball || "").toLowerCase();
+      return lbl.includes("free ball") || lbl.includes("freeball");
+    }
+
+    function resolveBallNumber(potItem) {
+      if (!potItem) return null;
+      const pts = Number(potItem.points ?? potItem.freeBallPoints ?? potItem.ballValue ?? potItem.value) || 0;
+      if (pts >= 1 && pts <= 7) return pts;
+
+      const ballNum = Number(potItem.ballNumber ?? potItem.ballId ?? potItem.ball) || 0;
+      if (ballNum >= 1 && ballNum <= 7) return ballNum;
+
+      const lbl = String(potItem.label || potItem.name || potItem.color || "").toLowerCase();
+      if (lbl.includes("red")) return 1;
+      if (lbl.includes("yellow")) return 2;
+      if (lbl.includes("green")) return 3;
+      if (lbl.includes("brown")) return 4;
+      if (lbl.includes("blue")) return 5;
+      if (lbl.includes("pink")) return 6;
+      if (lbl.includes("black")) return 7;
+      return null;
+    }
+
+    function getCurrentBreakPots(potList, breakVal) {
+      const curBreak = Number(breakVal) || 0;
+      if (curBreak <= 0) return [];
+      const list = normalizePotList(potList);
+      let startIdx = 0;
+
+      for (let i = 0; i < list.length; i++) {
+        const item = list[i];
+        if (!item || typeof item !== "object") continue;
+        const t = String(item.type || "").toLowerCase();
+        if (t === "miss" || t === "foul" || t === "turn" || t === "switch" || t === "break_end" || t === "end_break") {
+          startIdx = i + 1;
         }
       }
+
+      const activeSlice = list.slice(startIdx).filter((x) => !isNonPotAction(x));
+      let sumPts = 0;
+      let cutIdx = activeSlice.length;
+      for (let j = activeSlice.length - 1; j >= 0; j--) {
+        const pts = Math.max(0, Number(activeSlice[j].points ?? activeSlice[j].freeBallPoints) || 0);
+        if (sumPts + pts > curBreak && sumPts > 0) break;
+        sumPts += pts;
+        cutIdx = j;
+        if (sumPts === curBreak) break;
+      }
+
+      return activeSlice.slice(cutIdx);
+    }
+
+    function buildBreakBallBadgesHtml(potList, breakVal) {
+      const rawPots = getCurrentBreakPots(potList, breakVal);
+      const countsByBall = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 };
+      let freeBallCount = 0;
+
+      for (const item of rawPots) {
+        const num = resolveBallNumber(item);
+        if (num === null) continue;
+        const explicitCount = Number(item.count ?? item.qty ?? item.times);
+        const addCount = Number.isFinite(explicitCount) && explicitCount > 0 ? Math.floor(explicitCount) : 1;
+        if (isFreeBallPotItem(item)) freeBallCount += addCount;
+        else countsByBall[num] += addCount;
+      }
+
+      const badges = SEVEN_BALL_ORDER
+        .filter((num) => countsByBall[num] > 0)
+        .map((num) => {
+          const count = countsByBall[num];
+          const bName = BALL_NAMES[num] || `Ball ${num}`;
+          return `<span class="snooker-ball-badge ball-${num}" title="${bName} (x${count})">${count}</span>`;
+        });
+
+      if (freeBallCount > 0) {
+        badges.push(`<span class="snooker-ball-badge ball-1" title="Free Ball (x${freeBallCount})">F${freeBallCount > 1 ? freeBallCount : ""}</span>`);
+      }
+
+      return badges.length ? `<span class="rep-balls-row">${badges.join("")}</span>` : "";
+    }
+
+    function getCurrentRealtimeFrameSec(d) {
+      const baseSec = Math.max(0, Number(d && d.frameElapsedSec) || 0);
+      const isRunning = Boolean(d && d.frameTimerRunning);
+      if (!isRunning) {
+        liveFrameClockAnchorMs = null;
+        return baseSec;
+      }
+      if (!liveFrameClockAnchorMs) {
+        liveFrameClockAnchorMs = Date.now() - (baseSec * 1000);
+      }
+      return Math.max(baseSec, Math.floor((Date.now() - liveFrameClockAnchorMs) / 1000));
+    }
+
+    function formatFrameClock(totalSec) {
+      const s = Math.max(0, Math.floor(Number(totalSec) || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+      return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+    }
+
+    // Index panel synced display on Report (supports all overlay modes + Break Show / Break Hide)
+    function renderIndexSyncedMode(s, rawData, activePlayer, remPts) {
+      const bar = document.getElementById("repSyncedBar");
+      const leftEl = document.getElementById("repSyncLeft");
+      const centerEl = document.getElementById("repSyncCenter");
+      const rightEl = document.getElementById("repSyncRight");
+      if (!bar || !leftEl || !centerEl || !rightEl) return;
+
+      const src = rawData || s;
+      const rawMode = String(s.subBarMode || "none").toLowerCase();
+      const breakFlagActive = Boolean(
+        src.showBreakOverlay ||
+        src.showBreak ||
+        src.breakVisible ||
+        src.breakShown ||
+        src.showCurrentBreak
+      );
+
+      let mode = (rawMode === "none" && breakFlagActive) ? "break_balls" : rawMode;
+      if (reportBreakOverride === true) {
+        mode = "break_balls";
+      } else if (reportBreakOverride === false) {
+        mode = "none";
+      }
+
+      updateReportBreakButtonsUI(mode);
+
+      const p1Score = Number(s.p1.score) || 0;
+      const p2Score = Number(s.p2.score) || 0;
+      const diff = Math.abs(p1Score - p2Score);
+      const breakVal = activePlayer === 2 ? (Number(s.p2.currentBreak) || 0) : (Number(s.p1.currentBreak) || 0);
+      const possibleVal = breakVal + remPts;
+      const activePots = activePlayer === 2 ? src.p2Pots : src.p1Pots;
+      const ballsHtml = buildBreakBallBadgesHtml(activePots, breakVal);
+
+      let leftHtml = "";
+      let centerHtml = "";
+      let rightHtml = "";
+
+      if (mode === "ahead_rem" || mode === "ahead_remaining") {
+        const html = `<span class="rep-sync-pill">AHEAD ${diff} | Remaining ${remPts}</span>`;
+        if (p1Score > p2Score) leftHtml = html;
+        else if (p2Score > p1Score) rightHtml = html;
+        else if (activePlayer === 1) leftHtml = html;
+        else rightHtml = html;
+      } else if (mode === "behind_rem" || mode === "behind_remaining") {
+        const html = `<span class="rep-sync-pill">BEHIND ${diff} | Remaining ${remPts}</span>`;
+        if (p1Score < p2Score) leftHtml = html;
+        else if (p2Score < p1Score) rightHtml = html;
+        else if (activePlayer === 1) leftHtml = html;
+        else rightHtml = html;
+      } else if (mode === "break_rem" || mode === "break_remaining") {
+        const html = `<span class="rep-sync-pill">Break ${breakVal} | Remaining ${remPts}</span>`;
+        if (activePlayer === 1) leftHtml = html;
+        else rightHtml = html;
+      } else if (mode === "break_balls" || mode === "break_with_balls" || mode === "break" || mode === "current_break" || mode === "show_break" || mode === "break_only" || mode === "break_mode") {
+        const html = `<span class="rep-sync-pill">Break ${breakVal}${ballsHtml ? ` <span class="pipe">|</span> ${ballsHtml}` : ""}</span>`;
+        if (activePlayer === 1) leftHtml = html;
+        else rightHtml = html;
+      } else if (mode === "possible_break" || mode === "possiblebreak" || mode === "pot_success") {
+        const html = `<span class="rep-sync-pill">Break ${breakVal} | Possible ${possibleVal}${ballsHtml ? ` <span class="pipe">|</span> ${ballsHtml}` : ""}</span>`;
+        if (activePlayer === 1) leftHtml = html;
+        else rightHtml = html;
+      } else if (mode === "frame_time") {
+        const sec = getCurrentRealtimeFrameSec(src);
+        centerHtml = `<span class="rep-sync-pill">Frame Time | ${formatFrameClock(sec)}</span>`;
+      }
+
+      leftEl.innerHTML = leftHtml;
+      centerEl.innerHTML = centerHtml;
+      rightEl.innerHTML = rightHtml;
+
+      const hasAny = Boolean(leftHtml || centerHtml || rightHtml);
+      bar.classList.toggle("show", hasAny);
     }
 
     function renderBroadcastShowcases(s, rawData) {
@@ -1188,8 +1512,8 @@
         ...baseState,
         ...d,
         tournamentName: tName,
-        p1Pots: Array.isArray(d.p1Pots) ? d.p1Pots : [],
-        p2Pots: Array.isArray(d.p2Pots) ? d.p2Pots : [],
+        p1Pots: normalizePotList(d.p1Pots),
+        p2Pots: normalizePotList(d.p2Pots),
         p1: { ...baseState.p1, ...(d.p1 || {}) },
         p2: { ...baseState.p2, ...(d.p2 || {}) }
       };
@@ -1230,6 +1554,7 @@
         lastP1LenSeen = 0;
         lastP2LenSeen = 0;
         lastActionSeqSeen = seq;
+        reportBreakOverride = null;
         resetAllCueAndBallVisuals();
       }
 
@@ -1278,7 +1603,8 @@
       document.getElementById("repBreakVal").textContent = activePlayer === 1 ? p1Break : p2Break;
       document.getElementById("repRemaining").textContent = remPts;
       document.getElementById("repRedsLeft").textContent = Number(s.redsLeft) || 0;
-      renderActivePlayerSituation(s, activePlayer, remPts);
+
+      renderIndexSyncedMode(s, d, activePlayer, remPts);
 
       const p1Playing = activePlayer === 1;
       const p2Playing = activePlayer === 2;
@@ -1318,6 +1644,8 @@
       if (!val || typeof val !== "object") return;
       const incRev = Number(val.rev) || 0;
       if (incRev > 0 && lastAcceptedRev > 0 && incRev < lastAcceptedRev) return;
+
+      reportBreakOverride = null; // follow live index control update
 
       try {
         localStorage.setItem(getStorageKeyForUid(currentUidKey, channelKey), JSON.stringify(val));

@@ -878,9 +878,46 @@
       return { possibleVal, breakVal, remainingVal };
     }
 
-    // 7 Snooker Balls (1..7) in fixed order with increasing count inside each ball
-    function buildBallsBadgesOnlyHtml(potList) {
-      const rawPots = normalizePotList(potList).filter((x) => !isNonPotAction(x));
+    // सिर्फ़ मौजूदा ब्रेक की बॉल्स निकालें (मिस / टर्न बदलने या Break 0 होने पर पुरानी बॉल्स साफ़)
+    function getCurrentBreakPots(potList, breakVal) {
+      const curBreak = Number(breakVal) || 0;
+      if (curBreak <= 0) return [];
+      const list = normalizePotList(potList);
+      let startIdx = 0;
+
+      for (let i = 0; i < list.length; i++) {
+        const item = list[i];
+        if (!item || typeof item !== "object") continue;
+        const t = String(item.type || "").toLowerCase();
+        if (t === "miss" || t === "foul" || t === "turn" || t === "switch" || t === "break_end" || t === "end_break") {
+          startIdx = i + 1;
+        }
+      }
+
+      const activeSlice = list.slice(startIdx).filter((x) => !isNonPotAction(x));
+
+      // अगर आखिरी नॉन-पॉट मार्कर के बाद भी कुल पॉइंट्स curBreak से ज़्यादा हैं, तो पीछे से उतना ही हिस्सा लें जितना curBreak बनता है
+      let sumPts = 0;
+      let cutIdx = activeSlice.length;
+      for (let j = activeSlice.length - 1; j >= 0; j--) {
+        const pts = Math.max(0, Number(activeSlice[j].points ?? activeSlice[j].freeBallPoints) || 0);
+        if (sumPts + pts > curBreak && sumPts > 0) {
+          break;
+        }
+        sumPts += pts;
+        cutIdx = j;
+        if (sumPts === curBreak) break;
+      }
+
+      return activeSlice.slice(cutIdx);
+    }
+
+    // 7 Snooker Balls (1..7) in fixed order with increasing count inside each ball (सिर्फ़ मौजूदा ब्रेक की बॉल्स)
+    function buildBallsBadgesOnlyHtml(potList, breakVal = null) {
+      const rawPots = breakVal !== null
+        ? getCurrentBreakPots(potList, breakVal)
+        : normalizePotList(potList).filter((x) => !isNonPotAction(x));
+
       const countsByBall = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 };
       let freeBallCount = 0;
 
@@ -915,7 +952,7 @@
     }
 
     function buildBreakWithBallsHtml(potList, breakVal) {
-      const badges = buildBallsBadgesOnlyHtml(potList);
+      const badges = buildBallsBadgesOnlyHtml(potList, breakVal);
       return `
         <span class="pot-balls-wrap">
           <span class="pot-balls-meta">
@@ -927,7 +964,7 @@
     }
 
     function buildPottedBallsHtml(potList, possibleVal, breakVal) {
-      const allBadges = buildBallsBadgesOnlyHtml(potList);
+      const allBadges = buildBallsBadgesOnlyHtml(potList, breakVal);
 
       return `
         <span class="pot-balls-wrap">
