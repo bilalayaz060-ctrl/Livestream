@@ -2,432 +2,321 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Live Score Overlay</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Match Report</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     * {
       box-sizing: border-box;
-      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-family: "Inter", system-ui, -apple-system, Arial, sans-serif;
       font-variant-numeric: tabular-nums;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       text-rendering: geometricPrecision;
     }
 
-    html, body {
+    body {
       margin: 0;
-      padding: 0;
-      width: 100vw;
-      height: 100vh;
-      background: transparent;
-      overflow: hidden;
-    }
-
-    .overlay-rotator {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      width: 100vw;
-      height: 100vh;
-      transform: translate3d(-50%, -50%, 0) rotate(0deg);
-      transform-origin: center center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      padding: 0 12px 46px;
-      pointer-events: none;
-      transition: width 0.25s ease, height 0.25s ease, transform 0.25s ease;
-    }
-
-    .overlay-rotator.rot-90 {
-      width: 100vh;
-      height: 100vw;
-      transform: translate3d(-50%, -50%, 0) rotate(90deg);
-      padding: 0 14px 36px;
-    }
-
-    .overlay-rotator.rot-180 {
-      width: 100vw;
-      height: 100vh;
-      transform: translate3d(-50%, -50%, 0) rotate(180deg);
-      padding: 46px 12px 0;
-    }
-
-    .overlay-rotator.rot-270 {
-      width: 100vh;
-      height: 100vw;
-      transform: translate3d(-50%, -50%, 0) rotate(270deg);
-      padding: 0 14px 36px;
-    }
-
-    .broadcast-wrap {
-      position: relative;
-      width: min(880px, 95vw);
-      max-width: 100%;
-      transform: translate3d(0, 0, 0);
-      backface-visibility: hidden;
-    }
-
-    .overlay-rotator.rot-90 .broadcast-wrap,
-    .overlay-rotator.rot-270 .broadcast-wrap {
-      width: min(820px, 92vw);
-    }
-
-    .overlay-timer-pill {
-      display: none;
-      position: absolute;
-      bottom: calc(100% + 10px);
-      left: 50%;
-      transform: translate3d(-50%, 0, 0);
-      background: #090d16;
-      border: 1.5px solid #f5c518;
+      min-height: 100vh;
       color: #ffffff;
-      border-radius: 6px;
-      padding: 6px 14px;
-      font-size: 13.5px;
-      font-weight: 800;
-      white-space: nowrap;
-      gap: 12px;
-      align-items: center;
-      z-index: 16;
+      background: #1d1f26;
+      overflow-x: hidden;
     }
-    .overlay-timer-pill.show { display: inline-flex; }
-    .overlay-timer-title { color: #facc15; text-transform: uppercase; letter-spacing: 0.4px; }
-    .overlay-timer-rem { color: #ffffff; font-weight: 900; }
-    .overlay-timer-next { color: #e2e8f0; font-size: 12px; }
 
-    .ov-bcast-card {
+    .mobile-scaler {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 10px 12px 24px;
+      transform: translate3d(0, 0, 0) scale(1);
+      transform-origin: top center;
+    }
+
+    @media (min-width: 768px) {
+      .mobile-scaler { transform: translate3d(0, 0, 0) scale(1.25); margin-bottom: 120px; }
+    }
+    @media (min-width: 1200px) {
+      .mobile-scaler { transform: translate3d(0, 0, 0) scale(1.38); margin-bottom: 180px; }
+    }
+
+    .top-brand { padding-bottom: 9px; border-bottom: 1px solid rgba(255, 255, 255, 0.16); }
+    .tourney-heading { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.2; color: #ffffff; }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1.35fr 0.65fr;
+      gap: 7px;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      background: transparent;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .info-strong { color: #ffffff; font-weight: 700; }
+    .info-sub { color: #d1d5db; font-weight: 500; }
+
+    .break-countdown-banner {
       display: none;
-      position: absolute;
-      bottom: calc(100% + 12px);
-      left: 50%;
-      transform: translate3d(-50%, 0, 0);
-      width: min(600px, 94vw);
+      margin-top: 8px;
+      margin-bottom: 8px;
+      padding: 8px 11px;
+      border-radius: 8px;
       background: #07080a;
       border: 1.5px solid #f5c518;
-      border-radius: 8px;
-      padding: 12px 14px;
-      color: #ffffff;
-      z-index: 13;
-    }
-    .ov-bcast-card.show { display: block; }
-    .ov-bcast-head {
-      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 12.5px;
+      font-size: 12px;
+      position: relative;
+      z-index: 6;
+    }
+    .break-countdown-banner.show { display: flex; }
+    .break-banner-label { font-size: 10px; font-weight: 800; letter-spacing: 0.4px; color: #f5c518; text-transform: uppercase; }
+    .break-banner-rem { font-size: 15px; font-weight: 800; color: #ffffff; }
+    .break-banner-next { text-align: right; font-size: 11px; color: #e5e7eb; }
+    .break-banner-next strong { color: #fde047; display: block; font-size: 12.5px; font-weight: 800; }
+
+    .winner-banner {
+      display: none;
+      margin-top: 8px;
+      margin-bottom: 8px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      background: #221d07;
+      border: 1.5px solid #f5c518;
+      color: #fde047;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+    }
+    .winner-banner.show { display: block; }
+
+    .bcast-showcase-card {
+      display: none;
+      margin-top: 8px;
+      margin-bottom: 10px;
+      background: #07080a;
+      border: 1.5px solid #f5c518;
+      border-radius: 10px;
+      padding: 11px 12px;
+      position: relative;
+      z-index: 4;
+      transform: translate3d(0, 0, 0);
+    }
+    .bcast-showcase-card.show { display: block; }
+    .bcast-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
       font-weight: 700;
       color: #e5e7eb;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
       padding-bottom: 6px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.2);
     }
-    .ov-bcast-head strong { color: #f5c518; font-weight: 800; font-size: 13px; }
-    .ov-bcast-pics {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 12px;
-    }
-    .ov-bcast-p {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      min-width: 0;
-    }
-    .ov-bcast-pic {
-      width: 92px;
-      height: 82px;
-      border-radius: 6px;
+    .bcast-meta-top strong { color: #f5c518; font-weight: 800; }
+    .bcast-dual-pics { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
+    .bcast-side-box { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+    .bcast-pic-frame {
+      width: 100px;
+      height: 94px;
+      border-radius: 8px;
       overflow: hidden;
       background: #141820;
-      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border: 1.5px solid rgba(255, 255, 255, 0.32);
     }
-    .ov-bcast-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .ov-bcast-name {
-      margin-top: 6px;
-      font-size: 13.5px;
-      font-weight: 800;
-      color: #ffffff;
-      max-width: 100%;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .ov-bcast-mid {
+    .bcast-pic-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .bcast-p-name { margin-top: 5px; font-size: 12.5px; font-weight: 800; color: #ffffff; max-width: 100%; word-break: break-word; }
+    .bcast-center-tag {
       background: #141820;
       border: 1.5px solid #f5c518;
-      border-radius: 6px;
-      padding: 7px 12px;
+      border-radius: 8px;
+      padding: 7px 10px;
       text-align: center;
       line-height: 1.2;
-      min-width: 76px;
+      min-width: 68px;
     }
-    .ov-bcast-mid span {
-      display: block;
-      font-size: 10.5px;
-      font-weight: 700;
-      color: #d1d5db;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-    .ov-bcast-mid strong { display: block; font-size: 17px; font-weight: 900; color: #f5c518; margin-top: 2px; }
-    .ov-bcast-stats-table { margin-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.2); }
-    .ov-bcast-srow {
+    .bcast-center-tag span { display: block; font-size: 9.5px; font-weight: 700; color: #d1d5db; text-transform: uppercase; letter-spacing: 0.3px; }
+    .bcast-center-tag strong { display: block; font-size: 14px; font-weight: 900; color: #f5c518; margin-top: 2px; }
+    .bcast-stats-rows { margin-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.2); }
+    .bcast-stat-row {
       display: grid;
-      grid-template-columns: 76px 1fr 76px;
+      grid-template-columns: 68px 1fr 68px;
       align-items: center;
-      padding: 5px 6px;
+      padding: 6px 4px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-      font-size: 13px;
+      font-size: 12.5px;
     }
-    .ov-bcast-srow:last-child { border-bottom: none; }
-    .ov-sl { text-align: left; font-weight: 800; color: #ffffff; }
-    .ov-sm { text-align: center; font-size: 12.5px; color: #e5e7eb; font-weight: 700; }
-    .ov-sr { text-align: right; font-weight: 800; color: #ffffff; }
+    .bcast-stat-row:last-child { border-bottom: none; }
+    .bcast-val-l { text-align: left; font-weight: 800; color: #ffffff; }
+    .bcast-lbl-m { text-align: center; font-size: 11.5px; color: #e5e7eb; font-weight: 700; }
+    .bcast-val-r { text-align: right; font-weight: 800; color: #ffffff; }
 
-    .name-picture-popup {
-      position: absolute;
-      bottom: calc(100% + 8px);
-      width: 90px;
-      height: 98px;
+    .main-score-wrap { padding: 11px 0 6px; }
+    .main-score-grid { display: grid; grid-template-columns: 1fr 118px 1fr; align-items: start; gap: 9px; }
+    .p-col { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+    .p-photo-frame {
+      width: 96px;
+      height: 88px;
+      background: #07080a;
+      border: 3px solid transparent;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 6px;
+      transition: border-color 0.2s ease;
+    }
+    .p-photo-frame.is-playing { border-color: #f5c518; }
+    .p-photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .p-name { font-size: 13px; font-weight: 700; color: #ffffff; line-height: 1.22; max-width: 100%; word-break: break-word; }
+
+    .mid-col { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
+    .mid-dark-box {
+      width: 100%;
+      background: #07080a;
+      border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 6px;
-      overflow: hidden;
-      background: #090d16;
-      border: 1.5px solid #f5c518;
-      opacity: 0;
-      transform: translate3d(0, 8px, 0) scale(0.94);
-      transform-origin: bottom center;
-      pointer-events: none;
-      transition: opacity 0.22s ease, transform 0.24s ease;
-      z-index: 10;
+      padding: 4.5px 7px 5.5px;
+      text-align: center;
     }
-    .name-picture-popup.show { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-    .name-picture-popup.left-side { left: 14px; }
-    .name-picture-popup.right-side { right: 14px; }
-    .name-picture-popup img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-    .main-strip {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      align-items: stretch;
-      height: 30px;
-      width: 100%;
-      border-radius: 5px;
-      overflow: hidden;
-      background: var(--bar-bg, #f5c518);
-      color: var(--bar-text, #111827);
-      border: 1.25px solid rgba(255, 255, 255, 0.65);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.48);
-      transition: background-color 0.22s ease, color 0.22s ease;
-    }
-
-    .player-side {
-      flex: 1;
+    .mid-label { font-size: 10px; color: #d1d5db; font-weight: 600; display: block; }
+    .mid-nums {
       display: flex;
       align-items: center;
-      padding: 0 10px;
-      gap: 8px;
-      min-width: 0;
-    }
-    .player-side.right { justify-content: flex-end; }
-
-    .player-flag {
-      width: 28px;
-      height: 17px;
-      object-fit: cover;
-      border: 1px solid rgba(0, 0, 0, 0.45);
-      background: #1e293b;
-      flex-shrink: 0;
-      border-radius: 3px;
-      transition: border-radius 0.2s ease;
-    }
-    .player-flag.circle { width: 20px; height: 20px; border-radius: 50%; }
-
-    .player-name {
-      font-size: 14.5px;
+      justify-content: space-between;
+      width: 100%;
+      padding: 2px 5px 0;
+      font-size: 15px;
       font-weight: 800;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      letter-spacing: 0.1px;
-      line-height: 1.1;
-    }
-
-    .center-cluster { display: flex; align-items: stretch; flex-shrink: 0; }
-    .turn-cell {
-      width: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 10.5px;
-      font-weight: 900;
-      color: var(--bar-text, #111827);
-    }
-    .points-cell {
-      background: #ffffff;
-      color: #090d16;
-      min-width: 46px;
-      padding: 0 7px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15.5px;
-      font-weight: 900;
-      line-height: 1;
-      border-left: 1px solid rgba(0, 0, 0, 0.2);
-      border-right: 1px solid rgba(0, 0, 0, 0.2);
-    }
-    .frames-cell {
-      background: var(--center-box, #0d9488);
       color: #ffffff;
-      padding: 0 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      font-size: 15.5px;
-      font-weight: 900;
-      min-width: 104px;
-      line-height: 1;
-      border-left: 1px solid rgba(255, 255, 255, 0.3);
-      border-right: 1px solid rgba(255, 255, 255, 0.3);
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-      transition: background-color 0.22s ease;
     }
-    .best-of-text { font-size: 12px; font-weight: 800; opacity: 0.96; }
+    .frame-count-mid { font-size: 12px; font-weight: 800; color: #f5c518; }
 
-    .sub-drawer {
-      display: flex;
-      justify-content: center;
-      width: 100%;
-      padding: 0 2px;
-      overflow: hidden;
-      max-height: 44px;
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-    }
+    .break-panel { width: 100%; background: #f5c518; border-radius: 6px; padding: 4.5px 7px 5.5px; text-align: center; }
+    .break-panel-lbl { font-size: 9.5px; color: #111827; font-weight: 700; display: block; }
+    .break-panel-val { font-size: 16.5px; color: #090a0d; font-weight: 900; display: block; line-height: 1.15; margin-top: 1px; }
 
-    .sub-bar {
-      width: 100%;
-      min-height: 26px;
-      background: var(--sub-bar, #090d16);
-      color: #ffffff;
-      border-bottom-left-radius: 5px;
-      border-bottom-right-radius: 5px;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      border-top: none;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
-      display: grid;
+    .full-break-line { width: 100%; height: 1.5px; background: rgba(255, 255, 255, 0.24); margin-top: 7px; }
+
+    /* Compact black pill only around actual text/balls, no border line */
+    .rep-synced-bar {
+      display: none;
+      margin-top: 7px;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      gap: 0;
-      padding: 2px 0;
-      font-size: 11px;
+      gap: 6px;
+      min-height: 24px;
+      font-size: 10.5px;
       font-weight: 800;
-      white-space: nowrap;
-      line-height: 1.1;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
-      transition: background-color 0.22s ease;
+      background: transparent;
+      border: none;
+      padding: 0;
     }
-
-    .sub-slot-left {
+    .rep-synced-bar.show {
+      display: grid;
+    }
+    .rep-sync-left {
       display: flex;
       align-items: center;
       justify-content: flex-start;
-      padding-left: 46px;
-      padding-right: 8px;
-      gap: 6px;
+      gap: 4px;
       min-width: 0;
     }
-
-    .sub-slot-center {
-      width: 232px;
-      flex-shrink: 0;
+    .rep-sync-center {
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 4px;
       text-align: center;
-      gap: 6px;
+      white-space: nowrap;
     }
-
-    .sub-slot-right {
+    .rep-sync-right {
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      padding-left: 8px;
-      padding-right: 46px;
-      gap: 6px;
+      gap: 4px;
       min-width: 0;
     }
-
-    .sub-metric-line {
+    .rep-sync-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      color: #f8fafc;
-      font-size: 11px;
-      font-weight: 800;
-    }
-
-    .frame-time-box {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: #f8fafc;
-      font-size: 11px;
-      font-weight: 800;
-    }
-    .frame-time-val {
-      color: #f8fafc;
-      font-weight: 900;
-    }
-
-    .pot-balls-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: nowrap;
-    }
-    .pot-balls-meta {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: #f8fafc;
-      font-size: 11px;
-      font-weight: 800;
-    }
-    .pot-break-highlight {
-      color: #f8fafc;
-      font-weight: 900;
-    }
-    .pot-balls-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+      gap: 5px;
+      width: fit-content;
+      max-width: 100%;
+      background: #07080a;
+      color: #ffffff;
+      border: none;
+      padding: 3px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+      line-height: 1.2;
     }
 
     /* Plain 3D balls without numbers */
     .snooker-ball-badge {
       position: relative;
       display: inline-block;
-      width: 15px;
-      height: 15px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
       border: none;
       outline: none;
       box-shadow:
-        inset 2px 2px 3.2px rgba(255, 255, 255, 0.65),
-        inset -2.2px -2.8px 4.2px rgba(0, 0, 0, 0.75),
+        inset 2px 2px 2.8px rgba(255, 255, 255, 0.65),
+        inset -2px -2.5px 3.8px rgba(0, 0, 0, 0.75),
         0 2px 4px rgba(0, 0, 0, 0.65);
       overflow: hidden;
       flex-shrink: 0;
     }
     .snooker-ball-badge::before {
+      content: "";
+      position: absolute;
+      top: 1.2px;
+      left: 2.2px;
+      width: 5px;
+      height: 2.8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.78);
+      transform: rotate(-28deg);
+      pointer-events: none;
+    }
+    .ball-1 { background: radial-gradient(circle at 30% 26%, #ff9e9e, #ef4444 46%, #b91c1c 82%, #5c0909 100%); }
+    .ball-2 { background: radial-gradient(circle at 30% 26%, #fef9c3, #facc15 48%, #eab308 82%, #854d0e 100%); }
+    .ball-3 { background: radial-gradient(circle at 30% 26%, #bbf7d0, #22c55e 46%, #15803d 82%, #064e24 100%); }
+    .ball-4 { background: radial-gradient(circle at 30% 26%, #fde68a, #b45309 48%, #78350f 84%, #3b1402 100%); }
+    .ball-5 { background: radial-gradient(circle at 30% 26%, #bfdbfe, #3b82f6 46%, #1d4ed8 82%, #0f296e 100%); }
+    .ball-6 { background: radial-gradient(circle at 30% 26%, #fbcfe8, #f472b6 46%, #db2777 82%, #70123d 100%); }
+    .ball-7 { background: radial-gradient(circle at 30% 26%, #64748b, #1e293b 48%, #090d16 84%, #000000 100%); }
+    .rep-balls-row { display: inline-flex; align-items: center; gap: 3.5px; }
+
+    .pts-rem-card {
+      background: #07080a;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      padding: 8.5px 11px;
+      margin-top: 8px;
+    }
+    .pts-rem-head { font-size: 10.5px; color: #e5e7eb; font-weight: 700; margin-bottom: 6px; text-align: center; }
+    .pts-rem-line { display: flex; align-items: center; justify-content: center; gap: 7.5px; flex-wrap: wrap; }
+    .pts-rem-num { font-size: 12px; font-weight: 800; color: #ffffff; }
+    .pipe { color: rgba(255, 255, 255, 0.28); font-weight: 500; }
+
+    /* 3D balls with crisp bright yellow (no oily/muddy tint) */
+    .flat-ball {
+      position: relative;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow:
+        inset 2px 2px 3px rgba(255, 255, 255, 0.65),
+        inset -2px -2.5px 3.8px rgba(0, 0, 0, 0.72),
+        0 2px 4px rgba(0, 0, 0, 0.65);
+    }
+    .flat-ball::before {
       content: "";
       position: absolute;
       top: 1.5px;
@@ -439,157 +328,487 @@
       transform: rotate(-28deg);
       pointer-events: none;
     }
+    .flat-ball.sm { width: 15px; height: 15px; }
+    .flat-ball.red { background: radial-gradient(circle at 30% 26%, #ff9e9e, #ef4444 46%, #b91c1c 82%, #5c0909 100%); }
+    .flat-ball.yellow { background: radial-gradient(circle at 30% 26%, #fef9c3, #facc15 48%, #eab308 82%, #854d0e 100%); }
+    .flat-ball.green { background: radial-gradient(circle at 30% 26%, #bbf7d0, #22c55e 46%, #15803d 82%, #064e24 100%); }
+    .flat-ball.brown { background: radial-gradient(circle at 30% 26%, #fde68a, #b45309 48%, #78350f 84%, #3b1402 100%); }
+    .flat-ball.blue { background: radial-gradient(circle at 30% 26%, #bfdbfe, #3b82f6 46%, #1d4ed8 82%, #0f296e 100%); }
+    .flat-ball.pink { background: radial-gradient(circle at 30% 26%, #fbcfe8, #f472b6 46%, #db2777 82%, #70123d 100%); }
+    .flat-ball.black { background: radial-gradient(circle at 30% 26%, #64748b, #1e293b 48%, #090d16 84%, #000000 100%); }
+    .flat-ball.white { background: radial-gradient(circle at 30% 26%, #ffffff, #f1f5f9 55%, #cbd5e1 88%, #94a3b8 100%); }
+    .b-red-cnt { font-size: 12.5px; font-weight: 800; color: #ffffff; margin-left: -2px; }
 
-    .ball-1 { background: radial-gradient(circle at 30% 26%, #ff9e9e, #ef4444 46%, #b91c1c 82%, #5c0909 100%); }
-    .ball-2 { background: radial-gradient(circle at 30% 26%, #fef9c3, #facc15 48%, #eab308 82%, #854d0e 100%); }
-    .ball-3 { background: radial-gradient(circle at 30% 26%, #bbf7d0, #22c55e 46%, #15803d 82%, #064e24 100%); }
-    .ball-4 { background: radial-gradient(circle at 30% 26%, #fde68a, #b45309 48%, #78350f 84%, #3b1402 100%); }
-    .ball-5 { background: radial-gradient(circle at 30% 26%, #bfdbfe, #3b82f6 46%, #1d4ed8 82%, #0f296e 100%); }
-    .ball-6 { background: radial-gradient(circle at 30% 26%, #fbcfe8, #f472b6 46%, #db2777 82%, #70123d 100%); }
-    .ball-7 { background: radial-gradient(circle at 30% 26%, #64748b, #1e293b 48%, #090d16 84%, #000000 100%); }
-
-    .sep { color: rgba(255, 255, 255, 0.45); font-weight: 600; }
-
-    @media (max-width: 720px) {
-      .overlay-rotator { padding: 0 8px 42px; }
-      .broadcast-wrap { width: 98vw; }
-      .main-strip { height: 27px; }
-      .player-name { font-size: 12px; }
-      .player-flag { width: 22px; height: 14px; }
-      .points-cell { min-width: 36px; font-size: 13px; padding: 0 4px; }
-      .frames-cell { min-width: 78px; font-size: 13px; padding: 0 5px; }
-      .best-of-text { font-size: 10px; }
-      .sub-slot-center { width: 178px; }
-      .sub-slot-left { padding-left: 36px; padding-right: 4px; }
-      .sub-slot-right { padding-left: 4px; padding-right: 36px; }
-      .sub-bar { font-size: 10px; min-height: 22px; }
-      .sub-metric-line, .frame-time-box, .pot-balls-meta { font-size: 9.5px; gap: 3px; }
-      .snooker-ball-badge { width: 13px; height: 13px; }
-      .name-picture-popup { width: 74px; height: 82px; }
-      .overlay-timer-pill { font-size: 11.5px; padding: 5px 10px; gap: 7px; }
-      .ov-bcast-pic { width: 68px; height: 62px; }
-      .ov-bcast-name { font-size: 11.5px; }
-      .ov-bcast-mid { padding: 5px 8px; min-width: 60px; }
-      .ov-bcast-mid strong { font-size: 14px; }
-      .ov-bcast-srow { font-size: 11.5px; grid-template-columns: 52px 1fr 52px; }
+    .players-sections-wrap { margin-top: 11px; position: relative; display: flex; flex-direction: column; gap: 9px; overflow: visible; }
+    .cue-full-border-box {
+      position: absolute;
+      top: 18px;
+      bottom: 2px;
+      right: 0;
+      width: 78px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 7px;
+      pointer-events: none;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4px;
+      overflow: visible;
     }
+    .player-shot-block { background: transparent; border: none; padding: 4px 84px 4px 0; position: relative; overflow: visible; }
+    .player-shot-title { font-size: 12.5px; font-weight: 700; color: #ffffff; margin-bottom: 5px; }
+    .shot-stage { display: grid; grid-template-columns: 78px 1fr; gap: 8px; align-items: end; overflow: visible; }
+    .active-player-thumb {
+      width: 78px;
+      height: 108px;
+      border-radius: 7px;
+      border: 3px solid transparent;
+      overflow: hidden;
+      background: #12141a;
+      transition: border-color 0.2s ease;
+    }
+    .player-shot-block.is-playing .active-player-thumb { border-color: #f5c518; }
+    .active-player-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .cards-carousel { display: flex; align-items: stretch; gap: 6px; overflow-x: auto; padding-bottom: 0; scrollbar-width: none; }
+    .cards-carousel::-webkit-scrollbar { display: none; }
+
+    .pot-item-card {
+      flex: 0 0 68px;
+      border-radius: 6px;
+      padding: 6.5px 3.5px;
+      background: #07080a;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      height: 108px;
+    }
+    .pot-item-card.red-pot { background: #dc142c; }
+    .pot-item-card.pink-pot { background: #db2777; }
+    .pot-item-card.yellow-pot { background: #eab308; }
+    .pot-item-card.green-pot { background: #15803d; }
+    .pot-item-card.brown-pot { background: #78350f; }
+    .pot-item-card.blue-pot { background: #1d4ed8; }
+    .pot-item-card.black-pot { background: #07080a; }
+    .pot-item-card.break-pot { background: #dc142c; border-color: rgba(255, 255, 255, 0.35); }
+    .pot-item-card.miss-pot { background: #07080a; }
+    .pot-top-lbl { font-size: 9px; font-weight: 800; letter-spacing: 0.45px; color: #ffffff; text-transform: uppercase; }
+    .pot-item-card.yellow-pot .pot-top-lbl,
+    .pot-item-card.yellow-pot .pot-meta-top,
+    .pot-item-card.yellow-pot .pot-meta-nums { color: #111827; }
+
+    .double-ring {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 2px auto;
+    }
+    .double-ring-inner {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-white-ball { width: 13px; height: 13px; border-radius: 50%; background: #ffffff; }
+    .break-triangle-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; margin: 2px auto; }
+    .break-tri-row { display: flex; align-items: center; justify-content: center; gap: 3px; }
+    .break-tri-ball { width: 8px; height: 8px; border-radius: 50%; background: #ffffff; }
+    .pot-bottom-meta { width: 100%; line-height: 1.15; }
+    .pot-meta-top { display: flex; justify-content: space-between; align-items: center; font-size: 8px; font-weight: 700; color: rgba(255, 255, 255, 0.92); padding: 0 2px; }
+    .pot-meta-nums { display: flex; justify-content: space-between; align-items: center; font-size: 9.5px; font-weight: 800; color: #ffffff; padding: 1px 2px 0; }
+    .pot-taken-lbl { font-size: 9px; font-weight: 800; color: #f5c518; letter-spacing: 0.4px; text-transform: uppercase; margin-top: 2px; }
+
+    .cue-slot-zone {
+      height: 108px;
+      width: 100%;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 4px 2px 2px;
+      gap: 4px;
+      opacity: 0;
+      overflow: visible;
+      transition: opacity 0.22s ease, border-color 0.22s ease;
+    }
+    .cue-slot-zone.active-cue { opacity: 1; border-color: rgba(255, 255, 255, 0.22); }
+    .cue-slot-zone.shot-fading { opacity: 0; }
+    .cue-playing-label { font-size: 7px; font-weight: 700; color: #e5e7eb; letter-spacing: 0.6px; text-transform: uppercase; line-height: 1; }
+    .cue-white-ball {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #ffffff 0%, #e5e7eb 65%, #9ca3af 100%);
+      box-shadow: 0 3px 7px rgba(0, 0, 0, 0.65), inset 0 -2px 3px rgba(0, 0, 0, 0.25);
+      margin-top: 1px;
+      transform: translateY(0px) scale(1);
+      opacity: 1;
+      transition: transform 0.34s cubic-bezier(0.18, 0.89, 0.32, 1), opacity 0.34s ease-out;
+    }
+    .cue-white-ball.potted-gone { transform: translateY(-44px) scale(0.92); opacity: 0; }
+    .cue-action-area { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 2px; overflow: visible; }
+
+    @keyframes cueUpDownStroke {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-16px); }
+      100% { transform: translateY(0px); }
+    }
+    .hollow-cue-stick {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translateY(0px);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+    .hollow-cue-stick.aiming-loop { animation: cueUpDownStroke 0.85s ease-in-out infinite; }
+    .hollow-cue-stick.hit-stroke { animation: none; transform: translateY(-24px) scaleY(1.05); }
+    .hollow-cue-stick.follow-through { animation: none; transform: translateY(-18px); opacity: 0.35; }
+    .hollow-tip-cap {
+      width: 8px;
+      height: 9px;
+      border-top: 2px solid #f8fafc;
+      border-left: 2px solid #f8fafc;
+      border-right: 2px solid #f8fafc;
+      border-top-left-radius: 6px;
+      border-top-right-radius: 6px;
+      background: transparent;
+    }
+    .hollow-cue-shaft {
+      width: 8px;
+      height: 36px;
+      border-left: 2px solid #e5e7eb;
+      border-right: 2px solid #e5e7eb;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.14), transparent);
+    }
+
+    .more-matches-wrap { margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.16); }
+    .more-matches-btn {
+      width: 100%;
+      background: #07080a;
+      color: #f5c518;
+      border: 1.5px solid #f5c518;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .more-matches-btn:hover { background: #141820; }
+    .more-matches-drawer {
+      display: none;
+      margin-top: 8px;
+      background: #07080a;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 8px;
+    }
+    .more-matches-drawer.open { display: block; }
+    .mm-round-box { margin-bottom: 10px; }
+    .mm-round-box:last-child { margin-bottom: 0; }
+    .mm-round-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #f5c518;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      padding-bottom: 3px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .mm-pair-card {
+      background: #141820;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      padding: 7px 8px;
+      margin-bottom: 7px;
+    }
+    .mm-pair-card:last-child { margin-bottom: 0; }
+    .mm-top-dt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #e5e7eb;
+      margin-bottom: 6px;
+    }
+    .mm-pair-grid { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; }
+    .mm-player-col { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+    .mm-photo-box {
+      width: 72px;
+      height: 68px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #07080a;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+    }
+    .mm-photo-box.is-win { border-color: #4ade80; }
+    .mm-photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .mm-player-name { margin-top: 4px; font-size: 10.5px; font-weight: 800; color: #ffffff; line-height: 1.15; max-width: 100%; word-break: break-word; }
+    .mm-player-name.is-win { color: #4ade80; }
+    .mm-player-name.is-tbd { color: #9ca3af; font-style: italic; }
+    .mm-center-bo {
+      background: #07080a;
+      border: 1.5px solid #f5c518;
+      border-radius: 6px;
+      padding: 5px 8px;
+      text-align: center;
+      line-height: 1.15;
+    }
+    .mm-bo-lbl { display: block; font-size: 8.5px; font-weight: 700; color: #d1d5db; text-transform: uppercase; }
+    .mm-bo-num { display: block; font-size: 12px; font-weight: 900; color: #f5c518; margin-top: 1px; }
+    .mm-empty { font-size: 11px; color: #d1d5db; text-align: center; padding: 6px; }
   </style>
 </head>
 <body>
-  <div class="overlay-rotator" id="overlayRotator">
-    <div class="broadcast-wrap" id="broadcastWrap">
-      <div class="overlay-timer-pill" id="ovTimerBanner">
-        <span class="overlay-timer-title" id="ovTimerLabel">BREAK TIME</span>
-        <span>Remaining: <strong class="overlay-timer-rem" id="ovTimerRem">00:00</strong></span>
-        <span class="overlay-timer-next">Next Match: <strong id="ovTimerNext">--:--</strong></span>
-      </div>
+  <div class="mobile-scaler">
+    <div class="top-brand">
+      <h1 class="tourney-heading" id="repTourneyTitle">Club Championship</h1>
+    </div>
 
-      <div class="ov-bcast-card" id="ovMatchCardShowcase">
-        <div class="ov-bcast-head">
-          <span id="ovMatchCardStage">Round 1</span>
-          <strong id="ovMatchCardTimeDate">18:00 • 10th Dec 2026</strong>
-        </div>
-        <div class="ov-bcast-pics">
-          <div class="ov-bcast-p">
-            <div class="ov-bcast-pic"><img id="ovMatchCardPhotoP1" src="" alt="P1" /></div>
-            <div class="ov-bcast-name" id="ovMatchCardNameP1">Player 1</div>
-          </div>
-          <div class="ov-bcast-mid">
-            <span>Best Of</span>
-            <strong id="ovMatchCardBo">5</strong>
-          </div>
-          <div class="ov-bcast-p">
-            <div class="ov-bcast-pic"><img id="ovMatchCardPhotoP2" src="" alt="P2" /></div>
-            <div class="ov-bcast-name" id="ovMatchCardNameP2">Player 2</div>
-          </div>
-        </div>
+    <div class="info-grid">
+      <div>
+        <div class="info-strong" id="repMatchDate">9th December 2026</div>
+        <div class="info-sub" id="repMatchTime">18:00</div>
       </div>
+      <div>
+        <div class="info-strong" id="repVenue">Blackpool, England</div>
+        <div class="info-sub" id="repStage">Group A - Round 1</div>
+      </div>
+      <div>
+        <div class="info-sub">Match<br />No:</div>
+        <div class="info-strong" id="repMatchNo">1</div>
+      </div>
+    </div>
 
-      <div class="ov-bcast-card" id="ovStatsCardShowcase">
-        <div class="ov-bcast-head">
-          <span>CURRENT MATCH &amp; STATS</span>
-          <strong id="ovStatsCardBreakLabel">Active Break</strong>
+    <div class="break-countdown-banner" id="repBreakTimerBanner">
+      <div>
+        <div class="break-banner-label" id="repBreakTimerLabel">BREAK TIME</div>
+        <div class="break-banner-rem">Remaining Time: <span id="repBreakRemText">00:00</span></div>
+      </div>
+      <div class="break-banner-next">
+        Next Match Time
+        <strong id="repNextMatchClockText">--:--</strong>
+      </div>
+    </div>
+
+    <div class="bcast-showcase-card" id="repMatchCardShowcase">
+      <div class="bcast-meta-top">
+        <span id="repMatchCardStage">Round 1</span>
+        <strong id="repMatchCardTimeDate">18:00 • 10th Dec 2026</strong>
+      </div>
+      <div class="bcast-dual-pics">
+        <div class="bcast-side-box">
+          <div class="bcast-pic-frame">
+            <img id="repMatchCardPhotoP1" src="" alt="Player 1" />
+          </div>
+          <div class="bcast-p-name" id="repMatchCardNameP1">Player 1</div>
         </div>
-        <div class="ov-bcast-pics">
-          <div class="ov-bcast-p">
-            <div class="ov-bcast-pic"><img id="ovStatsCardPhotoP1" src="" alt="P1" /></div>
-            <div class="ov-bcast-name" id="ovStatsCardNameP1">Player 1</div>
-          </div>
-          <div class="ov-bcast-mid">
-            <span>Break</span>
-            <strong id="ovStatsCardBreakVal">0</strong>
-          </div>
-          <div class="ov-bcast-p">
-            <div class="ov-bcast-pic"><img id="ovStatsCardPhotoP2" src="" alt="P2" /></div>
-            <div class="ov-bcast-name" id="ovStatsCardNameP2">Player 2</div>
-          </div>
+        <div class="bcast-center-tag">
+          <span>Best Of</span>
+          <strong id="repMatchCardBo">5</strong>
         </div>
-        <div class="ov-bcast-stats-table">
-          <div class="ov-bcast-srow">
-            <span class="ov-sl" id="ovStatPointsP1">0</span>
-            <span class="ov-sm">Points</span>
-            <span class="ov-sr" id="ovStatPointsP2">0</span>
+        <div class="bcast-side-box">
+          <div class="bcast-pic-frame">
+            <img id="repMatchCardPhotoP2" src="" alt="Player 2" />
           </div>
-          <div class="ov-bcast-srow">
-            <span class="ov-sl" id="ovStatFramesP1">0</span>
-            <span class="ov-sm">Frames</span>
-            <span class="ov-sr" id="ovStatFramesP2">0</span>
-          </div>
-          <div class="ov-bcast-srow">
-            <span class="ov-sl" id="ovStatBreakP1">0</span>
-            <span class="ov-sm">Current Break</span>
-            <span class="ov-sr" id="ovStatBreakP2">0</span>
-          </div>
-          <div class="ov-bcast-srow">
-            <span class="ov-sl" id="ovStatBestBreakP1">0</span>
-            <span class="ov-sm">Highest Break</span>
-            <span class="ov-sr" id="ovStatBestBreakP2">0</span>
-          </div>
-          <div class="ov-bcast-srow">
-            <span class="ov-sl" id="ovStatMatchesP1">0</span>
-            <span class="ov-sm">Matches</span>
-            <span class="ov-sr" id="ovStatMatchesP2">0</span>
-          </div>
+          <div class="bcast-p-name" id="repMatchCardNameP2">Player 2</div>
         </div>
       </div>
+    </div>
 
-      <div class="name-picture-popup left-side" id="popupP1">
-        <img id="popImgP1" src="" alt="Player 1" />
+    <div class="bcast-showcase-card" id="repStatsCardShowcase">
+      <div class="bcast-meta-top">
+        <span>CURRENT MATCH &amp; STATS</span>
+        <strong id="repStatsCardBreakLabel">Active Break</strong>
       </div>
-      <div class="name-picture-popup right-side" id="popupP2">
-        <img id="popImgP2" src="" alt="Player 2" />
-      </div>
-
-      <div class="main-strip" id="mainStrip">
-        <div class="player-side left">
-          <img id="flagP1" class="player-flag" src="" alt="" />
-          <span id="nameP1" class="player-name">Player 1</span>
-        </div>
-
-        <div class="center-cluster">
-          <div class="turn-cell" id="turnLeft">▶</div>
-          <div class="points-cell" id="scoreP1">0</div>
-          <div class="frames-cell">
-            <span id="framesP1">0</span>
-            <span class="best-of-text" id="bestOfText">(5)</span>
-            <span id="framesP2">0</span>
+      <div class="bcast-dual-pics">
+        <div class="bcast-side-box">
+          <div class="bcast-pic-frame">
+            <img id="repStatsCardPhotoP1" src="" alt="Player 1" />
           </div>
-          <div class="points-cell" id="scoreP2">0</div>
-          <div class="turn-cell" id="turnRight"></div>
+          <div class="bcast-p-name" id="repStatsCardNameP1">Player 1</div>
+        </div>
+        <div class="bcast-center-tag">
+          <span>Break</span>
+          <strong id="repStatsCardBreakVal">0</strong>
+        </div>
+        <div class="bcast-side-box">
+          <div class="bcast-pic-frame">
+            <img id="repStatsCardPhotoP2" src="" alt="Player 2" />
+          </div>
+          <div class="bcast-p-name" id="repStatsCardNameP2">Player 2</div>
+        </div>
+      </div>
+      <div class="bcast-stats-rows">
+        <div class="bcast-stat-row">
+          <span class="bcast-val-l" id="repStatPointsP1">0</span>
+          <span class="bcast-lbl-m">Points</span>
+          <span class="bcast-val-r" id="repStatPointsP2">0</span>
+        </div>
+        <div class="bcast-stat-row">
+          <span class="bcast-val-l" id="repStatFramesP1">0</span>
+          <span class="bcast-lbl-m">Frames</span>
+          <span class="bcast-val-r" id="repStatFramesP2">0</span>
+        </div>
+        <div class="bcast-stat-row">
+          <span class="bcast-val-l" id="repStatBreakP1">0</span>
+          <span class="bcast-lbl-m">Current Break</span>
+          <span class="bcast-val-r" id="repStatBreakP2">0</span>
+        </div>
+        <div class="bcast-stat-row">
+          <span class="bcast-val-l" id="repStatBestBreakP1">0</span>
+          <span class="bcast-lbl-m">Highest Break</span>
+          <span class="bcast-val-r" id="repStatBestBreakP2">0</span>
+        </div>
+        <div class="bcast-stat-row">
+          <span class="bcast-val-l" id="repStatMatchesP1">0</span>
+          <span class="bcast-lbl-m">Matches</span>
+          <span class="bcast-val-r" id="repStatMatchesP2">0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="winner-banner" id="repWinnerBanner"></div>
+
+    <div class="main-score-wrap">
+      <div class="main-score-grid">
+        <div class="p-col">
+          <div class="p-photo-frame is-playing" id="mainPhotoBoxP1">
+            <img id="repP1Photo" src="" alt="Player 1" />
+          </div>
+          <div class="p-name" id="repP1Name">Player 1</div>
         </div>
 
-        <div class="player-side right">
-          <span id="nameP2" class="player-name">Player 2</span>
-          <img id="flagP2" class="player-flag" src="" alt="" />
+        <div class="mid-col">
+          <div class="mid-dark-box">
+            <span class="mid-label">Frames</span>
+            <div class="mid-nums">
+              <span id="repP1Frames">0</span>
+              <span class="frame-count-mid" id="repFrameCountMid">5</span>
+              <span id="repP2Frames">0</span>
+            </div>
+          </div>
+
+          <div class="mid-dark-box">
+            <span class="mid-label">Points</span>
+            <div class="mid-nums">
+              <span id="repP1Score">0</span>
+              <span id="repP2Score">0</span>
+            </div>
+          </div>
+
+          <div class="break-panel">
+            <span class="break-panel-lbl">Current Break</span>
+            <span class="break-panel-val" id="repBreakVal">0</span>
+          </div>
+        </div>
+
+        <div class="p-col">
+          <div class="p-photo-frame" id="mainPhotoBoxP2">
+            <img id="repP2Photo" src="" alt="Player 2" />
+          </div>
+          <div class="p-name" id="repP2Name">Player 2</div>
         </div>
       </div>
 
-      <div class="sub-drawer open" id="subDrawer">
-        <div class="sub-bar" id="subBar">
-          <div class="sub-slot-left" id="subSlotLeft"></div>
-          <div class="sub-slot-center" id="subSlotCenter"></div>
-          <div class="sub-slot-right" id="subSlotRight"></div>
+      <div class="rep-synced-bar" id="repSyncedBar">
+        <div class="rep-sync-left" id="repSyncLeft"></div>
+        <div class="rep-sync-center" id="repSyncCenter"></div>
+        <div class="rep-sync-right" id="repSyncRight"></div>
+      </div>
+
+      <div class="full-break-line"></div>
+    </div>
+
+    <div class="pts-rem-card">
+      <div class="pts-rem-head">Remaining on Table &amp; Frame Situation</div>
+      <div class="pts-rem-line">
+        <span class="pts-rem-num">Rem: <span id="repRemaining">147</span> Pts</span>
+        <span class="pipe">|</span>
+        <span class="flat-ball sm red"></span>
+        <span class="b-red-cnt" id="repRedsLeft">15</span>
+        <span class="flat-ball sm yellow"></span>
+        <span class="flat-ball sm green"></span>
+        <span class="flat-ball sm brown"></span>
+        <span class="flat-ball sm blue"></span>
+        <span class="flat-ball sm pink"></span>
+        <span class="flat-ball sm black"></span>
+      </div>
+    </div>
+
+    <div class="players-sections-wrap">
+      <div class="cue-full-border-box">
+        <div class="cue-slot-zone active-cue" id="cueZoneP1">
+          <div class="cue-playing-label">PLAYING</div>
+          <div class="cue-white-ball" id="targetBallP1"></div>
+          <div class="cue-action-area">
+            <div class="hollow-cue-stick" id="cueStickP1">
+              <div class="hollow-tip-cap"></div>
+              <div class="hollow-cue-shaft"></div>
+            </div>
+          </div>
         </div>
+
+        <div class="cue-slot-zone" id="cueZoneP2">
+          <div class="cue-playing-label">PLAYING</div>
+          <div class="cue-white-ball" id="targetBallP2"></div>
+          <div class="cue-action-area">
+            <div class="hollow-cue-stick" id="cueStickP2">
+              <div class="hollow-tip-cap"></div>
+              <div class="hollow-cue-shaft"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="player-shot-block is-playing" id="shotBlockP1">
+        <div class="player-shot-title" id="shotBlockNameP1">Player 1</div>
+        <div class="shot-stage">
+          <div class="active-player-thumb">
+            <img id="repThumbP1" src="" alt="" />
+          </div>
+          <div class="cards-carousel" id="p1CardsRow"></div>
+        </div>
+      </div>
+
+      <div class="player-shot-block" id="shotBlockP2">
+        <div class="player-shot-title" id="shotBlockNameP2">Player 2</div>
+        <div class="shot-stage">
+          <div class="active-player-thumb">
+            <img id="repThumbP2" src="" alt="" />
+          </div>
+          <div class="cards-carousel" id="p2CardsRow"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="more-matches-wrap">
+      <button type="button" class="more-matches-btn" id="btnMoreMatches" onclick="toggleMoreMatches()">
+        <span id="btnMoreMatchesLabel">More Matches</span>
+        <span id="btnMoreMatchesArrow">▾</span>
+      </button>
+      <div class="more-matches-drawer" id="moreMatchesDrawer">
+        <div id="moreMatchesContent"></div>
       </div>
     </div>
   </div>
@@ -617,17 +836,9 @@
 
     const DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="140" viewBox="0 0 120 140">
-        <rect width="120" height="140" fill="#18181b"/>
-        <circle cx="60" cy="48" r="22" fill="#71717a"/>
-        <path d="M24 122c0-22 16-36 36-36s36 14 36 36" fill="#71717a"/>
-      </svg>`
-    );
-
-    const DEFAULT_FLAG = "data:image/svg+xml;utf8," + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="90" height="60" viewBox="0 0 90 60">
-        <rect width="90" height="60" fill="#1e293b"/>
-        <rect x="6" y="6" width="78" height="48" rx="4" fill="#334155"/>
-        <circle cx="45" cy="30" r="11" fill="#f5c518"/>
+        <rect width="120" height="140" fill="#232730"/>
+        <circle cx="60" cy="48" r="22" fill="#cbd5e1"/>
+        <path d="M24 122c0-22 16-36 36-36s36 14 36 36" fill="#cbd5e1"/>
       </svg>`
     );
 
@@ -642,24 +853,26 @@
       7: "Black"
     };
 
-    const defaultState = {
+    const baseState = {
       rev: 0,
-      resetSeq: 0,
+      tournamentName: "Club Championship",
+      matchDate: "9th December 2026",
+      matchTime: "18:00",
+      venue: "Blackpool, England",
+      stage: "Group A - Round 1",
+      matchNo: "1",
       bestOf: 5,
       activePlayer: 1,
-      totalReds: 15,
       redsLeft: 15,
       remaining: 147,
-      possibleBreakMax: 147,
-      possibleBreak: 147,
-      boardMaxBreak: 147,
       subBarMode: "none",
       showBreakOverlay: false,
       showBreak: false,
       breakVisible: false,
-      overlayRotation: 0,
       frameTimerRunning: false,
       frameElapsedSec: 0,
+      shotActionSeq: 0,
+      resetSeq: 0,
       customTimerLabel: "BREAK TIME",
       nextMatchTimer: null,
       broadcastCards: {
@@ -675,25 +888,29 @@
       p1BreakNum: 1,
       p2BreakNum: 1,
       activeBreakNumber: 1,
-      showPictures: false,
-      showP1Photo: false,
-      showP2Photo: false,
-      p1: { name: "Player 1", score: 0, frames: 0, currentBreak: 0, bestBreak: 0, breakBalls: [], photo: DEFAULT_AVATAR, flag: DEFAULT_FLAG },
-      p2: { name: "Player 2", score: 0, frames: 0, currentBreak: 0, bestBreak: 0, breakBalls: [], photo: DEFAULT_AVATAR, flag: DEFAULT_FLAG },
-      playerStats: {},
-      theme: { avatarShape: "square", barBg: "#f5c518", barText: "#111827", centerBox: "#0d9488", subBar: "#090d16" }
+      p1: { name: "Player 1", score: 0, frames: 0, currentBreak: 0, bestBreak: 0, breakBalls: [], photo: DEFAULT_AVATAR },
+      p2: { name: "Player 2", score: 0, frames: 0, currentBreak: 0, bestBreak: 0, breakBalls: [], photo: DEFAULT_AVATAR },
+      playerStats: {}
     };
 
     function cleanKey(str) {
       return String(str || "").replace(/[.#$[\]@]/g, "_").trim();
     }
 
-    let activeOverlayTimer = null;
-    let defaultOverlayTimerTitle = "BREAK TIME";
-    let lastSig = "";
+    let activeBreakTimerData = null;
+    let defaultReportTimerTitle = "BREAK TIME";
+    let hasInitializedBaseline = false;
+    let lastActionSeqSeen = 0;
+    let lastResetSeqSeen = 0;
+    let lastShotEventsCountSeen = 0;
+    let lastP1LenSeen = 0;
+    let lastP2LenSeen = 0;
+    let lastRenderedJson = "";
     let lastAcceptedRev = 0;
-    let lastAcceptedResetSeq = 0;
-    let latestStateRef = { ...defaultState };
+    let cueHitTimer = null;
+    let moreMatchesOpen = false;
+    let latestPayload = null;
+    let cueStateByPlayer = { 1: "idle", 2: "idle" };
     let liveFrameClockAnchorMs = null;
 
     const urlParams = new URLSearchParams(window.location.search);
@@ -707,96 +924,38 @@
     let currentUidKey = rawUidParam || savedUid || "guest_local";
     let attachedFirebaseUid = "";
 
-    function getStorageKeyForUid(uKey, chKey = channelKey) {
-      const targetCh = cleanKey(chKey || "main_live");
-      const uClean = cleanKey(uKey || "");
-      return uClean ? `snooker_live_state_${uClean}_${targetCh}` : `snooker_live_state_latest_${targetCh}`;
+    function toggleMoreMatches() {
+      moreMatchesOpen = !moreMatchesOpen;
+      document.getElementById("moreMatchesDrawer").classList.toggle("open", moreMatchesOpen);
+      document.getElementById("btnMoreMatchesLabel").textContent = moreMatchesOpen ? "Hide Matches" : "More Matches";
+      document.getElementById("btnMoreMatchesArrow").textContent = moreMatchesOpen ? "▴" : "▾";
+      if (moreMatchesOpen) renderTournamentPairsList(latestPayload || baseState);
     }
 
-    function formatCountdownSec(totalSec) {
-      const s = Math.max(0, Math.floor(Number(totalSec) || 0));
-      const h = Math.floor(s / 3600);
-      const m = Math.floor((s % 3600) / 60);
-      const sec = s % 60;
-      if (h > 0) return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
-      return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    function formatFrameClock(totalSec) {
-      const s = Math.max(0, Math.floor(Number(totalSec) || 0));
-      const h = Math.floor(s / 3600);
-      const m = Math.floor((s % 3600) / 60);
-      const sec = s % 60;
-      if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
-      return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
-    }
-
-    function getCurrentRealtimeFrameSec(d) {
-      const baseSec = Math.max(0, Number(d && d.frameElapsedSec) || 0);
-      const isRunning = Boolean(d && d.frameTimerRunning);
-      if (!isRunning) {
-        liveFrameClockAnchorMs = null;
-        return baseSec;
+    /**
+     * Calculates remaining points from redsLeft (each red + accompanying color = 8 pts, plus 27 pts for colors 2..7).
+     */
+    function computeRemainingPoints(src) {
+      const hasRedsLeft = src && src.redsLeft !== undefined && src.redsLeft !== null && src.redsLeft !== "";
+      if (hasRedsLeft) {
+        const reds = Math.max(0, Number(src.redsLeft) || 0);
+        const byReds = reds > 0 ? (reds * 8) + 27 : 27;
+        const explicitRem = Number(src.remaining);
+        if (reds === 0 && Number.isFinite(explicitRem) && explicitRem >= 0 && explicitRem <= 27) {
+          return explicitRem;
+        }
+        return byReds;
       }
-      if (!liveFrameClockAnchorMs) {
-        liveFrameClockAnchorMs = Date.now() - (baseSec * 1000);
-      }
-      return Math.max(baseSec, Math.floor((Date.now() - liveFrameClockAnchorMs) / 1000));
-    }
-
-    function extractOverlayTimer(d, defaultTitle) {
-      const candidates = [d && d.nextMatchTimer, d && d.breakTimer, d && d.customTimer, d && d.timer].filter((x) => x && typeof x === "object");
-      const raw = candidates[0] || {};
-      const now = Date.now();
-
-      let endMs = Number(raw.targetEndMs ?? raw.endTimeMs ?? raw.endAtMs ?? raw.endTime ?? raw.endsAt ?? raw.finishAt ?? d?.timerEndMs ?? 0);
-      if (endMs > 0 && endMs < 1e12) endMs = endMs * 1000;
-
-      const durSec = Number(raw.remainingSeconds ?? raw.remSeconds ?? raw.remSec ?? raw.secondsLeft ?? raw.durationSec ?? raw.durationSeconds ?? raw.seconds ?? d?.timerSeconds ?? 0);
-      const startedAtRaw = Number(raw.startedAt ?? raw.startTime ?? raw.startMs ?? 0);
-      const startedAtMs = startedAtRaw > 0 && startedAtRaw < 1e12 ? startedAtRaw * 1000 : startedAtRaw;
-
-      if (!endMs && durSec > 0) endMs = (startedAtMs > 0 ? startedAtMs : now) + durSec * 1000;
-
-      const explicitFlag = raw.active === true || raw.running === true || raw.isRunning === true || raw.enabled === true || raw.visible === true || raw.show === true || d?.timerActive === true || d?.breakTimerActive === true;
-      const explicitOff = raw.active === false || raw.running === false || raw.isRunning === false || raw.enabled === false || raw.visible === false || raw.show === false || raw.stopped === true;
-
-      const isActive = !explicitOff && (explicitFlag || (endMs > now));
-      const label = raw.label || raw.title || raw.timerLabel || d?.customTimerLabel || defaultTitle || "BREAK TIME";
-      const nextMatchTimeText = raw.nextMatchTimeText || raw.nextMatchTime || raw.nextTime || d?.nextMatchTimeText || "--:--";
-
-      return { active: Boolean(isActive && endMs > 0), targetEndMs: endMs, label, nextMatchTimeText };
-    }
-
-    function tickOverlayTimer() {
-      const banner = document.getElementById("ovTimerBanner");
-      const lblEl = document.getElementById("ovTimerLabel");
-      const remEl = document.getElementById("ovTimerRem");
-      const nextEl = document.getElementById("ovTimerNext");
-      if (!banner || !remEl || !nextEl) return;
-
-      const t = activeOverlayTimer;
-      if (!t || !t.active || !t.targetEndMs) {
-        banner.classList.remove("show");
-        return;
-      }
-
-      const remSec = Math.max(0, Math.ceil((Number(t.targetEndMs) - Date.now()) / 1000));
-      banner.classList.add("show");
-      if (lblEl) lblEl.textContent = (t.label || defaultOverlayTimerTitle || "BREAK TIME");
-      remEl.textContent = formatCountdownSec(remSec);
-      nextEl.textContent = t.nextMatchTimeText || "--:--";
-    }
-
-    function applyRotation(deg) {
-      const valid = [0, 90, 180, 270];
-      const angle = valid.includes(Number(deg)) ? Number(deg) : 0;
-      const rotator = document.getElementById("overlayRotator");
-      if (!rotator) return;
-      rotator.classList.remove("rot-90", "rot-180", "rot-270");
-      if (angle === 90) rotator.classList.add("rot-90");
-      else if (angle === 180) rotator.classList.add("rot-180");
-      else if (angle === 270) rotator.classList.add("rot-270");
+      const explicitRem = Number(src && src.remaining);
+      return Number.isFinite(explicitRem) && explicitRem >= 0 ? explicitRem : 147;
     }
 
     function normalizePotList(rawList) {
@@ -840,41 +999,6 @@
       if (lbl.includes("pink")) return 6;
       if (lbl.includes("black")) return 7;
       return null;
-    }
-
-    /**
-     * Calculates remaining points from redsLeft (each red + accompanying color = 8 pts, plus 27 pts for colors 2..7).
-     * When redsLeft === 0, falls back to explicit remaining if lower than 27, else 27.
-     */
-    function computeRemainingFromReds(src) {
-      const hasRedsLeft = src && src.redsLeft !== undefined && src.redsLeft !== null && src.redsLeft !== "";
-      if (hasRedsLeft) {
-        const reds = Math.max(0, Number(src.redsLeft) || 0);
-        const byReds = reds > 0 ? (reds * 8) + 27 : 27;
-        const explicitRem = Number(src.remaining);
-        if (reds === 0 && Number.isFinite(explicitRem) && explicitRem >= 0 && explicitRem <= 27) {
-          return explicitRem;
-        }
-        return byReds;
-      }
-      const explicitRem = Number(src && src.remaining);
-      return Number.isFinite(explicitRem) && explicitRem >= 0 ? explicitRem : 147;
-    }
-
-    function getPossibleAndBreakValues(s, rawData) {
-      const src = rawData || s || {};
-      const activePlayer = Number(src.activePlayer) === 2 ? 2 : 1;
-
-      const breakVal = Math.max(0, Number(
-        (s && s.activeBreak != null ? s.activeBreak : null) ??
-        (activePlayer === 2 ? src.p2?.currentBreak : src.p1?.currentBreak) ??
-        0
-      ));
-
-      const remainingVal = computeRemainingFromReds(src);
-      const possibleVal = breakVal + remainingVal;
-
-      return { possibleVal, breakVal, remainingVal };
     }
 
     function getCurrentBreakPots(potList, breakVal, playerBreakNum = null, playerBreakBalls = null) {
@@ -923,11 +1047,8 @@
     }
 
     // Plain 3D balls without numbers inside
-    function buildBallsBadgesOnlyHtml(potList, breakVal = null, playerBreakNum = null, playerBreakBalls = null) {
-      const rawPots = breakVal !== null
-        ? getCurrentBreakPots(potList, breakVal, playerBreakNum, playerBreakBalls)
-        : normalizePotList(potList).filter((x) => !isNonPotAction(x));
-
+    function buildBreakBallBadgesHtml(potList, breakVal, playerBreakNum = null, playerBreakBalls = null) {
+      const rawPots = getCurrentBreakPots(potList, breakVal, playerBreakNum, playerBreakBalls);
       const countsByBall = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 };
       let freeBallCount = 0;
 
@@ -936,12 +1057,8 @@
         if (num === null) continue;
         const explicitCount = Number(item.count ?? item.qty ?? item.times);
         const addCount = Number.isFinite(explicitCount) && explicitCount > 0 ? Math.floor(explicitCount) : 1;
-
-        if (isFreeBallPotItem(item)) {
-          freeBallCount += addCount;
-        } else {
-          countsByBall[num] += addCount;
-        }
+        if (isFreeBallPotItem(item)) freeBallCount += addCount;
+        else countsByBall[num] += addCount;
       }
 
       const badges = [];
@@ -957,69 +1074,121 @@
         badges.push(`<span class="snooker-ball-badge ball-1" title="Free Ball"></span>`);
       }
 
-      return badges.join("");
+      return badges.length ? `<span class="rep-balls-row">${badges.join("")}</span>` : "";
     }
 
-    function buildBreakWithBallsHtml(potList, breakVal, playerBreakNum = null, playerBreakBalls = null) {
-      const badges = buildBallsBadgesOnlyHtml(potList, breakVal, playerBreakNum, playerBreakBalls);
-      return `
-        <span class="pot-balls-wrap">
-          <span class="pot-balls-meta">
-            <span class="pot-break-highlight">Break ${Number(breakVal) || 0}</span>
-          </span>
-          ${badges ? `<span class="pot-balls-row">${badges}</span>` : ""}
-        </span>
-      `;
+    function getCurrentRealtimeFrameSec(d) {
+      const baseSec = Math.max(0, Number(d && d.frameElapsedSec) || 0);
+      const isRunning = Boolean(d && d.frameTimerRunning);
+      if (!isRunning) {
+        liveFrameClockAnchorMs = null;
+        return baseSec;
+      }
+      if (!liveFrameClockAnchorMs) {
+        liveFrameClockAnchorMs = Date.now() - (baseSec * 1000);
+      }
+      return Math.max(baseSec, Math.floor((Date.now() - liveFrameClockAnchorMs) / 1000));
     }
 
-    function buildBreakRemainingBallsHtml(potList, breakVal, remainingVal, playerBreakNum = null, playerBreakBalls = null) {
-      const badges = buildBallsBadgesOnlyHtml(potList, breakVal, playerBreakNum, playerBreakBalls);
-      return `
-        <span class="pot-balls-wrap">
-          <span class="pot-balls-meta">
-            <span class="pot-break-highlight">Break ${Number(breakVal) || 0}</span>
-            <span class="sep">|</span>
-            <span>Remaining ${Number(remainingVal) || 0}</span>
-          </span>
-          ${badges ? `<span class="sep">|</span><span class="pot-balls-row">${badges}</span>` : ""}
-        </span>
-      `;
+    function formatFrameClock(totalSec) {
+      const s = Math.max(0, Math.floor(Number(totalSec) || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+      return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
     }
 
-    function buildPottedBallsHtml(potList, possibleVal, breakVal, playerBreakNum = null, playerBreakBalls = null) {
-      const allBadges = buildBallsBadgesOnlyHtml(potList, breakVal, playerBreakNum, playerBreakBalls);
+    function renderIndexSyncedMode(s, rawData, activePlayer, remPts) {
+      const bar = document.getElementById("repSyncedBar");
+      const leftEl = document.getElementById("repSyncLeft");
+      const centerEl = document.getElementById("repSyncCenter");
+      const rightEl = document.getElementById("repSyncRight");
+      if (!bar || !leftEl || !centerEl || !rightEl) return;
 
-      return `
-        <span class="pot-balls-wrap">
-          <span class="pot-balls-meta">
-            <span class="pot-break-highlight">Break ${Number(breakVal) || 0}</span>
-            <span class="sep">|</span>
-            <span>Possible ${Number(possibleVal) || 0}</span>
-          </span>
-          ${allBadges ? `<span class="sep">|</span><span class="pot-balls-row">${allBadges}</span>` : ""}
-        </span>
-      `;
+      const src = rawData || s;
+      const rawMode = String(s.subBarMode || "none").toLowerCase();
+      const breakFlagActive = Boolean(
+        src.showBreakOverlay ||
+        src.showBreak ||
+        src.breakVisible ||
+        src.breakShown ||
+        src.showCurrentBreak
+      );
+      const mode = (rawMode === "none" && breakFlagActive) ? "break_balls" : rawMode;
+
+      const p1Score = Number(s.p1.score) || 0;
+      const p2Score = Number(s.p2.score) || 0;
+      const diff = Math.abs(p1Score - p2Score);
+      const breakVal = activePlayer === 2 ? (Number(s.p2.currentBreak) || 0) : (Number(s.p1.currentBreak) || 0);
+      const possibleVal = breakVal + remPts;
+      const activePots = activePlayer === 2 ? src.p2Pots : src.p1Pots;
+      const playerBreakNum = activePlayer === 2
+        ? (Number(src.p2BreakNum ?? src.p2BreakCount ?? src.activeBreakNumber) || 1)
+        : (Number(src.p1BreakNum ?? src.p1BreakCount ?? src.activeBreakNumber) || 1);
+      const playerBreakBalls = activePlayer === 2 ? src.p2?.breakBalls : src.p1?.breakBalls;
+      const ballsHtml = buildBreakBallBadgesHtml(activePots, breakVal, playerBreakNum, playerBreakBalls);
+
+      let leftHtml = "";
+      let centerHtml = "";
+      let rightHtml = "";
+
+      if (mode === "ahead_rem" || mode === "ahead_remaining") {
+        const html = `<span class="rep-sync-pill">AHEAD ${diff} | Remaining ${remPts}</span>`;
+        if (p1Score > p2Score) leftHtml = html;
+        else if (p2Score > p1Score) rightHtml = html;
+        else if (activePlayer === 1) leftHtml = html;
+        else rightHtml = html;
+      } else if (mode === "behind_rem" || mode === "behind_remaining") {
+        const html = `<span class="rep-sync-pill">BEHIND ${diff} | Remaining ${remPts}</span>`;
+        if (p1Score < p2Score) leftHtml = html;
+        else if (p2Score < p1Score) rightHtml = html;
+        else if (activePlayer === 1) leftHtml = html;
+        else rightHtml = html;
+      } else if (mode === "break_rem" || mode === "break_remaining") {
+        const html = `<span class="rep-sync-pill">Break ${breakVal} | Remaining ${remPts}${ballsHtml ? ` | ${ballsHtml}` : ""}</span>`;
+        if (activePlayer === 1) leftHtml = html;
+        else rightHtml = html;
+      } else if (mode === "break_balls" || mode === "break_with_balls" || mode === "break" || mode === "current_break" || mode === "show_break" || mode === "break_only" || mode === "break_mode") {
+        const html = `<span class="rep-sync-pill">Break ${breakVal}${ballsHtml ? ` | ${ballsHtml}` : ""}</span>`;
+        if (activePlayer === 1) leftHtml = html;
+        else rightHtml = html;
+      } else if (mode === "possible_break" || mode === "possiblebreak" || mode === "pot_success") {
+        const html = `<span class="rep-sync-pill">Break ${breakVal} | Possible ${possibleVal}${ballsHtml ? ` | ${ballsHtml}` : ""}</span>`;
+        if (activePlayer === 1) leftHtml = html;
+        else rightHtml = html;
+      } else if (mode === "frame_time") {
+        const sec = getCurrentRealtimeFrameSec(src);
+        centerHtml = `<span class="rep-sync-pill">Frame Time | ${formatFrameClock(sec)}</span>`;
+      }
+
+      leftEl.innerHTML = leftHtml;
+      centerEl.innerHTML = centerHtml;
+      rightEl.innerHTML = rightHtml;
+
+      const hasAny = Boolean(leftHtml || centerHtml || rightHtml);
+      bar.classList.toggle("show", hasAny);
     }
 
-    function renderOverlayBroadcastCards(s, rawData) {
-      const bc = (rawData && rawData.broadcastCards) || defaultState.broadcastCards;
-      const matchEl = document.getElementById("ovMatchCardShowcase");
-      const statsEl = document.getElementById("ovStatsCardShowcase");
+    function renderBroadcastShowcases(s, rawData) {
+      const bc = (rawData && rawData.broadcastCards) || baseState.broadcastCards;
+      const matchEl = document.getElementById("repMatchCardShowcase");
+      const statsEl = document.getElementById("repStatsCardShowcase");
 
-      const matchAllowed = Boolean(bc.matchVisible) && (bc.matchTarget === "both" || bc.matchTarget === "overlay" || !bc.matchTarget);
-      const statsAllowed = Boolean(bc.statsVisible) && (bc.statsTarget === "both" || bc.statsTarget === "overlay" || !bc.statsTarget);
+      const matchAllowed = Boolean(bc.matchVisible) && (bc.matchTarget === "both" || bc.matchTarget === "report" || !bc.matchTarget);
+      const statsAllowed = Boolean(bc.statsVisible) && (bc.statsTarget === "both" || bc.statsTarget === "report" || !bc.statsTarget);
 
       if (matchEl) {
         matchEl.classList.toggle("show", matchAllowed);
         if (matchAllowed) {
           const mData = bc.selectedMatchData || {};
-          document.getElementById("ovMatchCardStage").textContent = mData.stage || s.stage || "Match";
-          document.getElementById("ovMatchCardTimeDate").textContent = [mData.matchTime || s.matchTime || "", mData.matchDate || s.matchDate || ""].filter(Boolean).join(" • ");
-          document.getElementById("ovMatchCardPhotoP1").src = (mData.p1 && mData.p1.photo) || s.p1.photo || DEFAULT_AVATAR;
-          document.getElementById("ovMatchCardPhotoP2").src = (mData.p2 && mData.p2.photo) || s.p2.photo || DEFAULT_AVATAR;
-          document.getElementById("ovMatchCardNameP1").textContent = (mData.p1 && mData.p1.name) || s.p1.name || "Player 1";
-          document.getElementById("ovMatchCardNameP2").textContent = (mData.p2 && mData.p2.name) || s.p2.name || "Player 2";
-          document.getElementById("ovMatchCardBo").textContent = String(Number(mData.bestOf || s.bestOf) || 5);
+          document.getElementById("repMatchCardStage").textContent = mData.stage || s.stage || "Match";
+          document.getElementById("repMatchCardTimeDate").textContent = [mData.matchTime || s.matchTime || "", mData.matchDate || s.matchDate || ""].filter(Boolean).join(" • ");
+          document.getElementById("repMatchCardPhotoP1").src = (mData.p1 && mData.p1.photo) || s.p1.photo || DEFAULT_AVATAR;
+          document.getElementById("repMatchCardPhotoP2").src = (mData.p2 && mData.p2.photo) || s.p2.photo || DEFAULT_AVATAR;
+          document.getElementById("repMatchCardNameP1").textContent = (mData.p1 && mData.p1.name) || s.p1.name || "Player 1";
+          document.getElementById("repMatchCardNameP2").textContent = (mData.p2 && mData.p2.name) || s.p2.name || "Player 2";
+          document.getElementById("repMatchCardBo").textContent = String(Number(mData.bestOf || s.bestOf) || 5);
         }
       }
 
@@ -1037,237 +1206,431 @@
           const best1 = Math.max(Number(s.p1.bestBreak) || 0, Number(st1.highestBreak) || 0, p1Break);
           const best2 = Math.max(Number(s.p2.bestBreak) || 0, Number(st2.highestBreak) || 0, p2Break);
 
-          document.getElementById("ovStatsCardPhotoP1").src = s.p1.photo || DEFAULT_AVATAR;
-          document.getElementById("ovStatsCardPhotoP2").src = s.p2.photo || DEFAULT_AVATAR;
-          document.getElementById("ovStatsCardNameP1").textContent = p1Name;
-          document.getElementById("ovStatsCardNameP2").textContent = p2Name;
-          document.getElementById("ovStatsCardBreakVal").textContent = String(activeBreak);
-          document.getElementById("ovStatPointsP1").textContent = String(Number(s.p1.score) || 0);
-          document.getElementById("ovStatPointsP2").textContent = String(Number(s.p2.score) || 0);
-          document.getElementById("ovStatFramesP1").textContent = String(Number(s.p1.frames) || 0);
-          document.getElementById("ovStatFramesP2").textContent = String(Number(s.p2.frames) || 0);
-          document.getElementById("ovStatBreakP1").textContent = String(p1Break);
-          document.getElementById("ovStatBreakP2").textContent = String(p2Break);
-          document.getElementById("ovStatBestBreakP1").textContent = String(best1);
-          document.getElementById("ovStatBestBreakP2").textContent = String(best2);
-          document.getElementById("ovStatMatchesP1").textContent = String(Number(st1.matches) || 0);
-          document.getElementById("ovStatMatchesP2").textContent = String(Number(st2.matches) || 0);
+          document.getElementById("repStatsCardPhotoP1").src = s.p1.photo || DEFAULT_AVATAR;
+          document.getElementById("repStatsCardPhotoP2").src = s.p2.photo || DEFAULT_AVATAR;
+          document.getElementById("repStatsCardNameP1").textContent = p1Name;
+          document.getElementById("repStatsCardNameP2").textContent = p2Name;
+          document.getElementById("repStatsCardBreakVal").textContent = String(activeBreak);
+          document.getElementById("repStatPointsP1").textContent = String(Number(s.p1.score) || 0);
+          document.getElementById("repStatPointsP2").textContent = String(Number(s.p2.score) || 0);
+          document.getElementById("repStatFramesP1").textContent = String(Number(s.p1.frames) || 0);
+          document.getElementById("repStatFramesP2").textContent = String(Number(s.p2.frames) || 0);
+          document.getElementById("repStatBreakP1").textContent = String(p1Break);
+          document.getElementById("repStatBreakP2").textContent = String(p2Break);
+          document.getElementById("repStatBestBreakP1").textContent = String(best1);
+          document.getElementById("repStatBestBreakP2").textContent = String(best2);
+          document.getElementById("repStatMatchesP1").textContent = String(Number(st1.matches) || 0);
+          document.getElementById("repStatMatchesP2").textContent = String(Number(st2.matches) || 0);
         }
       }
     }
 
-    function renderSubBar(s, rawData) {
-      const drawer = document.getElementById("subDrawer");
-      const leftSlot = document.getElementById("subSlotLeft");
-      const centerSlot = document.getElementById("subSlotCenter");
-      const rightSlot = document.getElementById("subSlotRight");
-      if (!leftSlot || !centerSlot || !rightSlot) return;
+    function renderTournamentPairsList(d) {
+      const container = document.getElementById("moreMatchesContent");
+      if (!container) return;
+      const defaultDate = (d && d.matchDate) || baseState.matchDate || "";
+      const defaultTime = (d && d.matchTime) || baseState.matchTime || "";
+      const br = d && d.tournament && d.tournament.bracket;
 
-      drawer.classList.add("open");
-
-      const src = rawData || s;
-      const rawMode = String(s.subBarMode || "none").toLowerCase();
-      const breakFlagActive = Boolean(
-        src.showBreakOverlay ||
-        src.showBreak ||
-        src.breakVisible ||
-        src.breakShown ||
-        src.showCurrentBreak
-      );
-      const mode = (rawMode === "none" && breakFlagActive) ? "break_balls" : rawMode;
-
-      const p1Score = Number(s.p1.score) || 0;
-      const p2Score = Number(s.p2.score) || 0;
-      const diff = Math.abs(p1Score - p2Score);
-      const activePlayer = Number(s.activePlayer) === 2 ? 2 : 1;
-      const activeBreak = activePlayer === 1 ? (Number(s.p1.currentBreak) || 0) : (Number(s.p2.currentBreak) || 0);
-      const liveFrameSec = getCurrentRealtimeFrameSec(src);
-      const { possibleVal, breakVal, remainingVal } = getPossibleAndBreakValues({ ...s, activeBreak }, src);
-      const activePots = activePlayer === 1 ? src.p1Pots : src.p2Pots;
-      const playerBreakNum = activePlayer === 1
-        ? (Number(src.p1BreakNum ?? src.p1BreakCount ?? src.activeBreakNumber) || 1)
-        : (Number(src.p2BreakNum ?? src.p2BreakCount ?? src.activeBreakNumber) || 1);
-      const playerBreakBalls = activePlayer === 1 ? src.p1?.breakBalls : src.p2?.breakBalls;
-
-      let leftHtml = "";
-      let centerHtml = "";
-      let rightHtml = "";
-
-      if (mode === "ahead_rem" || mode === "ahead_remaining") {
-        const text = `<span class="sub-metric-line"><span>Ahead ${diff}</span><span class="sep">|</span><span>Remaining ${remainingVal}</span></span>`;
-        if (p1Score > p2Score) leftHtml = text;
-        else if (p2Score > p1Score) rightHtml = text;
-        else if (activePlayer === 1) leftHtml = text;
-        else rightHtml = text;
-      } else if (mode === "behind_rem" || mode === "behind_remaining") {
-        const text = `<span class="sub-metric-line"><span>Behind ${diff}</span><span class="sep">|</span><span>Remaining ${remainingVal}</span></span>`;
-        if (p1Score < p2Score) leftHtml = text;
-        else if (p2Score < p1Score) rightHtml = text;
-        else if (activePlayer === 1) leftHtml = text;
-        else rightHtml = text;
-      } else if (mode === "break_rem" || mode === "break_remaining") {
-        const html = buildBreakRemainingBallsHtml(activePots, breakVal, remainingVal, playerBreakNum, playerBreakBalls);
-        if (activePlayer === 1) leftHtml = html;
-        else rightHtml = html;
-      } else if (mode === "break_balls" || mode === "break_with_balls" || mode === "break" || mode === "current_break" || mode === "show_break" || mode === "break_only" || mode === "break_mode" || breakFlagActive) {
-        const html = buildBreakWithBallsHtml(activePots, breakVal, playerBreakNum, playerBreakBalls);
-        if (activePlayer === 1) leftHtml = html;
-        else rightHtml = html;
-      } else if (mode === "possible_break" || mode === "possiblebreak" || mode === "pot_success") {
-        const html = buildPottedBallsHtml(activePots, possibleVal, breakVal, playerBreakNum, playerBreakBalls);
-        if (activePlayer === 1) leftHtml = html;
-        else rightHtml = html;
-      } else if (mode === "frame_time") {
-        centerHtml = `<span class="frame-time-box"><span>Frame Time</span><span class="sep">|</span><span class="frame-time-val">${formatFrameClock(liveFrameSec)}</span></span>`;
-      }
-
-      leftSlot.innerHTML = leftHtml;
-      centerSlot.innerHTML = centerHtml;
-      rightSlot.innerHTML = rightHtml;
-    }
-
-    function render(data, forceUpdate = false) {
-      const d = data || {};
-      const incomingRev = Number(d.rev) || 0;
-      const incomingResetSeq = Number(d.resetSeq) || 0;
-
-      if (incomingResetSeq > lastAcceptedResetSeq) {
-        lastAcceptedResetSeq = incomingResetSeq;
-        lastAcceptedRev = incomingRev;
-        lastSig = "";
-        liveFrameClockAnchorMs = null;
-        forceUpdate = true;
-      } else if (!forceUpdate && incomingRev > 0 && lastAcceptedRev > 0 && incomingRev < lastAcceptedRev) {
-        tickOverlayTimer();
+      if (!br || !Array.isArray(br.rounds) || !br.rounds.length) {
+        container.innerHTML = `<div class="mm-empty">No tournament pair matches available yet.</div>`;
         return;
       }
 
+      const html = br.rounds.map((rnd) => {
+        const matches = Array.isArray(rnd.matches) ? rnd.matches : [];
+        const cardsHtml = matches.map((m) => {
+          const p1Ready = Boolean(m.p1 && m.p1.name);
+          const p2Ready = Boolean(m.p2 && m.p2.name);
+          const p1Name = p1Ready ? m.p1.name : "TBD";
+          const p2Name = p2Ready ? m.p2.name : "TBD";
+          const p1Photo = (m.p1 && m.p1.photo) || DEFAULT_AVATAR;
+          const p2Photo = (m.p2 && m.p2.photo) || DEFAULT_AVATAR;
+          const isWin1 = m.winnerSlot === 1;
+          const isWin2 = m.winnerSlot === 2;
+          const boVal = Number(m.bestOf || d.bestOf || baseState.bestOf) || 5;
+          const mTime = m.matchTime || defaultTime || "--:--";
+          const mDate = m.matchDate || defaultDate || "";
+
+          return `
+            <div class="mm-pair-card">
+              <div class="mm-top-dt">
+                <span>${escapeHtml(mTime)}</span>
+                <span>${escapeHtml(mDate)}</span>
+              </div>
+              <div class="mm-pair-grid">
+                <div class="mm-player-col">
+                  <div class="mm-photo-box ${isWin1 ? "is-win" : ""}">
+                    <img src="${p1Photo}" alt="${escapeHtml(p1Name)}" />
+                  </div>
+                  <div class="mm-player-name ${!p1Ready ? "is-tbd" : isWin1 ? "is-win" : ""}">${escapeHtml(p1Name)}${isWin1 ? " ✓" : ""}</div>
+                </div>
+                <div class="mm-center-bo">
+                  <span class="mm-bo-lbl">Best Of</span>
+                  <span class="mm-bo-num">${boVal}</span>
+                </div>
+                <div class="mm-player-col">
+                  <div class="mm-photo-box ${isWin2 ? "is-win" : ""}">
+                    <img src="${p2Photo}" alt="${escapeHtml(p2Name)}" />
+                  </div>
+                  <div class="mm-player-name ${!p2Ready ? "is-tbd" : isWin2 ? "is-win" : ""}">${escapeHtml(p2Name)}${isWin2 ? " ✓" : ""}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="mm-round-box">
+            <div class="mm-round-title">${escapeHtml(rnd.title || "Round")}</div>
+            ${cardsHtml}
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = html || `<div class="mm-empty">No tournament pair matches available yet.</div>`;
+    }
+
+    function getStorageKeyForUid(uKey, chKey = channelKey) {
+      const targetCh = cleanKey(chKey || "main_live");
+      const uClean = cleanKey(uKey || "");
+      return uClean ? `snooker_live_state_${uClean}_${targetCh}` : `snooker_live_state_latest_${targetCh}`;
+    }
+
+    function formatLines(text) {
+      return String(text || "").replace(/\n/g, "<br />");
+    }
+
+    function formatSecondsCountdown(totalSec) {
+      const s = Math.max(0, Math.floor(Number(totalSec) || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      if (h > 0) return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+      return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+    }
+
+    function extractTimerState(d, defaultTitle) {
+      const candidates = [d && d.nextMatchTimer, d && d.breakTimer, d && d.customTimer, d && d.timer].filter((x) => x && typeof x === "object");
+      const raw = candidates[0] || {};
+      const now = Date.now();
+
+      let endMs = Number(raw.targetEndMs ?? raw.endTimeMs ?? raw.endAtMs ?? raw.endTime ?? raw.endsAt ?? raw.finishAt ?? d?.timerEndMs ?? 0);
+      if (endMs > 0 && endMs < 1e12) endMs = endMs * 1000;
+
+      const durSec = Number(raw.remainingSeconds ?? raw.remSeconds ?? raw.remSec ?? raw.secondsLeft ?? raw.durationSec ?? raw.durationSeconds ?? raw.seconds ?? d?.timerSeconds ?? 0);
+      const startedAtRaw = Number(raw.startedAt ?? raw.startTime ?? raw.startMs ?? 0);
+      const startedAtMs = startedAtRaw > 0 && startedAtRaw < 1e12 ? startedAtRaw * 1000 : startedAtRaw;
+
+      if (!endMs && durSec > 0) endMs = (startedAtMs > 0 ? startedAtMs : now) + durSec * 1000;
+
+      const explicitFlag = raw.active === true || raw.running === true || raw.isRunning === true || raw.enabled === true || raw.visible === true || raw.show === true || d?.timerActive === true || d?.breakTimerActive === true;
+      const explicitOff = raw.active === false || raw.running === false || raw.isRunning === false || raw.enabled === false || raw.visible === false || raw.show === false || raw.stopped === true;
+
+      const isActive = !explicitOff && (explicitFlag || (endMs > now));
+      const label = raw.label || raw.title || raw.timerLabel || d?.customTimerLabel || defaultTitle || "BREAK TIME";
+      const nextMatchTimeText = raw.nextMatchTimeText || raw.nextMatchTime || raw.nextTime || d?.nextMatchTimeText || "--:--";
+
+      return { active: Boolean(isActive && endMs > 0), targetEndMs: endMs, label, nextMatchTimeText };
+    }
+
+    function updateBreakCountdownTick() {
+      const banner = document.getElementById("repBreakTimerBanner");
+      const lblEl = document.getElementById("repBreakTimerLabel");
+      const remEl = document.getElementById("repBreakRemText");
+      const nextEl = document.getElementById("repNextMatchClockText");
+      if (!banner || !remEl || !nextEl) return;
+
+      const t = activeBreakTimerData;
+      if (!t || !t.active || !t.targetEndMs) {
+        banner.classList.remove("show");
+        return;
+      }
+
+      const remSec = Math.max(0, Math.ceil((Number(t.targetEndMs) - Date.now()) / 1000));
+      banner.classList.add("show");
+      if (lblEl) lblEl.textContent = (t.label || defaultReportTimerTitle || "BREAK TIME");
+      remEl.textContent = formatSecondsCountdown(remSec);
+      nextEl.textContent = t.nextMatchTimeText || "--:--";
+    }
+
+    function scrollCarouselToLatest(el) {
+      if (!el) return;
+      requestAnimationFrame(() => { el.scrollLeft = el.scrollWidth; });
+    }
+
+    function buildPlayerCardsHtml(potsList) {
+      const pots = Array.isArray(potsList) ? potsList : [];
+      return pots.map((item) => {
+        if (item.type === "miss") {
+          return `
+            <div class="pot-item-card miss-pot">
+              <div class="pot-top-lbl">MISS</div>
+              <div class="double-ring"><div class="double-ring-inner"><span class="ring-white-ball"></span></div></div>
+              <div class="pot-bottom-meta">
+                <div class="pot-meta-top"><span>White</span><span>Shot Time</span></div>
+                <div class="pot-taken-lbl">TAKEN</div>
+              </div>
+            </div>
+          `;
+        }
+        if (item.type === "break") {
+          const breakTime = escapeHtml(item.time || "0.00");
+          const breakPts = Number(item.points) || 0;
+          return `
+            <div class="pot-item-card break-pot">
+              <div class="pot-top-lbl">BREAK</div>
+              <div class="break-triangle-wrap">
+                <div class="break-tri-row"><span class="break-tri-ball"></span><span class="break-tri-ball"></span><span class="break-tri-ball"></span></div>
+                <div class="break-tri-row"><span class="break-tri-ball"></span><span class="break-tri-ball"></span></div>
+                <div class="break-tri-row"><span class="break-tri-ball"></span></div>
+              </div>
+              <div class="pot-bottom-meta">
+                <div class="pot-meta-top"><span>Break</span><span>Shot Time</span></div>
+                <div class="pot-meta-nums"><span>+${breakPts}</span><span>${breakTime}s</span></div>
+              </div>
+            </div>
+          `;
+        }
+        const pts = Number(item.points) || 1;
+        return `
+          <div class="pot-item-card ${escapeHtml(item.theme || "red-pot")}">
+            <div class="pot-top-lbl">POT</div>
+            <div class="double-ring"><div class="double-ring-inner"></div></div>
+            <div class="pot-bottom-meta">
+              <div class="pot-meta-top"><span>${escapeHtml(item.label || "Red")}</span><span>Shot Time</span></div>
+              <div class="pot-meta-nums"><span>+${pts}</span><span>${escapeHtml(item.time || "0.00")}s</span></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function applyCueVisualState(playerNum, restartAnimation) {
+      const stick = document.getElementById(`cueStickP${playerNum}`);
+      const ball = document.getElementById(`targetBallP${playerNum}`);
+      const zone = document.getElementById(`cueZoneP${playerNum}`);
+      if (!stick) return;
+      const mode = cueStateByPlayer[playerNum] || "idle";
+
+      if (mode === "aiming_loop") {
+        if (zone) zone.classList.remove("shot-fading");
+        if (restartAnimation) {
+          stick.classList.remove("aiming-loop", "hit-stroke", "follow-through");
+          void stick.offsetWidth;
+        }
+        stick.classList.add("aiming-loop");
+        if (ball) ball.classList.remove("potted-gone");
+      } else if (mode === "hit_stopped") {
+        stick.classList.remove("aiming-loop", "hit-stroke");
+        stick.classList.add("follow-through");
+        if (ball) ball.classList.add("potted-gone");
+        if (zone) zone.classList.add("shot-fading");
+      } else {
+        if (zone) zone.classList.remove("shot-fading");
+        stick.classList.remove("aiming-loop", "hit-stroke", "follow-through");
+        if (ball) ball.classList.remove("potted-gone");
+      }
+    }
+
+    function startActionLoop(playerNum) {
+      if (cueHitTimer) { clearTimeout(cueHitTimer); cueHitTimer = null; }
+      cueStateByPlayer[playerNum] = "aiming_loop";
+      applyCueVisualState(playerNum, true);
+    }
+
+    function hitBallAndStop(playerNum) {
+      const stick = document.getElementById(`cueStickP${playerNum}`);
+      const ball = document.getElementById(`targetBallP${playerNum}`);
+      const zone = document.getElementById(`cueZoneP${playerNum}`);
+      if (cueHitTimer) { clearTimeout(cueHitTimer); cueHitTimer = null; }
+      cueStateByPlayer[playerNum] = "hit_stopped";
+
+      if (zone) zone.classList.remove("shot-fading");
+      if (stick) {
+        stick.classList.remove("aiming-loop", "hit-stroke", "follow-through");
+        void stick.offsetWidth;
+        stick.classList.add("hit-stroke");
+      }
+      cueHitTimer = setTimeout(() => {
+        if (ball) ball.classList.add("potted-gone");
+        if (stick) {
+          stick.classList.remove("hit-stroke");
+          stick.classList.add("follow-through");
+        }
+        setTimeout(() => {
+          if (zone && cueStateByPlayer[playerNum] === "hit_stopped") {
+            zone.classList.add("shot-fading");
+          }
+        }, 160);
+      }, 90);
+    }
+
+    function resetAllCueAndBallVisuals() {
+      if (cueHitTimer) { clearTimeout(cueHitTimer); cueHitTimer = null; }
+      cueStateByPlayer = { 1: "idle", 2: "idle" };
+      applyCueVisualState(1, false);
+      applyCueVisualState(2, false);
+    }
+
+    function render(data, forceRender) {
+      const d = data || {};
+      const incomingRev = Number(d.rev) || 0;
+      if (incomingRev > 0 && lastAcceptedRev > 0 && incomingRev < lastAcceptedRev) {
+        updateBreakCountdownTick();
+        return;
+      }
       if (incomingRev > lastAcceptedRev) {
         lastAcceptedRev = incomingRev;
       }
 
-      const prevSec = Number(latestStateRef.frameElapsedSec) || 0;
-      const nextSec = Number(d.frameElapsedSec) || 0;
-      const prevRunning = Boolean(latestStateRef.frameTimerRunning);
-      const nextRunning = Boolean(d.frameTimerRunning);
+      latestPayload = d;
+      if (moreMatchesOpen) renderTournamentPairsList(d);
 
-      if (!nextRunning) {
-        liveFrameClockAnchorMs = null;
-      } else if (!prevRunning || Math.abs(nextSec - prevSec) > 2 || !liveFrameClockAnchorMs) {
-        liveFrameClockAnchorMs = Date.now() - (nextSec * 1000);
-      }
+      defaultReportTimerTitle = d.customTimerLabel || "BREAK TIME";
+      activeBreakTimerData = extractTimerState(d, defaultReportTimerTitle);
+      updateBreakCountdownTick();
 
-      latestStateRef = {
-        ...defaultState,
+      const serialized = JSON.stringify(d);
+      if (!forceRender && serialized === lastRenderedJson) return;
+      lastRenderedJson = serialized;
+
+      const tName = (d.tournament && d.tournament.name) || d.tournamentName || baseState.tournamentName;
+      const s = {
+        ...baseState,
         ...d,
-        p1: { ...defaultState.p1, ...(d.p1 || {}) },
-        p2: { ...defaultState.p2, ...(d.p2 || {}) },
-        theme: { ...defaultState.theme, ...(d.theme || {}) }
+        tournamentName: tName,
+        p1Pots: normalizePotList(d.p1Pots),
+        p2Pots: normalizePotList(d.p2Pots),
+        p1: { ...baseState.p1, ...(d.p1 || {}) },
+        p2: { ...baseState.p2, ...(d.p2 || {}) }
       };
 
-      const p1Norm = normalizePotList(d.p1Pots);
-      const p2Norm = normalizePotList(d.p2Pots);
-      const p1Len = p1Norm.length;
-      const p2Len = p2Norm.length;
-      const liveFrameSec = getCurrentRealtimeFrameSec(latestStateRef);
+      renderBroadcastShowcases(s, d);
 
-      const sig = JSON.stringify({
-        rev: incomingRev,
-        resetSeq: incomingResetSeq,
-        p1: d.p1,
-        p2: d.p2,
-        p1Len,
-        p2Len,
-        p1Pots: p1Norm,
-        p2Pots: p2Norm,
-        p1BreakNum: d.p1BreakNum ?? d.p1BreakCount,
-        p2BreakNum: d.p2BreakNum ?? d.p2BreakCount,
-        activeBreakNumber: d.activeBreakNumber,
-        bestOf: d.bestOf,
-        activePlayer: d.activePlayer,
-        totalReds: d.totalReds,
-        redsLeft: d.redsLeft,
-        remaining: d.remaining,
-        possibleBreakMax: d.possibleBreakMax,
-        possibleBreak: d.possibleBreak,
-        boardMaxBreak: d.boardMaxBreak,
-        subBarMode: d.subBarMode,
-        showBreakOverlay: d.showBreakOverlay,
-        showBreak: d.showBreak,
-        breakVisible: d.breakVisible,
-        overlayRotation: d.overlayRotation ?? d.rotation,
-        frameTimerRunning: nextRunning,
-        liveFrameSec,
-        customTimerLabel: d.customTimerLabel,
-        nextMatchTimer: d.nextMatchTimer,
-        broadcastCards: d.broadcastCards,
-        showPictures: d.showPictures,
-        showP1Photo: d.showP1Photo,
-        showP2Photo: d.showP2Photo,
-        theme: d.theme
-      });
-      if (!forceUpdate && sig === lastSig) {
-        tickOverlayTimer();
-        return;
+      const p1Score = Number(s.p1.score) || 0;
+      const p2Score = Number(s.p2.score) || 0;
+      const p1Frames = Number(s.p1.frames) || 0;
+      const p2Frames = Number(s.p2.frames) || 0;
+      const p1Break = Number(s.p1.currentBreak) || 0;
+      const p2Break = Number(s.p2.currentBreak) || 0;
+      const p1Len = s.p1Pots.length;
+      const p2Len = s.p2Pots.length;
+      const totalEventsNow = p1Len + p2Len;
+      const resetSeq = Number(s.resetSeq) || 0;
+      const seq = Number(s.shotActionSeq) || 0;
+      const activePlayer = (s.activePlayer === 1 || s.activePlayer === 2) ? s.activePlayer : 1;
+      const remPts = computeRemainingPoints(d);
+
+      if (!hasInitializedBaseline) {
+        hasInitializedBaseline = true;
+        lastActionSeqSeen = seq;
+        lastResetSeqSeen = resetSeq;
+        lastShotEventsCountSeen = totalEventsNow;
+        lastP1LenSeen = p1Len;
+        lastP2LenSeen = p2Len;
+        resetAllCueAndBallVisuals();
       }
-      lastSig = sig;
 
-      const s = latestStateRef;
+      const looksReset =
+        resetSeq > lastResetSeqSeen ||
+        (totalEventsNow === 0 && p1Score === 0 && p2Score === 0 && p1Break === 0 && p2Break === 0 && p1Frames === 0 && p2Frames === 0 && seq === 0);
 
-      defaultOverlayTimerTitle = d.customTimerLabel || "BREAK TIME";
-      activeOverlayTimer = extractOverlayTimer(d, defaultOverlayTimerTitle);
-      tickOverlayTimer();
-      applyRotation(s.overlayRotation ?? s.rotation ?? 0);
+      if (looksReset) {
+        lastResetSeqSeen = Math.max(lastResetSeqSeen, resetSeq);
+        lastShotEventsCountSeen = 0;
+        lastP1LenSeen = 0;
+        lastP2LenSeen = 0;
+        lastActionSeqSeen = seq;
+        resetAllCueAndBallVisuals();
+      }
 
-      const strip = document.getElementById("mainStrip");
-      strip.style.setProperty("--bar-bg", s.theme.barBg);
-      strip.style.setProperty("--bar-text", s.theme.barText);
-      strip.style.setProperty("--center-box", s.theme.centerBox);
-      document.getElementById("subBar").style.setProperty("--sub-bar", s.theme.subBar);
+      document.getElementById("repTourneyTitle").innerHTML = formatLines(s.tournamentName);
+      document.getElementById("repMatchDate").textContent = s.matchDate || "";
+      document.getElementById("repMatchTime").textContent = s.matchTime || "";
+      document.getElementById("repVenue").innerHTML = formatLines(s.venue || "");
+      document.getElementById("repStage").textContent = s.stage || "";
+      document.getElementById("repMatchNo").textContent = s.matchNo || "";
 
-      document.getElementById("nameP1").textContent = s.p1.name;
-      document.getElementById("nameP2").textContent = s.p2.name;
-      document.getElementById("scoreP1").textContent = s.p1.score;
-      document.getElementById("scoreP2").textContent = s.p2.score;
-      document.getElementById("framesP1").textContent = s.p1.frames;
-      document.getElementById("framesP2").textContent = s.p2.frames;
-      document.getElementById("bestOfText").textContent = `(${s.bestOf})`;
+      const frameCount = Math.max(1, Number(s.bestOf) || 5);
+      document.getElementById("repFrameCountMid").textContent = String(frameCount);
 
-      const flag1 = document.getElementById("flagP1");
-      const flag2 = document.getElementById("flagP2");
-      flag1.src = s.p1.flag || DEFAULT_FLAG;
-      flag2.src = s.p2.flag || DEFAULT_FLAG;
-      const isCircle = s.theme.avatarShape === "circle";
-      flag1.classList.toggle("circle", isCircle);
-      flag2.classList.toggle("circle", isCircle);
+      const p1Photo = s.p1.photo || DEFAULT_AVATAR;
+      const p2Photo = s.p2.photo || DEFAULT_AVATAR;
+      document.getElementById("repP1Photo").src = p1Photo;
+      document.getElementById("repP2Photo").src = p2Photo;
+      document.getElementById("repThumbP1").src = p1Photo;
+      document.getElementById("repThumbP2").src = p2Photo;
 
-      document.getElementById("turnLeft").textContent = s.activePlayer === 1 ? "▶" : "";
-      document.getElementById("turnRight").textContent = s.activePlayer === 2 ? "◀" : "";
+      const p1Name = s.p1.name || "Player 1";
+      const p2Name = s.p2.name || "Player 2";
+      document.getElementById("repP1Name").textContent = p1Name;
+      document.getElementById("repP2Name").textContent = p2Name;
+      document.getElementById("shotBlockNameP1").textContent = p1Name;
+      document.getElementById("shotBlockNameP2").textContent = p2Name;
 
-      const pop1 = document.getElementById("popupP1");
-      const pop2 = document.getElementById("popupP2");
-      document.getElementById("popImgP1").src = s.p1.photo || DEFAULT_AVATAR;
-      document.getElementById("popImgP2").src = s.p2.photo || DEFAULT_AVATAR;
-      const bothOn = Boolean(s.showPictures ?? (s.showP1Photo && s.showP2Photo));
-      pop1.classList.toggle("show", bothOn);
-      pop2.classList.toggle("show", bothOn);
+      document.getElementById("repP1Frames").textContent = p1Frames;
+      document.getElementById("repP2Frames").textContent = p2Frames;
 
-      renderOverlayBroadcastCards(s, d);
-      renderSubBar(s, d);
-    }
+      const framesToWin = Math.floor(frameCount / 2) + 1;
+      const winnerEl = document.getElementById("repWinnerBanner");
+      if (!looksReset && p1Frames >= framesToWin && p1Frames > p2Frames) {
+        winnerEl.textContent = `🏆 MATCH WINNER: ${p1Name} (${p1Frames} - ${p2Frames})`;
+        winnerEl.classList.add("show");
+      } else if (!looksReset && p2Frames >= framesToWin && p2Frames > p1Frames) {
+        winnerEl.textContent = `🏆 MATCH WINNER: ${p2Name} (${p2Frames} - ${p1Frames})`;
+        winnerEl.classList.add("show");
+      } else {
+        winnerEl.textContent = "";
+        winnerEl.classList.remove("show");
+      }
 
-    function tickRealtimeOverlayLoops() {
-      tickOverlayTimer();
-      if (latestStateRef && latestStateRef.frameTimerRunning && latestStateRef.subBarMode === "frame_time") {
-        render(latestStateRef, true);
+      document.getElementById("repP1Score").textContent = p1Score;
+      document.getElementById("repP2Score").textContent = p2Score;
+      document.getElementById("repBreakVal").textContent = activePlayer === 1 ? p1Break : p2Break;
+      document.getElementById("repRemaining").textContent = remPts;
+      document.getElementById("repRedsLeft").textContent = Number(s.redsLeft) || 0;
+
+      renderIndexSyncedMode(s, d, activePlayer, remPts);
+
+      const p1Playing = activePlayer === 1;
+      const p2Playing = activePlayer === 2;
+      document.getElementById("mainPhotoBoxP1").classList.toggle("is-playing", p1Playing);
+      document.getElementById("mainPhotoBoxP2").classList.toggle("is-playing", p2Playing);
+      document.getElementById("shotBlockP1").classList.toggle("is-playing", p1Playing);
+      document.getElementById("shotBlockP2").classList.toggle("is-playing", p2Playing);
+      document.getElementById("cueZoneP1").classList.toggle("active-cue", p1Playing);
+      document.getElementById("cueZoneP2").classList.toggle("active-cue", p2Playing);
+
+      const p1Row = document.getElementById("p1CardsRow");
+      const p2Row = document.getElementById("p2CardsRow");
+      p1Row.innerHTML = buildPlayerCardsHtml(s.p1Pots);
+      p2Row.innerHTML = buildPlayerCardsHtml(s.p2Pots);
+
+      if (!looksReset && p1Len > lastP1LenSeen) scrollCarouselToLatest(p1Row);
+      if (!looksReset && p2Len > lastP2LenSeen) scrollCarouselToLatest(p2Row);
+      lastP1LenSeen = p1Len;
+      lastP2LenSeen = p2Len;
+
+      const newPotOrMissAdded = !looksReset && totalEventsNow > lastShotEventsCountSeen;
+      lastShotEventsCountSeen = totalEventsNow;
+
+      if (!looksReset && seq > lastActionSeqSeen) {
+        lastActionSeqSeen = seq;
+        startActionLoop(activePlayer);
+      } else if (newPotOrMissAdded) {
+        lastActionSeqSeen = Math.max(lastActionSeqSeen, seq);
+        hitBallAndStop(activePlayer);
+      } else {
+        lastActionSeqSeen = Math.max(lastActionSeqSeen, seq);
+        applyCueVisualState(activePlayer, false);
       }
     }
 
     function applyRemoteData(val) {
       if (!val || typeof val !== "object") return;
       const incRev = Number(val.rev) || 0;
-      const incResetSeq = Number(val.resetSeq) || 0;
-      if (incResetSeq <= lastAcceptedResetSeq && incRev > 0 && lastAcceptedRev > 0 && incRev < lastAcceptedRev) return;
+      if (incRev > 0 && lastAcceptedRev > 0 && incRev < lastAcceptedRev) return;
 
       try {
         localStorage.setItem(getStorageKeyForUid(currentUidKey, channelKey), JSON.stringify(val));
@@ -1275,7 +1638,7 @@
           localStorage.setItem("snooker_live_state_latest_main_live", JSON.stringify(val));
         }
       } catch (e) {}
-      render(val);
+      render(val, false);
     }
 
     function bindFirebasePublicAndUid(uKey) {
@@ -1328,21 +1691,20 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           const pRev = Number(parsed && parsed.rev) || 0;
-          const pReset = Number(parsed && parsed.resetSeq) || 0;
-          if (pReset > lastAcceptedResetSeq || !(pRev > 0 && lastAcceptedRev > 0 && pRev < lastAcceptedRev)) {
-            render(parsed);
+          if (!(pRev > 0 && lastAcceptedRev > 0 && pRev < lastAcceptedRev)) {
+            render(parsed, false);
           }
-        } else if (!lastSig) {
-          render(defaultState);
+        } else if (!lastRenderedJson) {
+          render(baseState, false);
         }
       } catch (e) {
-        if (!lastSig) render(defaultState);
+        if (!lastRenderedJson) render(baseState, false);
       }
     }
 
     readLatestState();
     bindFirebasePublicAndUid(currentUidKey);
-    setInterval(tickRealtimeOverlayLoops, 250);
+    setInterval(updateBreakCountdownTick, 250);
 
     if (typeof BroadcastChannel !== "undefined") {
       const ch = new BroadcastChannel("snooker_live_sync_channel");
