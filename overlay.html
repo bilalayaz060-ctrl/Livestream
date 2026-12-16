@@ -11,7 +11,7 @@
       font-variant-numeric: tabular-nums;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      text-rendering: geometricPrecision;
+      text-rendering: optimizeLegibility;
     }
 
     html, body {
@@ -37,6 +37,7 @@
       justify-content: flex-end;
       padding: 0 12px 46px;
       pointer-events: none;
+      will-change: transform;
       transition: width 0.25s ease, height 0.25s ease, transform 0.25s ease;
     }
 
@@ -63,7 +64,7 @@
 
     .broadcast-wrap {
       position: relative;
-      width: min(880px, 95vw);
+      width: min(960px, 96vw);
       max-width: 100%;
       transform: translate3d(0, 0, 0);
       backface-visibility: hidden;
@@ -71,7 +72,7 @@
 
     .overlay-rotator.rot-90 .broadcast-wrap,
     .overlay-rotator.rot-270 .broadcast-wrap {
-      width: min(820px, 92vw);
+      width: min(900px, 94vw);
     }
 
     .overlay-timer-pill {
@@ -103,7 +104,7 @@
       bottom: calc(100% + 12px);
       left: 50%;
       transform: translate3d(-50%, 0, 0);
-      width: min(600px, 94vw);
+      width: min(620px, 94vw);
       background: #07080a;
       border: 1.5px solid #f5c518;
       border-radius: 8px;
@@ -122,7 +123,7 @@
       color: #e5e7eb;
       margin-bottom: 10px;
       padding-bottom: 6px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.22);
     }
     .ov-bcast-head strong { color: #f5c518; font-weight: 800; font-size: 13px; }
     .ov-bcast-pics {
@@ -215,14 +216,14 @@
       z-index: 2;
       display: flex;
       align-items: stretch;
-      height: 30px;
+      height: 32px;
       width: 100%;
       border-radius: 5px;
       overflow: hidden;
       background: var(--bar-bg, #f5c518);
       color: var(--bar-text, #111827);
-      border: 1.25px solid rgba(255, 255, 255, 0.65);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.48);
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
       transition: background-color 0.22s ease, color 0.22s ease;
     }
 
@@ -240,7 +241,7 @@
       width: 28px;
       height: 17px;
       object-fit: cover;
-      border: 1px solid rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(0, 0, 0, 0.5);
       background: #1e293b;
       flex-shrink: 0;
       border-radius: 3px;
@@ -249,7 +250,7 @@
     .player-flag.circle { width: 20px; height: 20px; border-radius: 50%; }
 
     .player-name {
-      font-size: 14.5px;
+      font-size: 15px;
       font-weight: 800;
       white-space: nowrap;
       overflow: hidden;
@@ -264,23 +265,23 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 900;
       color: var(--bar-text, #111827);
     }
     .points-cell {
       background: #ffffff;
       color: #090d16;
-      min-width: 46px;
+      min-width: 48px;
       padding: 0 7px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 15.5px;
+      font-size: 16px;
       font-weight: 900;
       line-height: 1;
-      border-left: 1px solid rgba(0, 0, 0, 0.2);
-      border-right: 1px solid rgba(0, 0, 0, 0.2);
+      border-left: 1px solid rgba(0, 0, 0, 0.22);
+      border-right: 1px solid rgba(0, 0, 0, 0.22);
     }
     .frames-cell {
       background: var(--center-box, #0d9488);
@@ -290,13 +291,12 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      font-size: 15.5px;
+      font-size: 16px;
       font-weight: 900;
-      min-width: 104px;
+      min-width: 106px;
       line-height: 1;
-      border-left: 1px solid rgba(255, 255, 255, 0.3);
-      border-right: 1px solid rgba(255, 255, 255, 0.3);
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+      border-left: 1px solid rgba(255, 255, 255, 0.35);
+      border-right: 1px solid rgba(255, 255, 255, 0.35);
       transition: background-color 0.22s ease;
     }
     .best-of-text { font-size: 12px; font-weight: 800; opacity: 0.96; }
@@ -307,31 +307,30 @@
       width: 100%;
       padding: 0 2px;
       overflow: hidden;
-      max-height: 44px;
+      max-height: 46px;
       opacity: 1;
       transform: translate3d(0, 0, 0);
     }
 
     .sub-bar {
       width: 100%;
-      min-height: 26px;
+      min-height: 28px;
       background: var(--sub-bar, #090d16);
       color: #ffffff;
       border-bottom-left-radius: 5px;
       border-bottom-right-radius: 5px;
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.4);
       border-top: none;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.48);
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
       gap: 0;
       padding: 2px 0;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 800;
       white-space: nowrap;
       line-height: 1.1;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
       transition: background-color 0.22s ease;
     }
 
@@ -370,7 +369,7 @@
       align-items: center;
       gap: 6px;
       color: #f8fafc;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 800;
     }
 
@@ -379,7 +378,7 @@
       align-items: center;
       gap: 6px;
       color: #f8fafc;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 800;
     }
     .frame-time-val {
@@ -398,7 +397,7 @@
       align-items: center;
       gap: 6px;
       color: #f8fafc;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 800;
     }
     .pot-break-highlight {
@@ -416,56 +415,51 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 16px;
-      height: 16px;
+      width: 17px;
+      height: 17px;
       border-radius: 50%;
-      border: none;
+      border: 1px solid rgba(0, 0, 0, 0.55);
       outline: none;
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 900;
       line-height: 1;
       color: #ffffff;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
-      box-shadow:
-        inset 1px 1px 2px rgba(255, 255, 255, 0.24),
-        inset -2px -2px 3.5px rgba(0, 0, 0, 0.78),
-        0 1.5px 3px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
       flex-shrink: 0;
     }
     .snooker-ball-badge.light-num {
       color: #111827;
-      text-shadow: 0 1px 1px rgba(255, 255, 255, 0.7);
     }
 
-    .ball-1 { background: radial-gradient(circle at 36% 32%, #f87171, #dc2626 55%, #7f1d1d 100%); }
-    .ball-2 { background: radial-gradient(circle at 36% 32%, #fde047, #eab308 55%, #854d0e 100%); }
-    .ball-3 { background: radial-gradient(circle at 36% 32%, #4ade80, #16a34a 55%, #14532d 100%); }
-    .ball-4 { background: radial-gradient(circle at 36% 32%, #d97706, #92400e 55%, #451a03 100%); }
-    .ball-5 { background: radial-gradient(circle at 36% 32%, #60a5fa, #2563eb 55%, #1e3a8a 100%); }
-    .ball-6 { background: radial-gradient(circle at 36% 32%, #f472b6, #db2777 55%, #831843 100%); }
-    .ball-7 { background: radial-gradient(circle at 36% 32%, #475569, #1e293b 55%, #090d16 100%); }
+    .ball-1 { background: #dc2626; }
+    .ball-2 { background: #eab308; }
+    .ball-3 { background: #16a34a; }
+    .ball-4 { background: #92400e; }
+    .ball-5 { background: #2563eb; }
+    .ball-6 { background: #db2777; }
+    .ball-7 { background: #1e293b; }
 
-    .sep { color: rgba(255, 255, 255, 0.45); font-weight: 600; }
+    .sep { color: rgba(255, 255, 255, 0.5); font-weight: 700; }
 
     @media (max-width: 720px) {
       .overlay-rotator { padding: 0 8px 42px; }
       .broadcast-wrap { width: 98vw; }
-      .main-strip { height: 27px; }
-      .player-name { font-size: 12px; }
-      .player-flag { width: 22px; height: 14px; }
-      .points-cell { min-width: 36px; font-size: 13px; padding: 0 4px; }
-      .frames-cell { min-width: 78px; font-size: 13px; padding: 0 5px; }
-      .best-of-text { font-size: 10px; }
-      .sub-slot-center { width: 178px; }
+      .main-strip { height: 29px; }
+      .player-name { font-size: 13px; }
+      .player-flag { width: 24px; height: 15px; }
+      .points-cell { min-width: 40px; font-size: 14px; padding: 0 5px; }
+      .frames-cell { min-width: 84px; font-size: 14px; padding: 0 6px; }
+      .best-of-text { font-size: 11px; }
+      .sub-slot-center { width: 184px; }
       .sub-slot-left { padding-left: 36px; padding-right: 4px; }
       .sub-slot-right { padding-left: 4px; padding-right: 36px; }
-      .sub-bar { font-size: 10px; min-height: 22px; }
-      .sub-metric-line, .frame-time-box, .pot-balls-meta { font-size: 9.5px; gap: 3px; }
-      .snooker-ball-badge { width: 14px; height: 14px; font-size: 8.5px; }
+      .sub-bar { font-size: 11px; min-height: 24px; }
+      .sub-metric-line, .frame-time-box, .pot-balls-meta { font-size: 10.5px; gap: 4px; }
+      .snooker-ball-badge { width: 15px; height: 15px; font-size: 9.5px; }
       .name-picture-popup { width: 74px; height: 82px; }
-      .overlay-timer-pill { font-size: 11.5px; padding: 5px 10px; gap: 7px; }
+      .overlay-timer-pill { font-size: 12px; padding: 5px 10px; gap: 7px; }
       .ov-bcast-pic { width: 68px; height: 62px; }
-      .ov-bcast-name { font-size: 11.5px; }
+      .ov-bcast-name { font-size: 12px; }
       .ov-bcast-mid { padding: 5px 8px; min-width: 60px; }
       .ov-bcast-mid strong { font-size: 14px; }
       .ov-bcast-srow { font-size: 11.5px; grid-template-columns: 52px 1fr 52px; }
