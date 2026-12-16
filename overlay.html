@@ -64,7 +64,7 @@
 
     .broadcast-wrap {
       position: relative;
-      width: min(960px, 96vw);
+      width: min(980px, 97vw);
       max-width: 100%;
       transform: translate3d(0, 0, 0);
       backface-visibility: hidden;
@@ -72,7 +72,7 @@
 
     .overlay-rotator.rot-90 .broadcast-wrap,
     .overlay-rotator.rot-270 .broadcast-wrap {
-      width: min(900px, 94vw);
+      width: min(920px, 95vw);
     }
 
     .overlay-timer-pill {
@@ -86,7 +86,7 @@
       color: #ffffff;
       border-radius: 6px;
       padding: 6px 14px;
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 800;
       white-space: nowrap;
       gap: 12px;
@@ -96,7 +96,7 @@
     .overlay-timer-pill.show { display: inline-flex; }
     .overlay-timer-title { color: #facc15; text-transform: uppercase; letter-spacing: 0.4px; }
     .overlay-timer-rem { color: #ffffff; font-weight: 900; }
-    .overlay-timer-next { color: #e2e8f0; font-size: 12px; }
+    .overlay-timer-next { color: #e2e8f0; font-size: 12.5px; }
 
     .ov-bcast-card {
       display: none;
@@ -118,14 +118,14 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 700;
       color: #e5e7eb;
       margin-bottom: 10px;
       padding-bottom: 6px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.22);
     }
-    .ov-bcast-head strong { color: #f5c518; font-weight: 800; font-size: 13px; }
+    .ov-bcast-head strong { color: #f5c518; font-weight: 800; font-size: 13.5px; }
     .ov-bcast-pics {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
@@ -150,7 +150,7 @@
     .ov-bcast-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .ov-bcast-name {
       margin-top: 6px;
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 800;
       color: #ffffff;
       max-width: 100%;
@@ -169,7 +169,7 @@
     }
     .ov-bcast-mid span {
       display: block;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 700;
       color: #d1d5db;
       text-transform: uppercase;
@@ -216,14 +216,13 @@
       z-index: 2;
       display: flex;
       align-items: stretch;
-      height: 32px;
+      height: 35px;
       width: 100%;
       border-radius: 5px;
       overflow: hidden;
       background: var(--bar-bg, #f5c518);
       color: var(--bar-text, #111827);
-      border: 1.5px solid rgba(255, 255, 255, 0.72);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
       transition: background-color 0.22s ease, color 0.22s ease;
     }
 
@@ -231,26 +230,26 @@
       flex: 1;
       display: flex;
       align-items: center;
-      padding: 0 10px;
+      padding: 0 11px;
       gap: 8px;
       min-width: 0;
     }
     .player-side.right { justify-content: flex-end; }
 
     .player-flag {
-      width: 28px;
-      height: 17px;
+      width: 30px;
+      height: 18px;
       object-fit: cover;
-      border: 1px solid rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(0, 0, 0, 0.55);
       background: #1e293b;
       flex-shrink: 0;
       border-radius: 3px;
       transition: border-radius 0.2s ease;
     }
-    .player-flag.circle { width: 20px; height: 20px; border-radius: 50%; }
+    .player-flag.circle { width: 22px; height: 22px; border-radius: 50%; }
 
     .player-name {
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 800;
       white-space: nowrap;
       overflow: hidden;
@@ -261,45 +260,45 @@
 
     .center-cluster { display: flex; align-items: stretch; flex-shrink: 0; }
     .turn-cell {
-      width: 18px;
+      width: 20px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 900;
       color: var(--bar-text, #111827);
     }
     .points-cell {
       background: #ffffff;
       color: #090d16;
-      min-width: 48px;
-      padding: 0 7px;
+      min-width: 52px;
+      padding: 0 8px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 900;
       line-height: 1;
-      border-left: 1px solid rgba(0, 0, 0, 0.22);
-      border-right: 1px solid rgba(0, 0, 0, 0.22);
+      border-left: 1px solid rgba(0, 0, 0, 0.25);
+      border-right: 1px solid rgba(0, 0, 0, 0.25);
     }
     .frames-cell {
       background: var(--center-box, #0d9488);
       color: #ffffff;
-      padding: 0 10px;
+      padding: 0 11px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      font-size: 16px;
+      gap: 6px;
+      font-size: 17px;
       font-weight: 900;
-      min-width: 106px;
+      min-width: 112px;
       line-height: 1;
       border-left: 1px solid rgba(255, 255, 255, 0.35);
       border-right: 1px solid rgba(255, 255, 255, 0.35);
       transition: background-color 0.22s ease;
     }
-    .best-of-text { font-size: 12px; font-weight: 800; opacity: 0.96; }
+    .best-of-text { font-size: 13px; font-weight: 800; opacity: 0.98; }
 
     .sub-drawer {
       display: flex;
@@ -307,27 +306,26 @@
       width: 100%;
       padding: 0 2px;
       overflow: hidden;
-      max-height: 46px;
+      max-height: 50px;
       opacity: 1;
       transform: translate3d(0, 0, 0);
     }
 
     .sub-bar {
       width: 100%;
-      min-height: 28px;
+      min-height: 31px;
       background: var(--sub-bar, #090d16);
       color: #ffffff;
       border-bottom-left-radius: 5px;
       border-bottom-right-radius: 5px;
-      border: 1px solid rgba(255, 255, 255, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.42);
       border-top: none;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.48);
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
       gap: 0;
       padding: 2px 0;
-      font-size: 11.5px;
+      font-size: 12.5px;
       font-weight: 800;
       white-space: nowrap;
       line-height: 1.1;
@@ -338,14 +336,14 @@
       display: flex;
       align-items: center;
       justify-content: flex-start;
-      padding-left: 46px;
+      padding-left: 48px;
       padding-right: 8px;
       gap: 6px;
       min-width: 0;
     }
 
     .sub-slot-center {
-      width: 232px;
+      width: 240px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -359,7 +357,7 @@
       align-items: center;
       justify-content: flex-end;
       padding-left: 8px;
-      padding-right: 46px;
+      padding-right: 48px;
       gap: 6px;
       min-width: 0;
     }
@@ -368,8 +366,8 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      color: #f8fafc;
-      font-size: 11.5px;
+      color: #ffffff;
+      font-size: 12.5px;
       font-weight: 800;
     }
 
@@ -377,12 +375,12 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      color: #f8fafc;
-      font-size: 11.5px;
+      color: #ffffff;
+      font-size: 12.5px;
       font-weight: 800;
     }
     .frame-time-val {
-      color: #f8fafc;
+      color: #ffffff;
       font-weight: 900;
     }
 
@@ -396,12 +394,12 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      color: #f8fafc;
-      font-size: 11.5px;
+      color: #ffffff;
+      font-size: 12.5px;
       font-weight: 800;
     }
     .pot-break-highlight {
-      color: #f8fafc;
+      color: #ffffff;
       font-weight: 900;
     }
     .pot-balls-row {
@@ -415,16 +413,15 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 17px;
-      height: 17px;
+      width: 18px;
+      height: 18px;
       border-radius: 50%;
-      border: 1px solid rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(0, 0, 0, 0.65);
       outline: none;
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 900;
       line-height: 1;
       color: #ffffff;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
       flex-shrink: 0;
     }
     .snooker-ball-badge.light-num {
@@ -439,30 +436,30 @@
     .ball-6 { background: #db2777; }
     .ball-7 { background: #1e293b; }
 
-    .sep { color: rgba(255, 255, 255, 0.5); font-weight: 700; }
+    .sep { color: rgba(255, 255, 255, 0.55); font-weight: 800; }
 
     @media (max-width: 720px) {
       .overlay-rotator { padding: 0 8px 42px; }
-      .broadcast-wrap { width: 98vw; }
-      .main-strip { height: 29px; }
-      .player-name { font-size: 13px; }
-      .player-flag { width: 24px; height: 15px; }
-      .points-cell { min-width: 40px; font-size: 14px; padding: 0 5px; }
-      .frames-cell { min-width: 84px; font-size: 14px; padding: 0 6px; }
-      .best-of-text { font-size: 11px; }
-      .sub-slot-center { width: 184px; }
+      .broadcast-wrap { width: 99vw; }
+      .main-strip { height: 32px; }
+      .player-name { font-size: 14.5px; font-weight: 900; }
+      .player-flag { width: 26px; height: 16px; }
+      .points-cell { min-width: 44px; font-size: 15.5px; padding: 0 6px; }
+      .frames-cell { min-width: 92px; font-size: 15.5px; padding: 0 7px; }
+      .best-of-text { font-size: 12px; }
+      .sub-slot-center { width: 196px; }
       .sub-slot-left { padding-left: 36px; padding-right: 4px; }
       .sub-slot-right { padding-left: 4px; padding-right: 36px; }
-      .sub-bar { font-size: 11px; min-height: 24px; }
-      .sub-metric-line, .frame-time-box, .pot-balls-meta { font-size: 10.5px; gap: 4px; }
-      .snooker-ball-badge { width: 15px; height: 15px; font-size: 9.5px; }
+      .sub-bar { font-size: 12px; min-height: 27px; }
+      .sub-metric-line, .frame-time-box, .pot-balls-meta { font-size: 11.5px; font-weight: 800; gap: 4px; }
+      .snooker-ball-badge { width: 16px; height: 16px; font-size: 10px; }
       .name-picture-popup { width: 74px; height: 82px; }
-      .overlay-timer-pill { font-size: 12px; padding: 5px 10px; gap: 7px; }
+      .overlay-timer-pill { font-size: 12.5px; padding: 5px 10px; gap: 7px; }
       .ov-bcast-pic { width: 68px; height: 62px; }
-      .ov-bcast-name { font-size: 12px; }
+      .ov-bcast-name { font-size: 12.5px; }
       .ov-bcast-mid { padding: 5px 8px; min-width: 60px; }
-      .ov-bcast-mid strong { font-size: 14px; }
-      .ov-bcast-srow { font-size: 11.5px; grid-template-columns: 52px 1fr 52px; }
+      .ov-bcast-mid strong { font-size: 14.5px; }
+      .ov-bcast-srow { font-size: 12px; grid-template-columns: 52px 1fr 52px; }
     }
   </style>
 </head>
