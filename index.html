@@ -3620,5 +3620,128 @@
 
     setInterval(() => { renderNextMatchControlStatus(); }, 1000);
   </script>
+  <!-- ===== Advanced tools add-on ===== -->
+  <style>
+    #xtBar{display:none;position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:900;flex-direction:column;align-items:flex-end;gap:6px}
+    .app-shell.active ~ #xtBar{display:flex}
+    #xtBar button{padding:9px 12px;border-radius:10px;border:1px solid rgba(56,189,248,.45);background:#0b1424;color:#f8fafc;font-weight:700;font-size:13px;cursor:pointer}
+    #xtMenu{display:none;flex-direction:column;gap:6px}
+    #xtMenu.open{display:flex}
+    body.remote-scorer-mode .xt-admin{display:none}
+  </style>
+  <div id="xtBar">
+    <div id="xtMenu">
+      <button type="button" data-xt="share">📤 WhatsApp par score bhejo</button>
+      <button type="button" data-xt="wake">💡 Screen on rakho: OFF</button>
+      <button type="button" class="xt-admin" data-xt="backup">💾 Backup download</button>
+      <button type="button" class="xt-admin" data-xt="restore">♻ Backup restore</button>
+      <button type="button" class="xt-admin" data-xt="csv">📊 Stats Excel (CSV)</button>
+      <button type="button" data-xt="help">⌨ Keyboard shortcuts</button>
+    </div>
+    <button type="button" data-xt="menu">⚡ Tools</button>
+    <input type="file" id="xtFile" accept=".json,application/json" hidden />
+  </div>
+  <script>
+  (() => {
+    const $ = (id) => document.getElementById(id);
+    const today = () => new Date().toLocaleDateString("en-CA");
+
+    function download(name, text, type) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([text], { type }));
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    // Screen wake lock: scoring ke dauran mobile band na ho
+    let lock = null, wantLock = false;
+    async function applyLock(btn) {
+      try {
+        if (wantLock) {
+          lock = await navigator.wakeLock.request("screen");
+        } else if (lock) { await lock.release(); lock = null; }
+        if (btn) btn.textContent = "💡 Screen on rakho: " + (wantLock ? "ON" : "OFF");
+      } catch (e) { wantLock = false; alert("Is browser mein screen lock support nahi."); }
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (wantLock && document.visibilityState === "visible") applyLock();
+    });
+
+    const actions = {
+      menu: () => $("xtMenu").classList.toggle("open"),
+      wake: (btn) => { wantLock = !wantLock; applyLock(btn); },
+      share: () => {
+        const text = `🎱 ${state.tournamentName || "Snooker"}\n${state.p1.name} ${state.p1.frames} - ${state.p2.frames} ${state.p2.name}\nCurrent frame: ${state.p1.score} - ${state.p2.score}`;
+        window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+      },
+      backup: () => download(`snooker-backup-${today()}.json`, JSON.stringify(state), "application/json"),
+      restore: () => $("xtFile").click(),
+      csv: () => {
+        const cell = (v) => {
+          let s = String(v ?? "");
+          if (/^[=+\-@]/.test(s)) s = "'" + s; // Excel formula se bachao
+          return `"${s.replace(/"/g, '""')}"`;
+        };
+        const rows = [["Player", "Matches", "Wins", "Frames Won", "Highest Break", "Total Points"]];
+        Object.values(state.playerStats || {}).forEach((p) =>
+          rows.push([p.name, p.matches, p.wins, p.framesWon, p.highestBreak, p.totalPoints || 0]));
+        download(`player-stats-${today()}.csv`, "\uFEFF" + rows.map((r) => r.map(cell).join(",")).join("\r\n"), "text/csv");
+      },
+      help: () => alert("Score Panel shortcuts:\n1 = Red, 2 = Yellow, 3 = Green, 4 = Brown, 5 = Blue, 6 = Pink, 7 = Black\nSpace = Switch turn\nM = Miss\nF = Foul panel\nZ = Undo")
+    };
+
+    $("xtBar").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-xt]");
+      if (btn) actions[btn.dataset.xt](btn);
+    });
+
+    $("xtFile").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (!file || isRemoteScorerMode) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (!data.p1 || !data.p2 || !data.tournament) throw new Error("invalid");
+        if (!confirm("Mojooda data backup se replace ho jayega. Continue?")) return;
+        saveHistory();
+        clearShotTimerInterval(); clearFrameClockInterval();
+        state = mergeState({ ...data, shotTimerRunning: false, frameTimerRunning: false });
+        commitState();
+      } catch (err) { alert("Ye sahi backup file nahi hai."); }
+    });
+
+    // Ghalti se Frame button dabne se bachao
+    const originalWinFrame = window.winFrame;
+    window.winFrame = (n) => {
+      const name = n === 1 ? state.p1.name : state.p2.name;
+      if (confirm(`Frame ${name} ko dena hai?`)) originalWinFrame(n);
+    };
+
+    const scoring = () =>
+      document.querySelector(".app-shell.active") &&
+      (isRemoteScorerMode || state.activeSection === "score") &&
+      !document.querySelector(".pin-gate-overlay.active, .photo-crop-overlay.open");
+
+    // Har score button par halki vibration (Android)
+    document.addEventListener("click", (e) => {
+      if (scoring() && e.target.closest("button")) navigator.vibrate?.(25);
+    });
+
+    const balls = [["Red", "red-pot"], ["Yellow", "yellow-pot"], ["Green", "green-pot"], ["Brown", "brown-pot"], ["Blue", "blue-pot"], ["Pink", "pink-pot"], ["Black", "black-pot"]];
+    document.addEventListener("keydown", (e) => {
+      if (!scoring() || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target.closest("input, select, textarea, button")) return;
+      const k = e.key.toLowerCase(), n = Number(k);
+      if (n >= 1 && n <= 7) potBall(n, n === 1, ...balls[n - 1]);
+      else if (k === " ") switchTurn();
+      else if (k === "m") missShot();
+      else if (k === "f") toggleWstFoulPanel();
+      else if (k === "z") undoAction();
+      else return;
+      e.preventDefault();
+    });
+  })();
+  </script>
 </body>
 </html>
