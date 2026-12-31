@@ -35,7 +35,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
-      padding: 0 10px 44px;
+      padding: 0 8px 6px;
       pointer-events: none;
       will-change: transform;
     }
@@ -44,26 +44,27 @@
       width: 100vh;
       height: 100vw;
       transform: translate3d(-50%, -50%, 0) rotate(90deg);
-      padding: 0 14px 36px;
+      padding: 0 10px 8px;
     }
 
     .overlay-rotator.rot-180 {
       width: 100vw;
       height: 100vh;
       transform: translate3d(-50%, -50%, 0) rotate(180deg);
-      padding: 44px 10px 0;
+      padding: 8px 8px 0;
     }
 
     .overlay-rotator.rot-270 {
       width: 100vh;
       height: 100vw;
       transform: translate3d(-50%, -50%, 0) rotate(270deg);
-      padding: 0 14px 36px;
+      padding: 0 10px 8px;
     }
 
+    /* Width/length adjustable via --overlay-width or parent iframe/box width */
     .broadcast-wrap {
       position: relative;
-      width: min(1020px, 98vw);
+      width: var(--overlay-width, min(1040px, 99vw));
       max-width: 100%;
       transform: translate3d(0, 0, 0);
       backface-visibility: hidden;
@@ -71,43 +72,43 @@
 
     .overlay-rotator.rot-90 .broadcast-wrap,
     .overlay-rotator.rot-270 .broadcast-wrap {
-      width: min(940px, 96vw);
+      width: var(--overlay-width, min(940px, 97vw));
     }
 
     .overlay-timer-pill {
       display: none;
       position: absolute;
-      bottom: calc(100% + 10px);
+      bottom: calc(100% + 6px);
       left: 50%;
       transform: translate3d(-50%, 0, 0);
       background: #090d16;
       border: 1.5px solid #f5c518;
       color: #ffffff;
-      border-radius: 6px;
-      padding: 6px 14px;
-      font-size: 14.5px;
-      font-weight: 900;
+      border-radius: 5px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 800;
       white-space: nowrap;
-      gap: 12px;
+      gap: 8px;
       align-items: center;
       z-index: 16;
     }
     .overlay-timer-pill.show { display: inline-flex; }
     .overlay-timer-title { color: #facc15; text-transform: uppercase; letter-spacing: 0.4px; }
     .overlay-timer-rem { color: #ffffff; font-weight: 900; }
-    .overlay-timer-next { color: #e2e8f0; font-size: 13px; }
+    .overlay-timer-next { color: #e2e8f0; font-size: 11px; }
 
     .ov-bcast-card {
       display: none;
       position: absolute;
-      bottom: calc(100% + 12px);
+      bottom: calc(100% + 8px);
       left: 50%;
       transform: translate3d(-50%, 0, 0);
-      width: min(620px, 94vw);
+      width: min(600px, 95vw);
       background: #07080a;
       border: 1.5px solid #f5c518;
-      border-radius: 8px;
-      padding: 12px 14px;
+      border-radius: 7px;
+      padding: 10px 12px;
       color: #ffffff;
       z-index: 13;
     }
@@ -117,19 +118,19 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
       color: #e5e7eb;
-      margin-bottom: 10px;
-      padding-bottom: 6px;
+      margin-bottom: 8px;
+      padding-bottom: 5px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.22);
     }
-    .ov-bcast-head strong { color: #f5c518; font-weight: 900; font-size: 13.5px; }
+    .ov-bcast-head strong { color: #f5c518; font-weight: 900; font-size: 12.5px; }
     .ov-bcast-pics {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
     .ov-bcast-p {
       display: flex;
@@ -139,8 +140,8 @@
       min-width: 0;
     }
     .ov-bcast-pic {
-      width: 92px;
-      height: 82px;
+      width: 78px;
+      height: 70px;
       border-radius: 6px;
       overflow: hidden;
       background: #141820;
@@ -148,8 +149,8 @@
     }
     .ov-bcast-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .ov-bcast-name {
-      margin-top: 6px;
-      font-size: 14.5px;
+      margin-top: 4px;
+      font-size: 13px;
       font-weight: 900;
       color: #ffffff;
       max-width: 100%;
@@ -161,118 +162,119 @@
       background: #141820;
       border: 1.5px solid #f5c518;
       border-radius: 6px;
-      padding: 7px 12px;
+      padding: 5px 10px;
       text-align: center;
-      line-height: 1.2;
-      min-width: 76px;
+      line-height: 1.15;
+      min-width: 68px;
     }
     .ov-bcast-mid span {
       display: block;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
       color: #d1d5db;
       text-transform: uppercase;
       letter-spacing: 0.4px;
     }
-    .ov-bcast-mid strong { display: block; font-size: 18px; font-weight: 900; color: #f5c518; margin-top: 2px; }
-    .ov-bcast-stats-table { margin-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.2); }
+    .ov-bcast-mid strong { display: block; font-size: 16px; font-weight: 900; color: #f5c518; margin-top: 2px; }
+    .ov-bcast-stats-table { margin-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.2); }
     .ov-bcast-srow {
       display: grid;
-      grid-template-columns: 76px 1fr 76px;
+      grid-template-columns: 68px 1fr 68px;
       align-items: center;
-      padding: 5px 6px;
+      padding: 4px 6px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-      font-size: 13.5px;
+      font-size: 12.5px;
     }
     .ov-bcast-srow:last-child { border-bottom: none; }
     .ov-sl { text-align: left; font-weight: 900; color: #ffffff; }
-    .ov-sm { text-align: center; font-size: 13px; color: #e5e7eb; font-weight: 800; }
+    .ov-sm { text-align: center; font-size: 12px; color: #e5e7eb; font-weight: 800; }
     .ov-sr { text-align: right; font-weight: 900; color: #ffffff; }
 
     .name-picture-popup {
       position: absolute;
-      bottom: calc(100% + 8px);
-      width: 90px;
-      height: 98px;
-      border-radius: 6px;
+      bottom: calc(100% + 4px);
+      width: 68px;
+      height: 74px;
+      border-radius: 5px;
       overflow: hidden;
       background: #090d16;
       border: 1.5px solid #f5c518;
       opacity: 0;
-      transform: translate3d(0, 8px, 0) scale(0.94);
+      transform: translate3d(0, 6px, 0) scale(0.95);
       transform-origin: bottom center;
       pointer-events: none;
       z-index: 10;
     }
     .name-picture-popup.show { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-    .name-picture-popup.left-side { left: 14px; }
-    .name-picture-popup.right-side { right: 14px; }
+    .name-picture-popup.left-side { left: 10px; }
+    .name-picture-popup.right-side { right: 10px; }
     .name-picture-popup img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
+    /* Slim main strip */
     .main-strip {
       position: relative;
       z-index: 2;
       display: flex;
       align-items: stretch;
-      height: 38px;
+      height: 28px;
       width: 100%;
-      border-radius: 5px;
+      border-radius: 4px;
       overflow: hidden;
       background: var(--bar-bg, #f5c518);
       color: var(--bar-text, #111827);
-      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.85);
     }
 
     .player-side {
       flex: 1;
       display: flex;
       align-items: center;
-      padding: 0 12px;
-      gap: 9px;
+      padding: 0 9px;
+      gap: 7px;
       min-width: 0;
     }
     .player-side.right { justify-content: flex-end; }
 
     .player-flag {
-      width: 32px;
-      height: 19px;
+      width: 24px;
+      height: 15px;
       object-fit: cover;
       border: 1px solid rgba(0, 0, 0, 0.6);
       background: #1e293b;
       flex-shrink: 0;
-      border-radius: 3px;
+      border-radius: 2px;
     }
-    .player-flag.circle { width: 23px; height: 23px; border-radius: 50%; }
+    .player-flag.circle { width: 18px; height: 18px; border-radius: 50%; }
 
     .player-name {
-      font-size: 17px;
+      font-size: 14px;
       font-weight: 900;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       letter-spacing: 0.1px;
-      line-height: 1.1;
+      line-height: 1;
     }
 
     .center-cluster { display: flex; align-items: stretch; flex-shrink: 0; }
     .turn-cell {
-      width: 22px;
+      width: 18px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
+      font-size: 11px;
       font-weight: 900;
       color: var(--bar-text, #111827);
     }
     .points-cell {
       background: #ffffff;
       color: #090d16;
-      min-width: 56px;
-      padding: 0 8px;
+      min-width: 46px;
+      padding: 0 6px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
+      font-size: 14.5px;
       font-weight: 900;
       line-height: 1;
       border-left: 1px solid rgba(0, 0, 0, 0.28);
@@ -281,125 +283,120 @@
     .frames-cell {
       background: var(--center-box, #0d9488);
       color: #ffffff;
-      padding: 0 12px;
+      padding: 0 9px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      font-size: 18px;
+      gap: 5px;
+      font-size: 14.5px;
       font-weight: 900;
-      min-width: 118px;
+      min-width: 96px;
       line-height: 1;
       border-left: 1px solid rgba(255, 255, 255, 0.35);
       border-right: 1px solid rgba(255, 255, 255, 0.35);
     }
-    .best-of-text { font-size: 14px; font-weight: 900; opacity: 1; }
+    .best-of-text { font-size: 11.5px; font-weight: 900; opacity: 1; }
 
+    /* Slim sub-drawer */
     .sub-drawer {
       display: flex;
       justify-content: center;
       width: 100%;
       padding: 0 2px;
       overflow: hidden;
-      max-height: 54px;
+      max-height: 28px;
       opacity: 1;
       transform: translate3d(0, 0, 0);
     }
 
     .sub-bar {
       width: 100%;
-      min-height: 34px;
+      min-height: 22px;
       background: var(--sub-bar, #090d16);
       color: #ffffff;
-      border-bottom-left-radius: 5px;
-      border-bottom-right-radius: 5px;
-      border: 1.2px solid rgba(255, 255, 255, 0.45);
+      border-bottom-left-radius: 4px;
+      border-bottom-right-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.42);
       border-top: none;
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
       gap: 0;
-      padding: 3px 0;
-      font-size: 13.5px;
-      font-weight: 900;
+      padding: 1px 0;
+      font-size: 11.5px;
+      font-weight: 800;
       white-space: nowrap;
-      line-height: 1.1;
+      line-height: 1;
     }
 
     .sub-slot-left {
       display: flex;
       align-items: center;
       justify-content: flex-start;
-      padding-left: 48px;
-      padding-right: 8px;
-      gap: 6px;
+      padding-left: 28px;
+      padding-right: 6px;
+      gap: 5px;
       min-width: 0;
     }
 
     .sub-slot-center {
-      width: 248px;
+      width: 210px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .sub-slot-right {
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      padding-left: 8px;
-      padding-right: 48px;
-      gap: 6px;
+      padding-left: 6px;
+      padding-right: 28px;
+      gap: 5px;
       min-width: 0;
     }
 
     .sub-metric-line {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       color: #ffffff;
-      font-size: 13.5px;
-      font-weight: 900;
+      font-size: 11.5px;
+      font-weight: 800;
     }
 
     .frame-time-box {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       color: #ffffff;
-      font-size: 13.5px;
-      font-weight: 900;
+      font-size: 11.5px;
+      font-weight: 800;
     }
-    .frame-time-val {
-      color: #ffffff;
-      font-weight: 900;
-    }
+    .frame-time-val { color: #ffffff; font-weight: 900; }
 
     .pot-balls-wrap {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: nowrap;
     }
     .pot-balls-meta {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       color: #ffffff;
-      font-size: 13.5px;
-      font-weight: 900;
+      font-size: 11.5px;
+      font-weight: 800;
     }
-    .pot-break-highlight {
-      color: #ffffff;
-      font-weight: 900;
-    }
+    .pot-break-highlight { color: #ffffff; font-weight: 900; }
     .pot-balls-row {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 3px;
     }
 
     .snooker-ball-badge {
@@ -407,20 +404,18 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 19px;
-      height: 19px;
+      width: 15px;
+      height: 15px;
       border-radius: 50%;
-      border: 1.2px solid rgba(0, 0, 0, 0.7);
+      border: 1px solid rgba(0, 0, 0, 0.7);
       outline: none;
-      font-size: 11px;
+      font-size: 9.5px;
       font-weight: 900;
       line-height: 1;
       color: #ffffff;
       flex-shrink: 0;
     }
-    .snooker-ball-badge.light-num {
-      color: #111827;
-    }
+    .snooker-ball-badge.light-num { color: #111827; }
 
     .ball-1 { background: #dc2626; }
     .ball-2 { background: #eab308; }
@@ -430,31 +425,31 @@
     .ball-6 { background: #db2777; }
     .ball-7 { background: #1e293b; }
 
-    .sep { color: rgba(255, 255, 255, 0.65); font-weight: 900; }
+    .sep { color: rgba(255, 255, 255, 0.65); font-weight: 800; }
 
     @media (max-width: 720px) {
-      .overlay-rotator { padding: 0 6px 40px; }
-      .broadcast-wrap { width: 99.5vw; }
-      .main-strip { height: 35px; }
-      .player-side { padding: 0 8px; gap: 6px; }
-      .player-name { font-size: 16px; font-weight: 900; }
-      .player-flag { width: 28px; height: 17px; }
-      .points-cell { min-width: 48px; font-size: 17px; padding: 0 6px; }
-      .frames-cell { min-width: 100px; font-size: 17px; padding: 0 7px; gap: 4px; }
-      .best-of-text { font-size: 13px; }
-      .sub-slot-center { width: 215px; }
-      .sub-slot-left { padding-left: 34px; padding-right: 4px; }
-      .sub-slot-right { padding-left: 4px; padding-right: 34px; }
-      .sub-bar { font-size: 13px; min-height: 30px; }
-      .sub-metric-line, .frame-time-box, .pot-balls-meta { font-size: 12.5px; font-weight: 900; gap: 4px; }
-      .snooker-ball-badge { width: 17px; height: 17px; font-size: 10.5px; }
-      .name-picture-popup { width: 74px; height: 82px; }
-      .overlay-timer-pill { font-size: 13px; padding: 5px 10px; gap: 7px; }
-      .ov-bcast-pic { width: 68px; height: 62px; }
-      .ov-bcast-name { font-size: 13px; }
-      .ov-bcast-mid { padding: 5px 8px; min-width: 60px; }
-      .ov-bcast-mid strong { font-size: 15px; }
-      .ov-bcast-srow { font-size: 12.5px; grid-template-columns: 52px 1fr 52px; }
+      .overlay-rotator { padding: 0 4px 4px; }
+      .broadcast-wrap { width: var(--overlay-width, 99.8vw); }
+      .main-strip { height: 26px; }
+      .player-side { padding: 0 6px; gap: 5px; }
+      .player-name { font-size: 13px; font-weight: 900; }
+      .player-flag { width: 20px; height: 13px; }
+      .points-cell { min-width: 40px; font-size: 13.5px; padding: 0 4px; }
+      .frames-cell { min-width: 82px; font-size: 13.5px; padding: 0 6px; gap: 4px; }
+      .best-of-text { font-size: 10.5px; }
+      .sub-slot-center { width: 170px; }
+      .sub-slot-left { padding-left: 18px; padding-right: 4px; }
+      .sub-slot-right { padding-left: 4px; padding-right: 18px; }
+      .sub-bar { font-size: 10.5px; min-height: 20px; }
+      .sub-metric-line, .frame-time-box, .pot-balls-meta { font-size: 10.5px; gap: 4px; }
+      .snooker-ball-badge { width: 14px; height: 14px; font-size: 9px; }
+      .name-picture-popup { width: 58px; height: 64px; }
+      .overlay-timer-pill { font-size: 11px; padding: 2px 8px; gap: 6px; }
+      .ov-bcast-pic { width: 60px; height: 54px; }
+      .ov-bcast-name { font-size: 12px; }
+      .ov-bcast-mid { padding: 4px 7px; min-width: 54px; }
+      .ov-bcast-mid strong { font-size: 14px; }
+      .ov-bcast-srow { font-size: 11.5px; grid-template-columns: 48px 1fr 48px; }
     }
   </style>
 </head>
@@ -614,69 +609,27 @@
       </svg>`
     );
 
-    const BALL_NAMES = {
-      1: "Red",
-      2: "Yellow",
-      3: "Green",
-      4: "Brown",
-      5: "Blue",
-      6: "Pink",
-      7: "Black"
-    };
+    const BALL_NAMES = { 1: "Red", 2: "Yellow", 3: "Green", 4: "Brown", 5: "Blue", 6: "Pink", 7: "Black" };
 
     const defaultState = {
-      rev: 0,
-      resetSeq: 0,
-      bestOf: 5,
-      activePlayer: 1,
-      totalReds: 15,
-      redsLeft: 15,
-      remaining: 147,
-      possibleBreakMax: 147,
-      possibleBreak: 147,
-      boardMaxBreak: 147,
-      subBarMode: "none",
-      showBreakOverlay: false,
-      showBreak: false,
-      breakVisible: false,
-      overlayRotation: 0,
-      frameTimerRunning: false,
-      frameElapsedSec: 0,
-      customTimerLabel: "BREAK TIME",
-      nextMatchTimer: null,
-      broadcastCards: {
-        statsVisible: false,
-        statsTarget: "both",
-        matchVisible: false,
-        matchTarget: "both",
-        selectedMatchId: "current",
-        selectedMatchData: null
-      },
-      p1Pots: [],
-      p2Pots: [],
-      p1BreakNum: 1,
-      p2BreakNum: 1,
-      activeBreakNumber: 1,
-      showPictures: false,
-      showP1Photo: false,
-      showP2Photo: false,
+      rev: 0, resetSeq: 0, bestOf: 5, activePlayer: 1, totalReds: 15, redsLeft: 15,
+      remaining: 147, possibleBreakMax: 147, possibleBreak: 147, boardMaxBreak: 147,
+      subBarMode: "none", showBreakOverlay: false, showBreak: false, breakVisible: false,
+      overlayRotation: 0, frameTimerRunning: false, frameElapsedSec: 0,
+      customTimerLabel: "BREAK TIME", nextMatchTimer: null,
+      broadcastCards: { statsVisible: false, statsTarget: "both", matchVisible: false, matchTarget: "both", selectedMatchId: "current", selectedMatchData: null },
+      p1Pots: [], p2Pots: [], p1BreakNum: 1, p2BreakNum: 1, activeBreakNumber: 1,
+      showPictures: false, showP1Photo: false, showP2Photo: false,
       p1: { name: "Player 1", score: 0, frames: 0, currentBreak: 0, bestBreak: 0, breakBalls: [], photo: DEFAULT_AVATAR, flag: DEFAULT_FLAG },
       p2: { name: "Player 2", score: 0, frames: 0, currentBreak: 0, bestBreak: 0, breakBalls: [], photo: DEFAULT_AVATAR, flag: DEFAULT_FLAG },
       playerStats: {},
       theme: { avatarShape: "square", barBg: "#f5c518", barText: "#111827", centerBox: "#0d9488", subBar: "#090d16" }
     };
 
-    function cleanKey(str) {
-      return String(str || "").replace(/[.#$[\]@]/g, "_").trim();
-    }
+    function cleanKey(str) { return String(str || "").replace(/[.#$[\]@]/g, "_").trim(); }
 
-    let activeOverlayTimer = null;
-    let defaultOverlayTimerTitle = "BREAK TIME";
-    let lastSig = "";
-    let lastAcceptedRev = 0;
-    let lastAcceptedResetSeq = 0;
-    let latestStateRef = { ...defaultState };
-    let liveFrameClockAnchorMs = null;
+    let activeOverlayTimer = null, defaultOverlayTimerTitle = "BREAK TIME", lastSig = "";
+    let lastAcceptedRev = 0, lastAcceptedResetSeq = 0, latestStateRef = { ...defaultState }, liveFrameClockAnchorMs = null;
 
     const urlParams = new URLSearchParams(window.location.search);
     const rawUidParam = cleanKey(urlParams.get("u") || urlParams.get("uid") || "");
@@ -685,9 +638,14 @@
     const rawChParam = cleanKey(urlParams.get("ch") || "");
     const channelKey = rawChParam || (rawMatchParam ? (rawMatchParam.startsWith("match_") ? rawMatchParam : `match_${rawMatchParam}`) : (rawSlotParam ? `slot_${rawSlotParam}` : "main_live"));
 
+    // Allow optional ?w=85vw or ?w=720px width adjustment from URL
+    const rawWidthParam = (urlParams.get("w") || "").trim();
+    if (rawWidthParam && /^[0-9.]+(vw|px|%)$/.test(rawWidthParam)) {
+      document.getElementById("broadcastWrap").style.setProperty("--overlay-width", rawWidthParam);
+    }
+
     const savedUid = cleanKey(localStorage.getItem("snooker_active_user_key") || "");
-    let currentUidKey = rawUidParam || savedUid || "guest_local";
-    let attachedFirebaseUid = "";
+    let currentUidKey = rawUidParam || savedUid || "guest_local", attachedFirebaseUid = "";
 
     function getStorageKeyForUid(uKey, chKey = channelKey) {
       const targetCh = cleanKey(chKey || "main_live");
@@ -697,72 +655,48 @@
 
     function formatCountdownSec(totalSec) {
       const s = Math.max(0, Math.floor(Number(totalSec) || 0));
-      const h = Math.floor(s / 3600);
-      const m = Math.floor((s % 3600) / 60);
-      const sec = s % 60;
-      if (h > 0) return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
-      return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+      return h > 0 ? `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}` : `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
     }
 
     function formatFrameClock(totalSec) {
       const s = Math.max(0, Math.floor(Number(totalSec) || 0));
-      const h = Math.floor(s / 3600);
-      const m = Math.floor((s % 3600) / 60);
-      const sec = s % 60;
-      if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
-      return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+      return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}` : `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
     }
 
     function getCurrentRealtimeFrameSec(d) {
       const baseSec = Math.max(0, Number(d && d.frameElapsedSec) || 0);
-      const isRunning = Boolean(d && d.frameTimerRunning);
-      if (!isRunning) {
-        liveFrameClockAnchorMs = null;
-        return baseSec;
-      }
-      if (!liveFrameClockAnchorMs) {
-        liveFrameClockAnchorMs = Date.now() - (baseSec * 1000);
-      }
+      if (!(d && d.frameTimerRunning)) { liveFrameClockAnchorMs = null; return baseSec; }
+      if (!liveFrameClockAnchorMs) liveFrameClockAnchorMs = Date.now() - (baseSec * 1000);
       return Math.max(baseSec, Math.floor((Date.now() - liveFrameClockAnchorMs) / 1000));
     }
 
     function extractOverlayTimer(d, defaultTitle) {
       const candidates = [d && d.nextMatchTimer, d && d.breakTimer, d && d.customTimer, d && d.timer].filter((x) => x && typeof x === "object");
-      const raw = candidates[0] || {};
-      const now = Date.now();
-
+      const raw = candidates[0] || {}, now = Date.now();
       let endMs = Number(raw.targetEndMs ?? raw.endTimeMs ?? raw.endAtMs ?? raw.endTime ?? raw.endsAt ?? raw.finishAt ?? d?.timerEndMs ?? 0);
       if (endMs > 0 && endMs < 1e12) endMs = endMs * 1000;
-
       const durSec = Number(raw.remainingSeconds ?? raw.remSeconds ?? raw.remSec ?? raw.secondsLeft ?? raw.durationSec ?? raw.durationSeconds ?? raw.seconds ?? d?.timerSeconds ?? 0);
       const startedAtRaw = Number(raw.startedAt ?? raw.startTime ?? raw.startMs ?? 0);
       const startedAtMs = startedAtRaw > 0 && startedAtRaw < 1e12 ? startedAtRaw * 1000 : startedAtRaw;
-
       if (!endMs && durSec > 0) endMs = (startedAtMs > 0 ? startedAtMs : now) + durSec * 1000;
-
       const explicitFlag = raw.active === true || raw.running === true || raw.isRunning === true || raw.enabled === true || raw.visible === true || raw.show === true || d?.timerActive === true || d?.breakTimerActive === true;
       const explicitOff = raw.active === false || raw.running === false || raw.isRunning === false || raw.enabled === false || raw.visible === false || raw.show === false || raw.stopped === true;
-
       const isActive = !explicitOff && (explicitFlag || (endMs > now));
-      const label = raw.label || raw.title || raw.timerLabel || d?.customTimerLabel || defaultTitle || "BREAK TIME";
-      const nextMatchTimeText = raw.nextMatchTimeText || raw.nextMatchTime || raw.nextTime || d?.nextMatchTimeText || "--:--";
-
-      return { active: Boolean(isActive && endMs > 0), targetEndMs: endMs, label, nextMatchTimeText };
+      return {
+        active: Boolean(isActive && endMs > 0),
+        targetEndMs: endMs,
+        label: raw.label || raw.title || raw.timerLabel || d?.customTimerLabel || defaultTitle || "BREAK TIME",
+        nextMatchTimeText: raw.nextMatchTimeText || raw.nextMatchTime || raw.nextTime || d?.nextMatchTimeText || "--:--"
+      };
     }
 
     function tickOverlayTimer() {
-      const banner = document.getElementById("ovTimerBanner");
-      const lblEl = document.getElementById("ovTimerLabel");
-      const remEl = document.getElementById("ovTimerRem");
-      const nextEl = document.getElementById("ovTimerNext");
+      const banner = document.getElementById("ovTimerBanner"), lblEl = document.getElementById("ovTimerLabel"), remEl = document.getElementById("ovTimerRem"), nextEl = document.getElementById("ovTimerNext");
       if (!banner || !remEl || !nextEl) return;
-
       const t = activeOverlayTimer;
-      if (!t || !t.active || !t.targetEndMs) {
-        banner.classList.remove("show");
-        return;
-      }
-
+      if (!t || !t.active || !t.targetEndMs) { banner.classList.remove("show"); return; }
       const remSec = Math.max(0, Math.ceil((Number(t.targetEndMs) - Date.now()) / 1000));
       banner.classList.add("show");
       if (lblEl) lblEl.textContent = (t.label || defaultOverlayTimerTitle || "BREAK TIME");
@@ -771,75 +705,53 @@
     }
 
     function applyRotation(deg) {
-      const valid = [0, 90, 180, 270];
-      const angle = valid.includes(Number(deg)) ? Number(deg) : 0;
+      const angle = [0, 90, 180, 270].includes(Number(deg)) ? Number(deg) : 0;
       const rotator = document.getElementById("overlayRotator");
       if (!rotator) return;
       rotator.classList.remove("rot-90", "rot-180", "rot-270");
-      if (angle === 90) rotator.classList.add("rot-90");
-      else if (angle === 180) rotator.classList.add("rot-180");
-      else if (angle === 270) rotator.classList.add("rot-270");
+      if (angle) rotator.classList.add(`rot-${angle}`);
     }
 
     function normalizePotList(rawList) {
       if (Array.isArray(rawList)) return rawList;
-      if (rawList && typeof rawList === "object") {
-        return Object.keys(rawList)
-          .sort((a, b) => Number(a) - Number(b))
-          .map((k) => rawList[k]);
-      }
+      if (rawList && typeof rawList === "object") return Object.keys(rawList).sort((a, b) => Number(a) - Number(b)).map((k) => rawList[k]);
       return [];
     }
 
     function isBreakEndOrResetAction(item) {
       if (!item || typeof item !== "object") return true;
-      const t = String(item.type || "").toLowerCase();
-      return t === "miss" || t === "foul" || t === "turn" || t === "switch" || t === "break" || t === "break_end" || t === "end_break" || t === "reset";
+      return ["miss", "foul", "turn", "switch", "break", "break_end", "end_break", "reset"].includes(String(item.type || "").toLowerCase());
     }
-
     function isPotItem(item) {
       if (!item || typeof item !== "object") return false;
       const t = String(item.type || "").toLowerCase();
       return !t || t === "pot" || t === "ball" || t === "potted";
     }
-
     function isFreeBallPotItem(potItem) {
       if (!potItem) return false;
       if (potItem.isFreeBall === true || potItem.freeBall === true || potItem.theme === "free-ball-pot") return true;
       const lbl = String(potItem.label || potItem.name || potItem.ball || "").toLowerCase();
       return lbl.includes("free ball") || lbl.includes("freeball");
     }
-
     function resolveBallNumber(potItem) {
       if (!potItem) return null;
       const pts = Number(potItem.points ?? potItem.freeBallPoints ?? potItem.ballValue ?? potItem.value) || 0;
       if (pts >= 1 && pts <= 7) return pts;
-
       const ballNum = Number(potItem.ballNumber ?? potItem.ballId ?? potItem.ball) || 0;
       if (ballNum >= 1 && ballNum <= 7) return ballNum;
-
       const lbl = String(potItem.label || potItem.name || potItem.color || potItem.colorKey || "").toLowerCase();
-      if (lbl.includes("red")) return 1;
-      if (lbl.includes("yellow")) return 2;
-      if (lbl.includes("green")) return 3;
-      if (lbl.includes("brown")) return 4;
-      if (lbl.includes("blue")) return 5;
-      if (lbl.includes("pink")) return 6;
-      if (lbl.includes("black")) return 7;
+      if (lbl.includes("red")) return 1; if (lbl.includes("yellow")) return 2; if (lbl.includes("green")) return 3;
+      if (lbl.includes("brown")) return 4; if (lbl.includes("blue")) return 5; if (lbl.includes("pink")) return 6; if (lbl.includes("black")) return 7;
       return null;
     }
 
     function computeRemainingFromReds(src) {
-      const hasRedsLeft = src && src.redsLeft !== undefined && src.redsLeft !== null && src.redsLeft !== "";
-      if (hasRedsLeft) {
+      if (src && src.redsLeft !== undefined && src.redsLeft !== null && src.redsLeft !== "") {
         const reds = Math.max(0, Number(src.redsLeft) || 0);
         if (reds > 0) return (reds * 8) + 27;
-
         const explicitRem = Number(src.remaining);
         if (Number.isFinite(explicitRem) && explicitRem >= 0 && explicitRem < 27) {
-          const allPots = [...normalizePotList(src.p1Pots), ...normalizePotList(src.p2Pots)];
-          const hasColorAfterAllReds = allPots.some((p) => p && p.isColorSequence === true);
-          if (hasColorAfterAllReds) return explicitRem;
+          if ([...normalizePotList(src.p1Pots), ...normalizePotList(src.p2Pots)].some((p) => p && p.isColorSequence === true)) return explicitRem;
         }
         return 27;
       }
@@ -848,131 +760,57 @@
     }
 
     function getPossibleAndBreakValues(s, rawData) {
-      const src = rawData || s || {};
-      const activePlayer = Number(src.activePlayer) === 2 ? 2 : 1;
-
-      const breakVal = Math.max(0, Number(
-        (s && s.activeBreak != null ? s.activeBreak : null) ??
-        (activePlayer === 2 ? src.p2?.currentBreak : src.p1?.currentBreak) ??
-        0
-      ));
-
+      const src = rawData || s || {}, activePlayer = Number(src.activePlayer) === 2 ? 2 : 1;
+      const breakVal = Math.max(0, Number((s && s.activeBreak != null ? s.activeBreak : null) ?? (activePlayer === 2 ? src.p2?.currentBreak : src.p1?.currentBreak) ?? 0));
       const remainingVal = computeRemainingFromReds(src);
-      const possibleVal = breakVal + remainingVal;
-
-      return { possibleVal, breakVal, remainingVal };
+      return { possibleVal: breakVal + remainingVal, breakVal, remainingVal };
     }
 
-    function getCurrentBreakPots(potList, breakVal, playerBreakNum = null, playerBreakBalls = null) {
-      const curBreak = Math.max(0, Number(breakVal) || 0);
-      if (curBreak <= 0) return [];
-
+    function getCurrentBreakPots(potList, breakVal, playerBreakBalls = null) {
+      if (Math.max(0, Number(breakVal) || 0) <= 0) return [];
       const list = normalizePotList(potList);
       let startIdx = 0;
-      for (let i = 0; i < list.length; i++) {
-        if (isBreakEndOrResetAction(list[i])) {
-          startIdx = i + 1;
-        }
-      }
-
+      for (let i = 0; i < list.length; i++) if (isBreakEndOrResetAction(list[i])) startIdx = i + 1;
       const postTurnSlice = list.slice(startIdx).filter(isPotItem);
-      if (postTurnSlice.length > 0) {
-        return postTurnSlice;
-      }
-
-      if (Array.isArray(playerBreakBalls) && playerBreakBalls.length > 0) {
-        return playerBreakBalls.filter(isPotItem);
-      }
-
-      return [];
+      if (postTurnSlice.length > 0) return postTurnSlice;
+      return Array.isArray(playerBreakBalls) ? playerBreakBalls.filter(isPotItem) : [];
     }
 
-    function buildBallsBadgesOnlyHtml(potList, breakVal = null, playerBreakNum = null, playerBreakBalls = null) {
-      const rawPots = breakVal !== null
-        ? getCurrentBreakPots(potList, breakVal, playerBreakNum, playerBreakBalls)
-        : normalizePotList(potList).filter(isPotItem);
-
-      const orderedKeys = [];
-      const groupMap = Object.create(null);
-
+    function buildBallsBadgesOnlyHtml(potList, breakVal = null, playerBreakBalls = null) {
+      const rawPots = breakVal !== null ? getCurrentBreakPots(potList, breakVal, playerBreakBalls) : normalizePotList(potList).filter(isPotItem);
+      const orderedKeys = [], groupMap = Object.create(null);
       for (const item of rawPots) {
         const num = resolveBallNumber(item);
         if (num === null) continue;
-        const isFree = isFreeBallPotItem(item);
-        const key = isFree ? "free_1" : `ball_${num}`;
-        const explicitCount = Number(item.count ?? item.qty ?? item.times);
-        const addCount = Number.isFinite(explicitCount) && explicitCount > 0 ? Math.floor(explicitCount) : 1;
-
-        if (!groupMap[key]) {
-          groupMap[key] = {
-            num: isFree ? 1 : num,
-            count: addCount,
-            title: isFree ? "Free Ball" : (BALL_NAMES[num] || `Ball ${num}`)
-          };
-          orderedKeys.push(key);
-        } else {
-          groupMap[key].count += addCount;
-        }
+        const isFree = isFreeBallPotItem(item), key = isFree ? "free_1" : `ball_${num}`;
+        const addCount = Number.isFinite(Number(item.count ?? item.qty ?? item.times)) && Number(item.count ?? item.qty ?? item.times) > 0 ? Math.floor(Number(item.count ?? item.qty ?? item.times)) : 1;
+        if (!groupMap[key]) { groupMap[key] = { num: isFree ? 1 : num, count: addCount, title: isFree ? "Free Ball" : (BALL_NAMES[num] || `Ball ${num}`) }; orderedKeys.push(key); }
+        else groupMap[key].count += addCount;
       }
-
       return orderedKeys.map((key) => {
-        const g = groupMap[key];
-        const count = g.count;
-        const labelText = count >= 2 ? String(count) : "";
-        const lightNumClass = (g.num === 2 || g.num === 3 || g.num === 4) ? " light-num" : "";
-        return `<span class="snooker-ball-badge ball-${g.num}${lightNumClass}" title="${g.title}${count > 1 ? ` x${count}` : ""}">${labelText}</span>`;
+        const g = groupMap[key], lightNumClass = (g.num === 2 || g.num === 3 || g.num === 4) ? " light-num" : "";
+        return `<span class="snooker-ball-badge ball-${g.num}${lightNumClass}" title="${g.title}${g.count > 1 ? ` x${g.count}` : ""}">${g.count >= 2 ? String(g.count) : ""}</span>`;
       }).join("");
     }
 
-    function buildBreakWithBallsHtml(potList, breakVal, playerBreakNum = null, playerBreakBalls = null) {
-      const badges = buildBallsBadgesOnlyHtml(potList, breakVal, playerBreakNum, playerBreakBalls);
-      return `
-        <span class="pot-balls-wrap">
-          <span class="pot-balls-meta">
-            <span class="pot-break-highlight">Break ${Number(breakVal) || 0}</span>
-          </span>
-          ${badges ? `<span class="pot-balls-row">${badges}</span>` : ""}
-        </span>
-      `;
+    function buildBreakWithBallsHtml(potList, breakVal, playerBreakBalls = null) {
+      const badges = buildBallsBadgesOnlyHtml(potList, breakVal, playerBreakBalls);
+      return `<span class="pot-balls-wrap"><span class="pot-balls-meta"><span class="pot-break-highlight">Break ${Number(breakVal) || 0}</span></span>${badges ? `<span class="pot-balls-row">${badges}</span>` : ""}</span>`;
     }
-
-    function buildBreakRemainingBallsHtml(potList, breakVal, remainingVal, playerBreakNum = null, playerBreakBalls = null) {
-      const badges = buildBallsBadgesOnlyHtml(potList, breakVal, playerBreakNum, playerBreakBalls);
-      return `
-        <span class="pot-balls-wrap">
-          <span class="pot-balls-meta">
-            <span class="pot-break-highlight">Break ${Number(breakVal) || 0}</span>
-            <span class="sep">|</span>
-            <span>Remaining ${Number(remainingVal) || 0}</span>
-          </span>
-          ${badges ? `<span class="sep">|</span><span class="pot-balls-row">${badges}</span>` : ""}
-        </span>
-      `;
+    function buildBreakRemainingBallsHtml(potList, breakVal, remainingVal, playerBreakBalls = null) {
+      const badges = buildBallsBadgesOnlyHtml(potList, breakVal, playerBreakBalls);
+      return `<span class="pot-balls-wrap"><span class="pot-balls-meta"><span class="pot-break-highlight">Break ${Number(breakVal) || 0}</span><span class="sep">|</span><span>Rem ${Number(remainingVal) || 0}</span></span>${badges ? `<span class="sep">|</span><span class="pot-balls-row">${badges}</span>` : ""}</span>`;
     }
-
-    function buildPottedBallsHtml(potList, possibleVal, breakVal, playerBreakNum = null, playerBreakBalls = null) {
-      const allBadges = buildBallsBadgesOnlyHtml(potList, breakVal, playerBreakNum, playerBreakBalls);
-
-      return `
-        <span class="pot-balls-wrap">
-          <span class="pot-balls-meta">
-            <span class="pot-break-highlight">Break ${Number(breakVal) || 0}</span>
-            <span class="sep">|</span>
-            <span>Possible ${Number(possibleVal) || 0}</span>
-          </span>
-          ${allBadges ? `<span class="sep">|</span><span class="pot-balls-row">${allBadges}</span>` : ""}
-        </span>
-      `;
+    function buildPottedBallsHtml(potList, possibleVal, breakVal, playerBreakBalls = null) {
+      const allBadges = buildBallsBadgesOnlyHtml(potList, breakVal, playerBreakBalls);
+      return `<span class="pot-balls-wrap"><span class="pot-balls-meta"><span class="pot-break-highlight">Break ${Number(breakVal) || 0}</span><span class="sep">|</span><span>Max ${Number(possibleVal) || 0}</span></span>${allBadges ? `<span class="sep">|</span><span class="pot-balls-row">${allBadges}</span>` : ""}</span>`;
     }
 
     function renderOverlayBroadcastCards(s, rawData) {
       const bc = (rawData && rawData.broadcastCards) || defaultState.broadcastCards;
-      const matchEl = document.getElementById("ovMatchCardShowcase");
-      const statsEl = document.getElementById("ovStatsCardShowcase");
-
+      const matchEl = document.getElementById("ovMatchCardShowcase"), statsEl = document.getElementById("ovStatsCardShowcase");
       const matchAllowed = Boolean(bc.matchVisible) && (bc.matchTarget === "both" || bc.matchTarget === "overlay" || !bc.matchTarget);
       const statsAllowed = Boolean(bc.statsVisible) && (bc.statsTarget === "both" || bc.statsTarget === "overlay" || !bc.statsTarget);
-
       if (matchEl) {
         matchEl.classList.toggle("show", matchAllowed);
         if (matchAllowed) {
@@ -986,34 +824,24 @@
           document.getElementById("ovMatchCardBo").textContent = String(Number(mData.bestOf || s.bestOf) || 5);
         }
       }
-
       if (statsEl) {
         statsEl.classList.toggle("show", statsAllowed);
         if (statsAllowed) {
-          const p1Name = s.p1.name || "Player 1";
-          const p2Name = s.p2.name || "Player 2";
-          const p1Break = Number(s.p1.currentBreak) || 0;
-          const p2Break = Number(s.p2.currentBreak) || 0;
-          const activeBreak = (s.activePlayer === 1 ? p1Break : p2Break);
-          const statsMap = (rawData && rawData.playerStats) || {};
-          const st1 = statsMap[p1Name.trim().toLowerCase()] || {};
-          const st2 = statsMap[p2Name.trim().toLowerCase()] || {};
-          const best1 = Math.max(Number(s.p1.bestBreak) || 0, Number(st1.highestBreak) || 0, p1Break);
-          const best2 = Math.max(Number(s.p2.bestBreak) || 0, Number(st2.highestBreak) || 0, p2Break);
-
+          const p1Name = s.p1.name || "Player 1", p2Name = s.p2.name || "Player 2", p1Break = Number(s.p1.currentBreak) || 0, p2Break = Number(s.p2.currentBreak) || 0;
+          const statsMap = (rawData && rawData.playerStats) || {}, st1 = statsMap[p1Name.trim().toLowerCase()] || {}, st2 = statsMap[p2Name.trim().toLowerCase()] || {};
           document.getElementById("ovStatsCardPhotoP1").src = s.p1.photo || DEFAULT_AVATAR;
           document.getElementById("ovStatsCardPhotoP2").src = s.p2.photo || DEFAULT_AVATAR;
           document.getElementById("ovStatsCardNameP1").textContent = p1Name;
           document.getElementById("ovStatsCardNameP2").textContent = p2Name;
-          document.getElementById("ovStatsCardBreakVal").textContent = String(activeBreak);
+          document.getElementById("ovStatsCardBreakVal").textContent = String(s.activePlayer === 1 ? p1Break : p2Break);
           document.getElementById("ovStatPointsP1").textContent = String(Number(s.p1.score) || 0);
           document.getElementById("ovStatPointsP2").textContent = String(Number(s.p2.score) || 0);
           document.getElementById("ovStatFramesP1").textContent = String(Number(s.p1.frames) || 0);
           document.getElementById("ovStatFramesP2").textContent = String(Number(s.p2.frames) || 0);
           document.getElementById("ovStatBreakP1").textContent = String(p1Break);
           document.getElementById("ovStatBreakP2").textContent = String(p2Break);
-          document.getElementById("ovStatBestBreakP1").textContent = String(best1);
-          document.getElementById("ovStatBestBreakP2").textContent = String(best2);
+          document.getElementById("ovStatBestBreakP1").textContent = String(Math.max(Number(s.p1.bestBreak) || 0, Number(st1.highestBreak) || 0, p1Break));
+          document.getElementById("ovStatBestBreakP2").textContent = String(Math.max(Number(s.p2.bestBreak) || 0, Number(st2.highestBreak) || 0, p2Break));
           document.getElementById("ovStatMatchesP1").textContent = String(Number(st1.matches) || 0);
           document.getElementById("ovStatMatchesP2").textContent = String(Number(st2.matches) || 0);
         }
@@ -1021,311 +849,128 @@
     }
 
     function renderSubBar(s, rawData) {
-      const drawer = document.getElementById("subDrawer");
-      const leftSlot = document.getElementById("subSlotLeft");
-      const centerSlot = document.getElementById("subSlotCenter");
-      const rightSlot = document.getElementById("subSlotRight");
+      const drawer = document.getElementById("subDrawer"), leftSlot = document.getElementById("subSlotLeft"), centerSlot = document.getElementById("subSlotCenter"), rightSlot = document.getElementById("subSlotRight");
       if (!leftSlot || !centerSlot || !rightSlot) return;
-
       drawer.classList.add("open");
-
-      const src = rawData || s;
-      const rawMode = String(s.subBarMode || "none").toLowerCase();
-      const breakFlagActive = Boolean(
-        src.showBreakOverlay ||
-        src.showBreak ||
-        src.breakVisible ||
-        src.breakShown ||
-        src.showCurrentBreak
-      );
+      const src = rawData || s, rawMode = String(s.subBarMode || "none").toLowerCase();
+      const breakFlagActive = Boolean(src.showBreakOverlay || src.showBreak || src.breakVisible || src.breakShown || src.showCurrentBreak);
       const mode = (rawMode === "none" && breakFlagActive) ? "break_balls" : rawMode;
-
-      const p1Score = Number(s.p1.score) || 0;
-      const p2Score = Number(s.p2.score) || 0;
-      const diff = Math.abs(p1Score - p2Score);
+      const p1Score = Number(s.p1.score) || 0, p2Score = Number(s.p2.score) || 0, diff = Math.abs(p1Score - p2Score);
       const activePlayer = Number(s.activePlayer) === 2 ? 2 : 1;
       const activeBreak = activePlayer === 1 ? (Number(s.p1.currentBreak) || 0) : (Number(s.p2.currentBreak) || 0);
       const liveFrameSec = getCurrentRealtimeFrameSec(src);
       const { possibleVal, breakVal, remainingVal } = getPossibleAndBreakValues({ ...s, activeBreak }, src);
       const activePots = activePlayer === 1 ? src.p1Pots : src.p2Pots;
-      const playerBreakNum = activePlayer === 1
-        ? (Number(src.p1BreakNum ?? src.p1BreakCount ?? src.activeBreakNumber) || 1)
-        : (Number(src.p2BreakNum ?? src.p2BreakCount ?? src.activeBreakNumber) || 1);
       const playerBreakBalls = activePlayer === 1 ? src.p1?.breakBalls : src.p2?.breakBalls;
 
-      let leftHtml = "";
-      let centerHtml = "";
-      let rightHtml = "";
-
+      let leftHtml = "", centerHtml = "", rightHtml = "";
       if (mode === "ahead_rem" || mode === "ahead_remaining") {
-        const text = `<span class="sub-metric-line"><span>Ahead ${diff}</span><span class="sep">|</span><span>Remaining ${remainingVal}</span></span>`;
-        if (p1Score > p2Score) leftHtml = text;
-        else if (p2Score > p1Score) rightHtml = text;
-        else if (activePlayer === 1) leftHtml = text;
-        else rightHtml = text;
+        const text = `<span class="sub-metric-line"><span>Ahead ${diff}</span><span class="sep">|</span><span>Rem ${remainingVal}</span></span>`;
+        if (p1Score > p2Score) leftHtml = text; else if (p2Score > p1Score) rightHtml = text; else if (activePlayer === 1) leftHtml = text; else rightHtml = text;
       } else if (mode === "behind_rem" || mode === "behind_remaining") {
-        const text = `<span class="sub-metric-line"><span>Behind ${diff}</span><span class="sep">|</span><span>Remaining ${remainingVal}</span></span>`;
-        if (p1Score < p2Score) leftHtml = text;
-        else if (p2Score < p1Score) rightHtml = text;
-        else if (activePlayer === 1) leftHtml = text;
-        else rightHtml = text;
+        const text = `<span class="sub-metric-line"><span>Behind ${diff}</span><span class="sep">|</span><span>Rem ${remainingVal}</span></span>`;
+        if (p1Score < p2Score) leftHtml = text; else if (p2Score < p1Score) rightHtml = text; else if (activePlayer === 1) leftHtml = text; else rightHtml = text;
       } else if (mode === "break_rem" || mode === "break_remaining") {
-        const html = buildBreakRemainingBallsHtml(activePots, breakVal, remainingVal, playerBreakNum, playerBreakBalls);
-        if (activePlayer === 1) leftHtml = html;
-        else rightHtml = html;
-      } else if (mode === "break_balls" || mode === "break_with_balls" || mode === "break" || mode === "current_break" || mode === "show_break" || mode === "break_only" || mode === "break_mode" || breakFlagActive) {
-        const html = buildBreakWithBallsHtml(activePots, breakVal, playerBreakNum, playerBreakBalls);
-        if (activePlayer === 1) leftHtml = html;
-        else rightHtml = html;
-      } else if (mode === "possible_break" || mode === "possiblebreak" || mode === "pot_success") {
-        const html = buildPottedBallsHtml(activePots, possibleVal, breakVal, playerBreakNum, playerBreakBalls);
-        if (activePlayer === 1) leftHtml = html;
-        else rightHtml = html;
+        const html = buildBreakRemainingBallsHtml(activePots, breakVal, remainingVal, playerBreakBalls);
+        if (activePlayer === 1) leftHtml = html; else rightHtml = html;
+      } else if (["break_balls", "break_with_balls", "break", "current_break", "show_break", "break_only", "break_mode"].includes(mode) || breakFlagActive) {
+        const html = buildBreakWithBallsHtml(activePots, breakVal, playerBreakBalls);
+        if (activePlayer === 1) leftHtml = html; else rightHtml = html;
+      } else if (["possible_break", "possiblebreak", "pot_success"].includes(mode)) {
+        const html = buildPottedBallsHtml(activePots, possibleVal, breakVal, playerBreakBalls);
+        if (activePlayer === 1) leftHtml = html; else rightHtml = html;
       } else if (mode === "frame_time") {
         centerHtml = `<span class="frame-time-box"><span>Frame Time</span><span class="sep">|</span><span class="frame-time-val">${formatFrameClock(liveFrameSec)}</span></span>`;
       }
-
-      leftSlot.innerHTML = leftHtml;
-      centerSlot.innerHTML = centerHtml;
-      rightSlot.innerHTML = rightHtml;
+      leftSlot.innerHTML = leftHtml; centerSlot.innerHTML = centerHtml; rightSlot.innerHTML = rightHtml;
     }
 
     function render(data, forceUpdate = false) {
-      const d = data || {};
-      const incomingRev = Number(d.rev) || 0;
-      const incomingResetSeq = Number(d.resetSeq) || 0;
+      const d = data || {}, incomingRev = Number(d.rev) || 0, incomingResetSeq = Number(d.resetSeq) || 0;
+      if (incomingResetSeq > lastAcceptedResetSeq) { lastAcceptedResetSeq = incomingResetSeq; lastAcceptedRev = incomingRev; lastSig = ""; liveFrameClockAnchorMs = null; forceUpdate = true; }
+      else if (!forceUpdate && incomingRev > 0 && lastAcceptedRev > 0 && incomingRev < lastAcceptedRev) { tickOverlayTimer(); return; }
+      if (incomingRev > lastAcceptedRev) lastAcceptedRev = incomingRev;
 
-      if (incomingResetSeq > lastAcceptedResetSeq) {
-        lastAcceptedResetSeq = incomingResetSeq;
-        lastAcceptedRev = incomingRev;
-        lastSig = "";
-        liveFrameClockAnchorMs = null;
-        forceUpdate = true;
-      } else if (!forceUpdate && incomingRev > 0 && lastAcceptedRev > 0 && incomingRev < lastAcceptedRev) {
-        tickOverlayTimer();
-        return;
-      }
+      const prevSec = Number(latestStateRef.frameElapsedSec) || 0, nextSec = Number(d.frameElapsedSec) || 0;
+      const prevRunning = Boolean(latestStateRef.frameTimerRunning), nextRunning = Boolean(d.frameTimerRunning);
+      if (!nextRunning) liveFrameClockAnchorMs = null;
+      else if (!prevRunning || Math.abs(nextSec - prevSec) > 2 || !liveFrameClockAnchorMs) liveFrameClockAnchorMs = Date.now() - (nextSec * 1000);
 
-      if (incomingRev > lastAcceptedRev) {
-        lastAcceptedRev = incomingRev;
-      }
-
-      const prevSec = Number(latestStateRef.frameElapsedSec) || 0;
-      const nextSec = Number(d.frameElapsedSec) || 0;
-      const prevRunning = Boolean(latestStateRef.frameTimerRunning);
-      const nextRunning = Boolean(d.frameTimerRunning);
-
-      if (!nextRunning) {
-        liveFrameClockAnchorMs = null;
-      } else if (!prevRunning || Math.abs(nextSec - prevSec) > 2 || !liveFrameClockAnchorMs) {
-        liveFrameClockAnchorMs = Date.now() - (nextSec * 1000);
-      }
-
-      latestStateRef = {
-        ...defaultState,
-        ...d,
-        p1: { ...defaultState.p1, ...(d.p1 || {}) },
-        p2: { ...defaultState.p2, ...(d.p2 || {}) },
-        theme: { ...defaultState.theme, ...(d.theme || {}) }
-      };
-
-      const p1Norm = normalizePotList(d.p1Pots);
-      const p2Norm = normalizePotList(d.p2Pots);
-      const p1Len = p1Norm.length;
-      const p2Len = p2Norm.length;
-      const liveFrameSec = getCurrentRealtimeFrameSec(latestStateRef);
-
-      const sig = JSON.stringify({
-        rev: incomingRev,
-        resetSeq: incomingResetSeq,
-        p1: d.p1,
-        p2: d.p2,
-        p1Len,
-        p2Len,
-        p1Pots: p1Norm,
-        p2Pots: p2Norm,
-        p1BreakNum: d.p1BreakNum ?? d.p1BreakCount,
-        p2BreakNum: d.p2BreakNum ?? d.p2BreakCount,
-        activeBreakNumber: d.activeBreakNumber,
-        bestOf: d.bestOf,
-        activePlayer: d.activePlayer,
-        totalReds: d.totalReds,
-        redsLeft: d.redsLeft,
-        remaining: d.remaining,
-        possibleBreakMax: d.possibleBreakMax,
-        possibleBreak: d.possibleBreak,
-        boardMaxBreak: d.boardMaxBreak,
-        subBarMode: d.subBarMode,
-        showBreakOverlay: d.showBreakOverlay,
-        showBreak: d.showBreak,
-        breakVisible: d.breakVisible,
-        overlayRotation: d.overlayRotation ?? d.rotation,
-        frameTimerRunning: nextRunning,
-        liveFrameSec,
-        customTimerLabel: d.customTimerLabel,
-        nextMatchTimer: d.nextMatchTimer,
-        broadcastCards: d.broadcastCards,
-        showPictures: d.showPictures,
-        showP1Photo: d.showP1Photo,
-        showP2Photo: d.showP2Photo,
-        theme: d.theme
-      });
-      if (!forceUpdate && sig === lastSig) {
-        tickOverlayTimer();
-        return;
-      }
+      latestStateRef = { ...defaultState, ...d, p1: { ...defaultState.p1, ...(d.p1 || {}) }, p2: { ...defaultState.p2, ...(d.p2 || {}) }, theme: { ...defaultState.theme, ...(d.theme || {}) } };
+      const p1Norm = normalizePotList(d.p1Pots), p2Norm = normalizePotList(d.p2Pots), liveFrameSec = getCurrentRealtimeFrameSec(latestStateRef);
+      const sig = JSON.stringify({ rev: incomingRev, resetSeq: incomingResetSeq, p1: d.p1, p2: d.p2, p1Pots: p1Norm, p2Pots: p2Norm, bestOf: d.bestOf, activePlayer: d.activePlayer, redsLeft: d.redsLeft, remaining: d.remaining, subBarMode: d.subBarMode, showBreakOverlay: d.showBreakOverlay, overlayRotation: d.overlayRotation ?? d.rotation, frameTimerRunning: nextRunning, liveFrameSec, customTimerLabel: d.customTimerLabel, nextMatchTimer: d.nextMatchTimer, broadcastCards: d.broadcastCards, showPictures: d.showPictures, theme: d.theme });
+      if (!forceUpdate && sig === lastSig) { tickOverlayTimer(); return; }
       lastSig = sig;
 
       const s = latestStateRef;
-
       defaultOverlayTimerTitle = d.customTimerLabel || "BREAK TIME";
       activeOverlayTimer = extractOverlayTimer(d, defaultOverlayTimerTitle);
       tickOverlayTimer();
       applyRotation(s.overlayRotation ?? s.rotation ?? 0);
 
       const strip = document.getElementById("mainStrip");
-      strip.style.setProperty("--bar-bg", s.theme.barBg);
-      strip.style.setProperty("--bar-text", s.theme.barText);
-      strip.style.setProperty("--center-box", s.theme.centerBox);
+      strip.style.setProperty("--bar-bg", s.theme.barBg); strip.style.setProperty("--bar-text", s.theme.barText); strip.style.setProperty("--center-box", s.theme.centerBox);
       document.getElementById("subBar").style.setProperty("--sub-bar", s.theme.subBar);
-
-      document.getElementById("nameP1").textContent = s.p1.name;
-      document.getElementById("nameP2").textContent = s.p2.name;
-      document.getElementById("scoreP1").textContent = s.p1.score;
-      document.getElementById("scoreP2").textContent = s.p2.score;
-      document.getElementById("framesP1").textContent = s.p1.frames;
-      document.getElementById("framesP2").textContent = s.p2.frames;
+      document.getElementById("nameP1").textContent = s.p1.name; document.getElementById("nameP2").textContent = s.p2.name;
+      document.getElementById("scoreP1").textContent = s.p1.score; document.getElementById("scoreP2").textContent = s.p2.score;
+      document.getElementById("framesP1").textContent = s.p1.frames; document.getElementById("framesP2").textContent = s.p2.frames;
       document.getElementById("bestOfText").textContent = `(${s.bestOf})`;
 
-      const flag1 = document.getElementById("flagP1");
-      const flag2 = document.getElementById("flagP2");
-      flag1.src = s.p1.flag || DEFAULT_FLAG;
-      flag2.src = s.p2.flag || DEFAULT_FLAG;
+      const flag1 = document.getElementById("flagP1"), flag2 = document.getElementById("flagP2");
+      flag1.src = s.p1.flag || DEFAULT_FLAG; flag2.src = s.p2.flag || DEFAULT_FLAG;
       const isCircle = s.theme.avatarShape === "circle";
-      flag1.classList.toggle("circle", isCircle);
-      flag2.classList.toggle("circle", isCircle);
+      flag1.classList.toggle("circle", isCircle); flag2.classList.toggle("circle", isCircle);
 
       document.getElementById("turnLeft").textContent = s.activePlayer === 1 ? "▶" : "";
       document.getElementById("turnRight").textContent = s.activePlayer === 2 ? "◀" : "";
 
-      const pop1 = document.getElementById("popupP1");
-      const pop2 = document.getElementById("popupP2");
-      document.getElementById("popImgP1").src = s.p1.photo || DEFAULT_AVATAR;
-      document.getElementById("popImgP2").src = s.p2.photo || DEFAULT_AVATAR;
+      const pop1 = document.getElementById("popupP1"), pop2 = document.getElementById("popupP2");
+      document.getElementById("popImgP1").src = s.p1.photo || DEFAULT_AVATAR; document.getElementById("popImgP2").src = s.p2.photo || DEFAULT_AVATAR;
       const bothOn = Boolean(s.showPictures ?? (s.showP1Photo && s.showP2Photo));
-      pop1.classList.toggle("show", bothOn);
-      pop2.classList.toggle("show", bothOn);
+      pop1.classList.toggle("show", bothOn); pop2.classList.toggle("show", bothOn);
 
-      renderOverlayBroadcastCards(s, d);
-      renderSubBar(s, d);
-    }
-
-    function tickRealtimeOverlayLoops() {
-      tickOverlayTimer();
-      if (latestStateRef && latestStateRef.frameTimerRunning && latestStateRef.subBarMode === "frame_time") {
-        render(latestStateRef, true);
-      }
+      renderOverlayBroadcastCards(s, d); renderSubBar(s, d);
     }
 
     function applyRemoteData(val) {
       if (!val || typeof val !== "object") return;
-      const incRev = Number(val.rev) || 0;
-      const incResetSeq = Number(val.resetSeq) || 0;
+      const incRev = Number(val.rev) || 0, incResetSeq = Number(val.resetSeq) || 0;
       if (incResetSeq <= lastAcceptedResetSeq && incRev > 0 && lastAcceptedRev > 0 && incRev < lastAcceptedRev) return;
-
-      try {
-        localStorage.setItem(getStorageKeyForUid(currentUidKey, channelKey), JSON.stringify(val));
-        if (channelKey === "main_live") {
-          localStorage.setItem("snooker_live_state_latest_main_live", JSON.stringify(val));
-        }
-      } catch (e) {}
+      try { localStorage.setItem(getStorageKeyForUid(currentUidKey, channelKey), JSON.stringify(val)); if (channelKey === "main_live") localStorage.setItem("snooker_live_state_latest_main_live", JSON.stringify(val)); } catch (e) {}
       render(val);
     }
 
     function bindFirebasePublicAndUid(uKey) {
       if (!db) return;
-
-      if (attachedFirebaseUid) {
-        db.ref(`users/${attachedFirebaseUid}/liveMatch`).off();
-        db.ref(`users/${attachedFirebaseUid}/liveChannels/${channelKey}`).off();
-      }
+      if (attachedFirebaseUid) { db.ref(`users/${attachedFirebaseUid}/liveMatch`).off(); db.ref(`users/${attachedFirebaseUid}/liveChannels/${channelKey}`).off(); }
       db.ref(`liveChannels/${channelKey}`).off();
-      if (channelKey === "main_live") {
-        db.ref("liveMatch").off();
-      }
-
+      if (channelKey === "main_live") db.ref("liveMatch").off();
       attachedFirebaseUid = uKey || "";
-
       if (uKey && uKey !== "guest_local") {
-        db.ref(`users/${uKey}/liveChannels/${channelKey}`).on("value", (snap) => {
-          if (snap.exists()) applyRemoteData(snap.val());
-        });
-        db.ref(`liveChannels/${channelKey}`).on("value", (snap) => {
-          if (snap.exists()) applyRemoteData(snap.val());
-        });
-        if (channelKey === "main_live") {
-          db.ref(`users/${uKey}/liveMatch`).on("value", (snap) => {
-            if (snap.exists()) applyRemoteData(snap.val());
-          });
-        }
+        db.ref(`users/${uKey}/liveChannels/${channelKey}`).on("value", (snap) => { if (snap.exists()) applyRemoteData(snap.val()); });
+        db.ref(`liveChannels/${channelKey}`).on("value", (snap) => { if (snap.exists()) applyRemoteData(snap.val()); });
+        if (channelKey === "main_live") db.ref(`users/${uKey}/liveMatch`).on("value", (snap) => { if (snap.exists()) applyRemoteData(snap.val()); });
       } else {
-        db.ref(`liveChannels/${channelKey}`).on("value", (snap) => {
-          if (snap.exists()) applyRemoteData(snap.val());
-        });
-        if (channelKey === "main_live") {
-          db.ref("liveMatch").on("value", (snap) => {
-            if (snap.exists()) applyRemoteData(snap.val());
-          });
-        }
+        db.ref(`liveChannels/${channelKey}`).on("value", (snap) => { if (snap.exists()) applyRemoteData(snap.val()); });
+        if (channelKey === "main_live") db.ref("liveMatch").on("value", (snap) => { if (snap.exists()) applyRemoteData(snap.val()); });
       }
     }
 
     function readLatestState() {
       const latestUid = cleanKey(localStorage.getItem("snooker_active_user_key") || "");
-      if (!rawUidParam && latestUid && latestUid !== currentUidKey) {
-        currentUidKey = latestUid;
-        bindFirebasePublicAndUid(latestUid);
-      }
+      if (!rawUidParam && latestUid && latestUid !== currentUidKey) { currentUidKey = latestUid; bindFirebasePublicAndUid(latestUid); }
       try {
-        const raw = localStorage.getItem(getStorageKeyForUid(currentUidKey, channelKey)) ||
-          (channelKey === "main_live" ? localStorage.getItem("snooker_live_state_latest_main_live") : null);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          const pRev = Number(parsed && parsed.rev) || 0;
-          const pReset = Number(parsed && parsed.resetSeq) || 0;
-          if (pReset > lastAcceptedResetSeq || !(pRev > 0 && lastAcceptedRev > 0 && pRev < lastAcceptedRev)) {
-            render(parsed);
-          }
-        } else if (!lastSig) {
-          render(defaultState);
-        }
-      } catch (e) {
-        if (!lastSig) render(defaultState);
-      }
+        const raw = localStorage.getItem(getStorageKeyForUid(currentUidKey, channelKey)) || (channelKey === "main_live" ? localStorage.getItem("snooker_live_state_latest_main_live") : null);
+        if (raw) { const parsed = JSON.parse(raw); render(parsed); } else if (!lastSig) render(defaultState);
+      } catch (e) { if (!lastSig) render(defaultState); }
     }
 
-    readLatestState();
-    bindFirebasePublicAndUid(currentUidKey);
-    setInterval(tickRealtimeOverlayLoops, 250);
-
+    readLatestState(); bindFirebasePublicAndUid(currentUidKey);
+    setInterval(() => { tickOverlayTimer(); if (latestStateRef && latestStateRef.frameTimerRunning && latestStateRef.subBarMode === "frame_time") render(latestStateRef, true); }, 250);
     if (typeof BroadcastChannel !== "undefined") {
       const ch = new BroadcastChannel("snooker_live_sync_channel");
-      ch.onmessage = (ev) => {
-        if (ev.data && ev.data.data) {
-          if (!rawUidParam && ev.data.userKey) {
-            const nextU = cleanKey(ev.data.userKey);
-            if (nextU !== currentUidKey) {
-              currentUidKey = nextU;
-              bindFirebasePublicAndUid(nextU);
-            }
-          }
-          if ((cleanKey(ev.data.channelKey) || "main_live") === channelKey) {
-            applyRemoteData(ev.data.data);
-          }
-        }
-      };
+      ch.onmessage = (ev) => { if (ev.data && ev.data.data && (cleanKey(ev.data.channelKey) || "main_live") === channelKey) applyRemoteData(ev.data.data); };
     }
-
     window.addEventListener("storage", () => readLatestState());
     setInterval(readLatestState, 250);
   </script>
